@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reagent System — Firebase</title>
+<style>
+:root{--ink:#1b2735;--mut:#5f6f82;--line:#dfe5ee;--pri:#2c5fd1;--ok:#17894f;--warn:#d9731a;--bad:#d03a3a;--bg:#f3f5f9}
+*{box-sizing:border-box}
+html{font-size:16px}html,body{height:100%;margin:0}
+body{font:1rem/1.3 "Segoe UI","Nirmala UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.app{display:grid;grid-template-columns:minmax(13rem,19rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh}
+.bar{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;background:#1f2d3d;color:#fff;padding:.4rem 1rem}
+.bar h2{margin:0;font-size:1.05rem;flex:1}
+.bar button{border:1px solid #4b5d73;background:#2b3c50;color:#fff;border-radius:.4rem;padding:.15rem .7rem;font:inherit;font-size:.8rem;cursor:pointer}
+.bar button:hover{background:#3a4f68}.bar button:disabled{opacity:.6;cursor:wait}
+.bar button small{font-size:.6rem;opacity:.8;margin-left:.25rem}
+#sync{font-size:.75rem;color:#b9c6d6}#whoami{font-size:.8rem;color:#b9c6d6}
+.left{grid-row:2;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.lhead{padding:.5rem;border-bottom:1px solid var(--line)}
+#q{width:100%;padding:.4rem .6rem;border:2px solid #cfd7e3;border-radius:.5rem;font:inherit}
+#q:focus{outline:none;border-color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.4rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.05rem .5rem;font-size:.7rem;color:var(--mut);cursor:pointer}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.list{flex:1;overflow:auto}
+.li{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-bottom:1px solid #f0f2f6;cursor:pointer}
+.li:hover{background:#f6f8fc}.li.sel{background:#e8f0fe}
+.liMain{flex:1;min-width:0}.liName{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.liSub{font-size:.7rem;color:var(--mut);overflow-wrap:anywhere}
+.pill{min-width:2.2rem;text-align:center;font-weight:700;border-radius:999px;padding:.05rem .45rem;font-size:.8rem}
+.pill.ok{background:#e3f6ec;color:var(--ok)}.pill.warn{background:#fdf0dc;color:var(--warn)}.pill.bad{background:#fde6e6;color:var(--bad)}
+.none{padding:1rem;text-align:center;color:var(--mut)}
+.lfoot{padding:.25rem .6rem;border-top:1px solid var(--line);font-size:.7rem;color:var(--mut)}
+.right{grid-row:2;overflow:auto;padding:.7rem .8rem;min-height:0}
+.empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:1.1rem;text-align:center}
+.hero{display:flex;justify-content:space-between;gap:1rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.6rem 1rem;margin-bottom:.6rem}
+.tag{display:inline-block;background:#e8f0fe;color:var(--pri);border-radius:.4rem;padding:.1rem .65rem;font-size:.95rem;font-weight:700}
+h1{font-size:1.7rem;margin:.35rem 0;line-height:1.2;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem}.meta span{background:#f1f4f9;border-radius:.4rem;padding:.1rem .6rem;font-size:.95rem;color:#40506a}
+.bal{text-align:center;min-width:12rem}.balLabel{font-size:.9rem;letter-spacing:.16em;color:var(--mut);font-weight:700}
+.balNum{font-size:4.4rem;font-weight:800;line-height:1}.balNum.ok{color:var(--ok)}.balNum.warn{color:var(--warn)}.balNum.bad{color:var(--bad)}
+.balUnit{color:var(--mut);font-size:1.05rem;min-height:1.2rem}
+.status{display:inline-block;margin-top:.15rem;padding:.05rem .85rem;border-radius:999px;font-size:1.05rem;font-weight:700}
+.status.ok{background:#e3f6ec;color:var(--ok)}.status.warn{background:#fdf0dc;color:var(--warn)}.status.bad{background:#fde6e6;color:var(--bad)}
+.lasts{margin-top:.25rem;font-weight:700;font-size:1.15rem}.lasts.ok{color:var(--ok)}.lasts.warn{color:var(--warn)}.lasts.bad{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.45fr);gap:.6rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.6rem .8rem}
+.form{border-top:.35rem solid var(--warn)}.form.in{border-top-color:var(--ok)}
+.formTitle{font-weight:700;font-size:.95rem;margin:.05rem 0 .45rem;color:var(--warn)}.form.in .formTitle{color:var(--ok)}
+.seg{display:flex;gap:.4rem;margin-bottom:.4rem}
+.seg button{flex:1;padding:.3rem;border:2px solid var(--line);background:#fff;border-radius:.5rem;font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg button.on.out{border-color:var(--warn);background:#fdf0dc;color:var(--warn)}
+.seg button.on.in{border-color:var(--ok);background:#e3f6ec;color:var(--ok)}
+.row3{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:.45rem;margin-bottom:.45rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.45rem}
+label{display:flex;flex-direction:column;gap:.1rem;font-size:.7rem;color:var(--mut);font-weight:600;min-width:0}
+input,select{padding:.25rem .45rem;border:2px solid #cfd7e3;border-radius:.45rem;font:inherit;font-size:.9rem;color:var(--ink);background:#fff;width:100%;min-width:0}
+input:focus,select:focus{outline:none;border-color:var(--pri)}
+input.err{border-color:var(--bad);background:#fff0f0}
+#fQty{font-size:1.35rem;font-weight:800}
+.preview{background:#f6f8fc;border-radius:.45rem;padding:.3rem .6rem;margin-bottom:.45rem;min-height:1.9rem;font-size:.85rem}
+.preview .ok{color:var(--ok);font-weight:700}.preview .bad{color:var(--bad);font-weight:700}.mut{color:var(--mut)}
+.save{width:100%;padding:.45rem;border:0;border-radius:.55rem;background:var(--warn);color:#fff;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer}
+.form.in .save{background:var(--ok)}.save.warnbtn{background:var(--bad)!important}.save:disabled{opacity:.6;cursor:wait}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-bottom:.5rem}
+.tile{background:#f7f9fc;border:1px solid var(--line);border-radius:.5rem;padding:.3rem .55rem}
+.tl{font-size:.65rem;color:var(--mut)}.tv{font-size:1rem;font-weight:700}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.75rem}
+th{color:var(--mut);font-weight:600;padding:.15rem .05rem}th.cm{color:var(--pri)}
+td{text-align:center;padding:.3rem .05rem;border-top:1px solid #f0f2f6}
+td.rl{text-align:left;white-space:nowrap;color:var(--mut);font-weight:600;padding-right:.4rem}
+td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}
+td.mc.act{background:var(--pri);color:#fff;border-radius:.3rem}
+.expLine{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem;align-items:center}
+.ex{border-radius:.4rem;padding:.1rem .55rem;font-size:.85rem;font-weight:700;background:#f1f4f9;color:#40506a}
+.ex.ok{background:#e3f6ec;color:var(--ok)}.ex.warn{background:#fdf0dc;color:var(--warn)}.ex.bad{background:#fde6e6;color:var(--bad)}.ex.none{background:#eef1f6;color:var(--mut);font-weight:600}
+.expHint{font-size:.8rem;min-height:1.1rem;margin:-.1rem 0 .4rem}
+.expHint.ok{color:var(--ok)}.expHint.warn{color:var(--warn)}.expHint.bad{color:var(--bad)}
+.eb.bad{color:var(--bad);font-weight:700}.eb.warn{color:var(--warn);font-weight:700}.eb.ok{color:var(--ok)}.eb.none{color:#9aa7b8}
+.rep,.ord{grid-column:1/-1;grid-row:2;flex-direction:column;min-height:0;padding:.7rem .9rem;gap:.5rem}
+.repHead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem;background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.55rem .8rem}
+.repHead h3{margin:0 .6rem 0 0;font-size:1.05rem;align-self:center}
+.repHead label{flex:0 0 auto;width:9.5rem}.repHead label.srch{flex:1 1 13rem;width:auto}
+.rseg{margin:0;width:15rem;align-self:center}
+.rb{border:2px solid var(--line);background:#fff;border-radius:.5rem;padding:.3rem .7rem;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--ink)}
+.rb.pri{background:var(--pri);border-color:var(--pri);color:#fff}.rb.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.rb:disabled{opacity:.6;cursor:wait}.rb.armed{background:var(--bad);border-color:var(--bad);color:#fff}
+.rsum{font-size:.85rem;color:var(--mut)}
+.rtw{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:.7rem}
+.rtw table{font-size:.9rem}.rtw th{position:sticky;top:0;background:#2c3e50;color:#fff;padding:.35rem .5rem}
+.rtw td{padding:.35rem .5rem;border-top:1px solid #eef1f6}.rtw td.l{text-align:left}.rtw td.q{font-weight:700}
+.rtw .sub{font-size:.7rem;color:var(--mut)}
+.del{border:1px solid #e3b5b5;background:#fff;color:var(--bad);border-radius:.4rem;padding:.1rem .5rem;cursor:pointer;font:inherit;font-size:.8rem}
+.del.armed{background:var(--bad);color:#fff}
+.vch{display:flex;flex-wrap:wrap;gap:.3rem}.vch .chip{font-size:.8rem;padding:.15rem .75rem}
+#oTable{font-size:.8rem}#oTable td.bad{color:var(--bad);font-weight:700}
+#oTable tr.hasq{background:#f2faf5}
+input.oq{width:5.5rem;text-align:center;font-weight:800;font-size:.95rem;padding:.2rem .3rem}
+input.oq.saved{border-color:var(--ok);background:#e3f6ec}
+.hints{grid-column:1/-1;grid-row:3;background:#1f2d3d;color:#b9c6d6;padding:.25rem 1rem;font-size:.7rem;display:flex;flex-wrap:wrap;gap:.2rem 1rem}
+.hints b{color:#fff;background:#3a4f68;border-radius:.2rem;padding:0 .3rem;margin-right:.2rem;font-weight:600}
+.toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:#1f2d3d;color:#fff;padding:.45rem 1rem;border-radius:.5rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:85%;z-index:60;font-size:.9rem}
+.toast.show{opacity:1}.toast.bad{background:var(--bad)}.toast.ok{background:var(--ok)}
+/* login */
+#loginScreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.loginCard{background:#fff;border-radius:.8rem;padding:1.6rem;box-shadow:0 8px 32px rgba(0,0,0,.12);width:min(26rem,100%)}
+.loginCard h2{margin:0 0 .4rem;text-align:center}.loginCard p{margin:0 0 1rem;text-align:center;color:var(--mut);font-size:.85rem}
+.loginCard label{font-size:.85rem;margin-bottom:.7rem;display:block}
+.loginCard input{margin-top:.25rem;padding:.6rem .7rem}
+.loginBtn{width:100%;padding:.65rem;border:0;border-radius:.5rem;background:var(--pri);color:#fff;font-size:1rem;font-weight:800;cursor:pointer}
+.loginBtn:disabled{opacity:.6;cursor:wait}
+.errTxt{color:var(--bad);font-size:.85rem;min-height:1.2rem;margin-top:.5rem;text-align:center}
+@media(max-width:800px){
+  .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  .bar{gap:.35rem;padding:.4rem .6rem}.bar h2{font-size:1rem}
+  .hints{display:none}
+  .left{flex:1 1 auto;min-height:0;border-right:0}
+  #q{font-size:16px;padding:.6rem .7rem}
+  .right{flex:1 1 auto;min-height:0;padding:.5rem}
+  .hero{flex-direction:column;align-items:stretch;gap:.5rem;padding:.6rem .7rem}
+  h1{font-size:1.3rem}.bal{min-width:0}.balNum{font-size:3.4rem}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .row3{grid-template-columns:1fr 1fr}.row3 label:last-child{grid-column:1/-1}
+  .row2{grid-template-columns:minmax(0,1fr)}
+  input,select{font-size:16px;padding:.5rem .55rem}
+  #fQty{font-size:1.6rem}.save{padding:.85rem;font-size:1.2rem}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mTable{min-width:30rem;font-size:.85rem}
+  .rep,.ord{flex:1 1 auto;padding:.5rem}
+  .repHead label{width:calc(50% - .3rem)}.repHead label.srch{flex:1 1 100%;width:100%!important}
+  .rseg{width:100%}
+  #rTable{min-width:34rem}#oTable{min-width:62rem}
+  input.oq{font-size:16px;width:6rem;padding:.4rem}
+  .toast{bottom:1rem;max-width:92%}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="loginCard">
+    <h2>Reagent System</h2>
+    <p>Firebase — শুধু Username আর Password দিয়ে লগইন করুন</p>
+    <form id="loginForm" autocomplete="off">
+      <label>Username
+        <input id="loginUser" type="text" placeholder="যেমন: admin" autocapitalize="off" spellcheck="false">
+      </label>
+      <label>Password
+        <input id="loginPass" type="password" placeholder="********">
+      </label>
+      <button class="loginBtn" id="loginBtn" type="submit">লগইন করুন</button>
+      <div class="errTxt" id="loginErr"></div>
+    </form>
+    <p style="font-size:.75rem;color:var(--mut)">নতুন User বানাতে শুধু আপনি (admin) পারবেন — উপরের <b>＋ User</b> বাটন দিয়ে।</p>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="app" id="appShell" style="display:none">
+  <div class="bar">
+    <button id="topBack" style="display:none">&larr; Back<small>Esc</small></button>
+    <h2>Reagent Entry — <span id="deptName">--</span></h2>
+    <span id="whoami"></span>
+    <span id="sync"></span>
+    <button id="userBtn" title="নতুন User বানানো (শুধু admin)">＋ User</button>
+    <button id="stockBtn" title="Stock PDF (print)">&#128230; Stock PDF<small>Alt+K</small></button>
+    <button id="ordBtn" title="Order / requisition">&#129534; Order<small>Alt+O</small></button>
+    <button id="repBtn" title="Received / Used stock report">&#128196; Report<small>Alt+P</small></button>
+    <button id="expBtn" title="Expiry dates">&#9203; Expiry</button>
+    <button id="refresh" title="Reload">&#8635; Refresh</button>
+    <button id="logoutBtn" title="Logout">Logout</button>
+  </div>
+
+  <div class="left" id="leftPane">
+    <div class="lhead">
+      <input id="q" type="text" placeholder="Search reagent..." autocomplete="off" spellcheck="false">
+      <div id="tabs" class="chips"></div>
+    </div>
+    <div id="list" class="list"></div>
+    <div class="lfoot" id="count"></div>
+  </div>
+
+  <div class="right" id="right">
+    <div id="empty" class="empty">Type a reagent name, press &darr; and Enter</div>
+    <div id="detail" style="display:none">
+      <div class="hero">
+        <div class="heroL">
+          <span id="dTab" class="tag"></span>
+          <h1 id="dName"></h1>
+          <div id="dMeta" class="meta"></div>
+          <div id="dExp" class="expLine"></div>
+        </div>
+        <div class="bal">
+          <div class="balLabel">BALANCE</div>
+          <div id="dBal" class="balNum">0</div>
+          <div id="dUnit" class="balUnit"></div>
+          <div id="dStatus" class="status"></div>
+          <div id="dLasts" class="lasts"></div>
+          <div id="dNear" class="lasts"></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card form" id="formCard">
+          <div class="seg">
+            <button id="kOUT" tabindex="-1" class="on out">USED<small>Alt+U</small></button>
+            <button id="kIN" tabindex="-1">RECEIVED<small>Alt+R</small></button>
+          </div>
+          <div id="formTitle" class="formTitle">Enter usage (USED)</div>
+          <div class="row3">
+            <label>Month<select id="fMonth"></select></label>
+            <label>Quantity<input id="fQty" type="number" step="any" min="0" inputmode="decimal" placeholder="0"></label>
+            <label>Year<input id="fYear" type="number" min="2020" max="2100"></label>
+          </div>
+          <div class="row2">
+            <label>Date<input id="fDate" type="date"></label>
+            <label id="remarkLab">Remark (name)<input id="fRemark" type="text" placeholder="e.g. Rahim" autocomplete="off"></label>
+          </div>
+          <div id="expWrap" style="display:none">
+            <div class="row2">
+              <label>Expiry date *<input id="fExp" type="text" placeholder="15/08/2027 বা 08/2027" autocomplete="off"></label>
+              <label>Lot no (optional)<input id="fLot" type="text" autocomplete="off"></label>
+            </div>
+            <div id="fExpHint" class="expHint"></div>
+          </div>
+          <div id="preview" class="preview"></div>
+          <button id="save" class="save">Save <small>Enter</small></button>
+        </div>
+
+        <div class="card">
+          <div id="dStats" class="stats"></div>
+          <div class="tw"><table id="mTable"></table></div>
+          <div id="addReagentBox" style="margin-top:.6rem;border-top:1px solid var(--line);padding-top:.6rem">
+            <div style="font-weight:700;font-size:.85rem;color:var(--pri);margin-bottom:.4rem">নতুন Reagent যোগ করুন</div>
+            <div class="row2">
+              <label>Name *<input id="nName" type="text" autocomplete="off"></label>
+              <label>Category / Tab<input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off"></label>
+            </div>
+            <div class="row2">
+              <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
+              <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
+            </div>
+            <div class="row2">
+              <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
+              <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
+            </div>
+            <button class="rb ok" id="nAdd">Add reagent</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rep" id="rep" style="display:none">
+    <div class="repHead">
+      <h3 id="rTitle">Used Stock Report</h3>
+      <div class="seg rseg">
+        <button id="rkOUT" tabindex="-1" class="on out">USED<small>Alt+U</small></button>
+        <button id="rkIN" tabindex="-1">RECEIVED<small>Alt+R</small></button>
+      </div>
+      <label class="srch">Search reagent / name<input id="rSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <label>From<input id="rFrom" type="date"></label>
+      <label>To<input id="rTo" type="date"></label>
+      <button class="rb" id="rToday">Today</button>
+      <button class="rb" id="rYest">Yesterday</button>
+      <button class="rb" id="rMonth">This month</button>
+      <button class="rb" id="rYear">This year</button>
+      <button class="rb pri" id="rShow">Show<small>Enter</small></button>
+      <button class="rb ok" id="rPdf">Print / PDF<small>Alt+G</small></button>
+      <button class="rb" id="rBack">Back<small>Esc</small></button>
+    </div>
+    <div class="rsum" id="rSum"></div>
+    <div class="rtw"><table id="rTable"></table></div>
+  </div>
+
+  <div class="ord" id="ord" style="display:none">
+    <div class="repHead">
+      <h3>Order / Requisition</h3>
+      <label class="srch">Search reagent<input id="oSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <button class="rb" id="oOnly" title="Only with required qty">Only with qty</button>
+      <button class="rb" id="oClear" title="Empty required quantities">Clear qty</button>
+      <button class="rb ok" id="oPdf">Print / PDF<small>Alt+G</small></button>
+      <button class="rb" id="oBack">Back<small>Esc</small></button>
+    </div>
+    <div class="vch" id="oVendors"></div>
+    <div class="rsum" id="oSum"></div>
+    <div class="rtw"><table id="oTable"></table></div>
+  </div>
+
+  <div class="rep" id="expv" style="display:none">
+    <div class="repHead">
+      <h3>Expiry overview</h3>
+      <label class="srch">Search reagent<input id="xSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <button class="rb" id="xBack">Back<small>Esc</small></button>
+    </div>
+    <div class="vch" id="xFilters"></div>
+    <div class="rsum" id="xSum"></div>
+    <div class="rtw"><table id="xTable"></table></div>
+  </div>
+
+  <div class="hints">
+    <span><b>&uarr; &darr;</b>Move</span><span><b>Enter</b>Select / Save</span><span><b>Alt+U</b>Used</span>
+    <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b>Back</span>
+  </div>
+</div>
+
+<!-- নতুন User বানানোর modal (শুধু admin) -->
+<div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
+  <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">নতুন User বানানো</h3><button class="rb" id="userClose">&#10005;</button></div>
+    <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">শুধু username আর password দিলেই হবে। ভেতরে Firebase-এ <span>&lt;username&gt;@reagent.local</span> হিসেবে তৈরি হবে।</div>
+    <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
+    <div class="row2">
+      <label>Department *<input id="nuDept" type="text" placeholder="যেমন: Hematology" autocomplete="off"></label>
+      <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin (শুধু আপনি)</option></select></label>
+    </div>
+    <div class="expHint" id="nuHint"></div>
+    <button class="rb ok" id="nuAdd" style="width:100%">User তৈরি করুন</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+/* =====================================================================
+   Firebase config — তোমার নিজের config এখানে বসাও
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: " এখানে-তোমার-apiKey ",
+  authDomain: "reagent-system.firebaseapp.com",
+  projectId: "reagent-system",
+  storageBucket: "reagent-system.appspot.com",
+  messagingSenderId: " এখানে-তোমার-messagingSenderId ",
+  appId: " এখানে-তোমার-appId "
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, writeBatch, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => String(Math.round(Number(n||0)*100)/100);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
+function isMobile(){ try{return window.matchMedia('(max-width:800px)').matches;}catch(e){return false;} }
+function todayIso(){ return new Date().toISOString().slice(0,10); }
+function dayOfYear(iso){ const [y,m,d]=iso.split('-').map(Number); return Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/86400000); }
+const DOY = dayOfYear(todayIso());
+const CUR_YEAR = Number(todayIso().slice(0,4));
+
+/* ---------- state ---------- */
+let me = null;              // {uid, username, role, department}
+let INV = [];               // reagents (current department view)
+let LOTS = [];              // all expiry lots (current dept)
+let sel = -1, actPos = 0, curTab = 'ALL';
+let kind = 'OUT', busy = false, armed = false, selId = null;
+let VIEW = 'entry', mDetail = false;
+let repKind = 'OUT', REP_ENTRIES = [], ORD_ROWS = [], ordVendor = 'ALL', ordOnly = false;
+let XF = 'STOCK';
+
+/* ---------- expiry parsing (old system) ---------- */
+const EXP_MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const expDim = (y,m)=> new Date(Date.UTC(y,m,0)).getUTCDate();
+function parseExp(v){
+  const s=String(v==null?'':v).trim().replace(/\s+/g,' '); if(!s) return '';
+  const make=(y,m,d)=>{ y=Number(y);m=Number(m); d=(d===null)?expDim(y,m):Number(d);
+    if(!(y>=2000&&y<=2100)||!(m>=1&&m<=12)) return '';
+    if(!(d>=1&&d<=expDim(y,m))) return '';
+    return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d; };
+  let r;
+  if((r=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.exec(s)))return make(r[1],r[2],r[3]);
+  if((r=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s)))return make(r[3],r[2],r[1]);
+  if((r=/^(\d{4})[\/\-.](\d{1,2})$/.exec(s)))return make(r[1],r[2],null);
+  if((r=/^(\d{1,2})[\/\-.](\d{4})$/.exec(s)))return make(r[2],r[1],null);
+  if((r=/^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
+  if((r=/^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()];return b?make(r[2],b,null):'';}
+  return '';
+}
+function expDays(iso){ const a=todayIso().split('-'),b=String(iso).split('-'); return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000); }
+const expFmt = iso => { const p=String(iso).split('-'); return p[2]+' '+MONTHS[Number(p[1])-1]+' '+p[0]; };
+const expCls = d => d<=30?'bad':(d<=90?'warn':'ok');
+const expWord = d => d<0?'মেয়াদ শেষ ('+(-d)+' দিন আগে)':(d===0?'আজই মেয়াদ শেষ':d+' দিন বাকি');
+function expHintFor(inp,hint){ const v=inp.value.trim(); if(!v){hint.textContent='';hint.className='expHint';return;} const iso=parseExp(v);
+  if(!iso){hint.textContent='তারিখ বোঝা যায়নি — যেমন 15/08/2027 বা 08/2027';hint.className='expHint bad';return;}
+  const d=expDays(iso); hint.textContent='= '+expFmt(iso)+' · '+expWord(d); hint.className='expHint '+expCls(d); }
+
+/* =====================================================================
+   AUTH + USER PROFILE
+   ===================================================================== */
+const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const u = $('loginUser').value.trim(), p = $('loginPass').value;
+  const err = $('loginErr'); err.textContent = '';
+  if(!u || !p){ err.textContent = 'Username আর Password দুটোই দিন।'; return; }
+  $('loginBtn').disabled = true; $('loginBtn').textContent = 'লগইন হচ্ছে…';
+  try{
+    await signInWithEmailAndPassword(auth, emailOf(u), p);
+  }catch(e2){
+    err.textContent = 'লগইন হয়নি। Username/Password ঠিক আছে তো?';
+    $('loginBtn').disabled = false; $('loginBtn').textContent = 'লগইন করুন';
+  }
+});
+$('logoutBtn').onclick = async () => { await signOut(auth); location.reload(); };
+
+onAuthStateChanged(auth, async user => {
+  if(!user){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; return; }
+  try{
+    const snap = await getDoc(doc(db,'Users',user.uid));
+    if(!snap.exists()){ $('loginErr').textContent='এই ব্যবহারকারীর profile (Users ডকুমেন্ট) পাওয়া যাচ্ছে না। admin কে UID টা দিন: '+user.uid; await signOut(auth); return; }
+    const d = snap.data();
+    me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
+    $('loginScreen').style.display='none';
+    $('appShell').style.display='grid';
+    $('deptName').textContent = me.department || '--';
+    $('whoami').textContent = me.username + ' (' + me.role + ')';
+    $('userBtn').style.display = me.role==='admin' ? '' : 'none';
+    $('addReagentBox').style.display = '';
+    init();
+  }catch(e2){
+    $('loginScreen').style.display='flex'; $('appShell').style.display='none';
+    $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2) + ' — Security Rules publish করেছেন তো?';
+  }
+});
+
+/* ---------- নতুন User বানানো (শুধু admin) ---------- */
+$('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
+$('userClose').onclick = () => $('userModal').style.display='none';
+$('nuAdd').onclick = async () => {
+  const name = $('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
+  const pass = $('nuPass').value, dept = $('nuDept').value.trim(), role = $('nuRole').value;
+  const hint = $('nuHint');
+  if(!name || !pass || !dept){ hint.textContent='Username, Password আর Department সবই লাগবে।'; hint.className='expHint bad'; return; }
+  if(pass.length < 6){ hint.textContent='Password কমপক্ষে ৬ অক্ষরের দিন।'; hint.className='expHint bad'; return; }
+  hint.textContent='তৈরি হচ্ছে…'; hint.className='expHint';
+  // secondary app দিয়ে তৈরি — নইলে admin নিজে logout হয়ে যাবে
+  try{
+    const sec = initializeApp(firebaseConfig, 'secondary');
+    const secAuth = getAuth(sec);
+    const cred = await createUserWithEmailAndPassword(secAuth, emailOf(name), pass);
+    await setDocUser(cred.user.uid, { username:name, role:role, department:dept });
+    await signOut(secAuth);
+    hint.textContent='হয়ে গেছে: '+name; hint.className='expHint ok';
+    toast('User তৈরি হয়ে গেছে: '+name,'ok');
+    $('nuName').value=''; $('nuPass').value=''; $('nuDept').value='';
+    setTimeout(()=>$('userModal').style.display='none', 700);
+  }catch(e2){
+    hint.textContent='হয়নি: '+(e2.code==='auth/email-already-in-use'?'এই username আগেই আছে':(e2.message||e2));
+    hint.className='expHint bad';
+  }
+};
+async function setDocUser(uid, data){
+  const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+  await setDoc(doc(db,'Users',uid), data);
+}
+
+/* =====================================================================
+   DATA LOAD — reagents + lots (department অনুযায়ী)
+   ===================================================================== */
+async function loadAll(){
+  $('sync').textContent = 'Loading…';
+  let q;
+  if(me.role==='admin'){
+    q = collection(db,'reagents');
+  }else{
+    q = query(collection(db,'reagents'), where('department','==', me.department));
+  }
+  const [rs, ls] = await Promise.all([ getDocs(q), loadLots() ]);
+  INV = rs.docs.map(d => { const x=d.data(); return {
+    id:d.id, department:x.department||'', category:x.category||'', name:x.name||'', pack:x.pack||'',
+    unit:x.unit||'', vendor:x.vendor||'', catLog:x.catLog||'', price:x.price||'', sl:x.sl||'',
+    opening:x.openingByYear||{}, reqQty:x.reqQty||'', inM:x.inM||{}, outM:x.outM||{}, months:x.months||{}
+  };});
+  LOTS = ls;
+  $('sync').textContent = '';
+}
+async function loadLots(){
+  let q;
+  if(me.role==='admin') q = collection(db,'expiryLots');
+  else q = query(collection(db,'expiryLots'), where('department','==', me.department));
+  const s = await getDocs(q);
+  return s.docs.map(d => ({ id:d.id, ...d.data() }));
+}
+
+/* balance calculation (পুরোনো সিস্টেমের নিয়ম) */
+function yearOf(it){ return CUR_YEAR; }
+function openingOf(it, y){ return Number(it.opening[whenKey(y)] ?? it.opening[String(y)] ?? 0) || 0; }
+function whenKey(y){ return String(y); }
+function sumObj(o){ return Object.values(o||{}).reduce((a,v)=>a+Number(v||0),0); }
+function balOf(it, y){
+  const key = whenKey(y);
+  const inY = Number(((it.months||{})[key]||{}).in ?? sumObj(it.inM)) || 0;
+  const outY = Number(((it.months||{})[key]||{}).out ?? sumObj(it.outM)) || 0;
+  return openingOf(it,y) + inY - outY;
+}
+function monthArr(obj){ const a=[]; for(let m=1;m<=12;m++) a.push(Number(obj?.[String(m)] ?? obj?.[m] ?? 0)||0); return a; }
+function inArr(it){ const mo=(it.months||{})[whenKey(yearOf(it))]; return mo? monthArr(mo.in||{}) : monthArr(it.inM); }
+function outArr(it){ const mo=(it.months||{})[whenKey(yearOf(it))]; return mo? monthArr(mo.out||{}) : monthArr(it.outM); }
+function perDay(it){ return outArr(it).reduce((a,v)=>a+v,0)/Math.max(DOY,1); }
+function daysLeft(it){ const b=balOf(it,yearOf(it)); if(b<=0) return 0; const p=perDay(it); return p>0? b/p : null; }
+function statusOf(it){ const b=balOf(it,yearOf(it)); if(b<=0) return {cls:'bad',txt:'Out of stock'}; const d=daysLeft(it); if(d!==null&&d<30) return {cls:'warn',txt:'Low stock'}; return {cls:'ok',txt:'In stock'}; }
+function lastsText(it){ const b=balOf(it,yearOf(it)); if(b<=0) return 'স্টক শেষ'; const d=daysLeft(it); if(d===null) return 'ব্যবহারের তথ্য নেই'; const n=Math.max(1,Math.round(d)); return 'আর চলবে প্রায় '+(n>365?'365+':n)+' দিন'; }
+function lastOf(arr){ for(let i=11;i>=0;i--) if(arr[i]>0) return MONTHS[i]+' · '+fmt(arr[i]); return '—'; }
+function tile(l,v){ return '<div class="tile"><div class="tl">'+l+'</div><div class="tv">'+v+'</div></div>'; }
+
+/* lots → FEFO */
+function lotsOf(it){ return LOTS.filter(l=>l.reagentId===it.id && l.remaining>0).sort((a,b)=> a.expiry < b.expiry?-1:1); }
+function expFor(it){
+  const y=yearOf(it), bal=Math.max(0, balOf(it,y));
+  let assigned=0; const lots=lotsOf(it).map(l=>{ assigned+=Number(l.remaining||0); return { ...l, days:expDays(l.expiry) }; });
+  return { lots, nearest: lots[0]? {expiry:lots[0].expiry, days:lots[0].days}:null, unassigned: Math.max(0, Math.round((bal-assigned)*10000)/10000) };
+}
+function expBadge(it){ const e=expFor(it); const n=e.nearest;
+  if(n) return ' · <span class="eb '+expCls(n.days)+'">⏳ '+(n.days<0?'শেষ':n.days+'d')+'</span>';
+  return balOf(it,yearOf(it))>0 ? ' · <span class="eb none">⏳ ?</span>' : ''; }
+
+/* =====================================================================
+   UI — list / detail
+   ===================================================================== */
+function categories(){ const s=new Set(); INV.forEach(it=>s.add(it.category||'General')); return [...s].sort(); }
+function pillHtml(it){ const st=statusOf(it); return '<div class="pill '+st.cls+'">'+fmt(balOf(it,yearOf(it)))+'</div>'; }
+function buildChips(){
+  let h='<span class="chip'+(curTab==='ALL'?' on':'')+'" data-t="ALL">All ('+INV.length+')</span>';
+  categories().forEach(t=>{ const c=INV.filter(it=>(it.category||'General')===t).length;
+    h+='<span class="chip'+(curTab===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+' ('+c+')</span>'; });
+  $('tabs').innerHTML=h;
+}
+function visibleIdx(){
+  const words=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const out=[];
+  INV.forEach((it,i)=>{
+    if(curTab!=='ALL' && (it.category||'General')!==curTab) return;
+    const hay=(it.name+' '+(it.category||'')+' '+it.pack+' '+it.vendor).toLowerCase();
+    if(words.every(w=>hay.includes(w))) out.push(i);
+  });
+  return out;
+}
+function renderList(reset=true){
+  const vis=visibleIdx();
+  if(reset!==false) actPos=0;
+  if(actPos>=vis.length) actPos=Math.max(0,vis.length-1);
+  let h='';
+  vis.forEach((j,p)=>{
+    const x=INV[j];
+    h+='<div class="li'+(sel===j?' sel':'')+'" data-i="'+j+'" data-p="'+p+'"><div class="liMain"><div class="liName">'+esc(x.name)+'</div><div class="liSub">'+esc(x.category||'')+(x.pack?' · '+esc(x.pack):'')+(me.role==='admin'?' · '+esc(x.department):'')+expBadge(x)+'</div></div>'+pillHtml(x)+'</div>';
+  });
+  $('list').innerHTML = h || '<div class="none">No matching reagent</div>';
+  $('count').textContent = vis.length+' item'+(vis.length===1?'':'s');
+  return vis;
+}
+function renderDetail(){
+  const it=INV[sel]; if(!it) return;
+  const st=statusOf(it), y=yearOf(it);
+  $('dTab').textContent = it.category||'General';
+  $('dName').textContent = it.name; $('dName').title = it.name;
+  let meta='';
+  if(it.pack) meta+='<span>Pack: '+esc(it.pack)+'</span>';
+  if(it.unit) meta+='<span>Unit: '+esc(it.unit)+'</span>';
+  if(it.catLog) meta+='<span>Cat Log: '+esc(it.catLog)+'</span>';
+  if(it.vendor) meta+='<span>Vendor: '+esc(it.vendor)+'</span>';
+  meta+='<span style="color:var(--pri);font-weight:700">Dept: '+esc(it.department)+'</span>';
+  if(it.price!=='') meta+='<span>Unit Price: '+esc(it.price)+'</span>';
+  $('dMeta').innerHTML=meta;
+  const b=balOf(it,y);
+  $('dBal').textContent=fmt(b); $('dBal').className='balNum '+st.cls;
+  $('dUnit').textContent=it.unit||'';
+  $('dStatus').textContent=st.txt; $('dStatus').className='status '+st.cls;
+  $('dLasts').textContent=lastsText(it); $('dLasts').className='lasts '+st.cls;
+  const inA=inArr(it), outA=outArr(it);
+  $('dStats').innerHTML = tile('Opening (1st Jan)',fmt(openingOf(it,y))) + tile('Total Entry',fmt(sumObj(inA))) + tile('Total Used',fmt(sumObj(outA))) + tile('Avg use / month',fmt(perDay(it)*30.4)) + tile('Last received',lastOf(inA)) + tile('Last used',lastOf(outA));
+  renderMonths(); renderExpiry(it);
+}
+function renderMonths(){
+  if(sel<0) return;
+  const it=INV[sel], m=Number($('fMonth').value)||CUR_YEAR;
+  let h='<tr><th></th>'; for(let i=0;i<12;i++) h+='<th'+(i+1===m?' class="cm"':'')+'>'+MONTHS[i]+'</th>'; h+='</tr>';
+  [['IN','📥 Received',inArr(it)],['OUT','📤 Used',outArr(it)]].forEach(r=>{
+    h+='<tr><td class="rl">'+r[1]+'</td>';
+    for(let i=0;i<12;i++){ const v=r[2][i];
+      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
+    h+='</tr>'; });
+  $('mTable').innerHTML=h;
+}
+function renderExpiry(it){
+  const e=expFor(it); let h='';
+  e.lots.forEach(l=>{ h+='<span class="ex '+expCls(l.days)+'">📅 '+expFmt(l.expiry)+' × '+fmt(l.remaining)+' · '+expWord(l.days)+'</span>'; });
+  if(!e.lots.length && balOf(it,yearOf(it))>0) h+='<span class="ex none">📅 মেয়াদের তথ্য নেই</span>';
+  else if(e.unassigned>0) h+='<span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা</span>';
+  $('dExp').innerHTML=h;
+  const n=e.nearest;
+  if(n){ $('dNear').textContent='মেয়াদ: '+expWord(n.days); $('dNear').className='lasts '+expCls(n.days); }
+  else { $('dNear').textContent=''; $('dNear').className='lasts'; }
+}
+function select(i){
+  sel=i; selId = INV[i]?.id || null;
+  document.querySelectorAll('.li.sel').forEach(e=>e.classList.remove('sel'));
+  const el=document.querySelector('.li[data-i="'+i+'"]'); if(el) el.classList.add('sel');
+  $('empty').style.display='none'; $('detail').style.display='block';
+  $('fQty').value=''; armReset();
+  if(isMobile()){ mDetail=true; applyPanes(); }
+  renderDetail(); updatePreview();
+  $('fQty').focus(); $('fQty').select();
+}
+function applyPanes(){
+  if(VIEW!=='entry'){$('leftPane').style.display='none';$('right').style.display='none';$('topBack').style.display='';return;}
+  if(isMobile()){ $('leftPane').style.display=mDetail?'none':'flex'; $('right').style.display=mDetail?'block':'none'; $('topBack').style.display=mDetail?'':'none'; }
+  else{ $('leftPane').style.display='flex'; $('right').style.display='block'; $('topBack').style.display='none'; }
+}
+function focusSearch(){ if(!isMobile()){ $('q').focus(); $('q').select(); } }
+
+/* ---------- entry form ---------- */
+function setKind(k){
+  kind=k;
+  $('kOUT').className = k==='OUT'?'on out':''; $('kIN').className = k==='IN'?'on in':'';
+  $('formCard').className='card form'+(k==='IN'?' in':'');
+  $('formTitle').textContent = k==='IN'?'Enter received stock':'Enter usage (USED)';
+  $('expWrap').style.display = k==='IN'?'block':'none';
+  armReset(); renderMonths(); updatePreview();
+}
+function calcPreview(it,qty,m){
+  const y=Number($('fYear').value)||CUR_YEAR;
+  const arr = kind==='IN'? inArr(it): outArr(it);
+  const cur = arr[m-1]||0, next = Math.round((cur+qty)*10000)/10000;
+  const bal = balOf(it,y) + (kind==='IN'? qty : -qty);
+  return {cur,next,bal};
+}
+function updatePreview(){
+  if(sel<0) return;
+  const it=INV[sel], qs=$('fQty').value, q=Number(qs);
+  if(qs===''||isNaN(q)){$('preview').innerHTML='<span class="mut">Enter a quantity…</span>';return;}
+  const m=Number($('fMonth').value), c=calcPreview(it,q,m);
+  $('preview').innerHTML = MONTHS[m-1]+' cell: <b>'+fmt(c.cur)+' → '+fmt(c.next)+'</b> &nbsp;|&nbsp; Balance: <b>'+fmt(balOf(it,yearOf(it)))+' → <span class="'+(c.bal<0?'bad':'ok')+'">'+fmt(c.bal)+'</span></b>'+(c.bal<0?' &nbsp;⚠ Balance negative হবে':'');
+}
+function armReset(){ armed=false; if(!busy){ $('save').innerHTML='Save <small>Enter</small>'; $('save').className='save'; } }
+function setSaving(b){ $('save').disabled=b; if(b){$('save').textContent='Saving…';} else armReset(); }
+
+async function saveEntry(){
+  if(busy||sel<0) return;
+  const idx=sel, it=INV[idx];
+  const qs=$('fQty').value, q=Number(qs);
+  const m=Number($('fMonth').value);
+  const y=Number($('fYear').value)||CUR_YEAR;
+  const dateVal=$('fDate').value||todayIso();
+  const remark=$('fRemark').value.trim();
+  if(qs===''||isNaN(q)||q<=0){ toast('সঠিক quantity দিন','bad'); $('fQty').focus(); return; }
+  if(kind==='OUT' && remark.length<2){ toast('USED এন্ট্রিতে নাম (remark) লাগবে','bad'); $('fRemark').classList.add('err'); $('fRemark').focus(); return; }
+  let expIso='', lotNo='';
+  if(kind==='IN'){
+    expIso = parseExp($('fExp').value);
+    if(!expIso){ toast('Received stock-এ expiry date লাগবে (যেমন 15/08/2027)','bad'); $('fExp').focus(); $('fExp').classList.add('err'); return; }
+    lotNo = $('fLot').value.trim();
+  }
+  const c=calcPreview(it,q,m);
+  if(c.bal<0 && !armed){ armed=true; $('save').textContent='Balance হবে '+fmt(c.bal)+' — আবার চাপুন confirm করতে'; $('save').className='save warnbtn'; return; }
+  busy=true; setSaving(true);
+  try{
+    const key=whenKey(y);
+    const months = structuredClone(it.months||{});
+    months[key] = months[key] || { in:{}, out:{} };
+    const field = kind==='IN' ? 'in' : 'out';
+    months[key][field] = months[key][field] || {};
+    months[key][field][String(m)] = Math.round(((months[key][field][String(m)]||0)+q)*10000)/10000;
+    const ref = doc(db,'reagents',it.id);
+    await updateDoc(ref,{ months });
+
+    // entry log
+    await addDoc(collection(db,'entries'),{
+      department: it.department, reagentId: it.id, reagentName: it.name, category: it.category||'',
+      kind, qty:q, month:m, year:y, date:dateVal, remark:remark,
+      createdBy: me.username, createdAt: Timestamp.now(), deleted:false
+    });
+
+    // FEFO: OUT হলে পুরোনো lot থেকে কাটো; IN হলে নতুন lot যোগ করো
+    if(kind==='IN' && expIso){
+      await addDoc(collection(db,'expiryLots'),{
+        department: it.department, reagentId: it.id, reagentName: it.name,
+        expiry: expIso, qty:q, remaining:q, lotNo:lotNo, source:'RECEIVED',
+        createdBy: me.username, createdAt: Timestamp.now()
+      });
+    }
+    if(kind==='OUT'){
+      let left=q;
+      const lots = lotsOf(it);
+      const batch = writeBatch(db);
+      for(const l of lots){
+        if(left<=0) break;
+        const rem = Math.max(0, Number(l.remaining||0)-left);
+        const used = Number(l.remaining||0)-rem;
+        batch.update(doc(db,'expiryLots',l.id), { remaining: rem });
+        left -= used;
+      }
+      if(left>0.0001){ /* lot-এ নেই এমন stock — balance ই যথেষ্ট */ }
+      await batch.commit();
+    }
+
+    it.months = months;
+    await loadAll();
+    if(kind==='OUT') $('fRemark').value='';
+    else { $('fExp').value=''; $('fLot').value=''; $('fExpHint').textContent=''; }
+    $('fQty').value='';
+    sel = INV.findIndex(x=>x.id===it.id);
+    if(sel>=0){ renderList(false); renderDetail(); updatePreview(); }
+    toast('Saved: '+MONTHS[m-1]+' ('+(kind==='IN'?'Received':'Used')+') '+fmt(q),'ok');
+    if(isMobile()){ mDetail=false; applyPanes(); }
+    focusSearch();
+  }catch(e2){
+    toast('Error: '+(e2.message||e2),'bad');
+    console.error(e2);
+  }finally{ busy=false; setSaving(false); }
+}
+
+/* ---------- নতুন reagent ---------- */
+$('nAdd').onclick = async () => {
+  const name=$('nName').value.trim(); if(!name){ toast('Reagent নাম লাগবে','bad'); return; }
+  const dept = me.role==='admin' ? (me.department && me.department!=='super-admin' ? me.department : prompt('কোন department-এ যোগ করবেন? (যেমন Hematology)','Hematology')) : me.department;
+  if(!dept){ toast('Department দিন','bad'); return; }
+  const y=CUR_YEAR;
+  const ref = await addDoc(collection(db,'reagents'),{
+    department: dept,
+    category: $('nTab').value.trim()||'General',
+    name, pack:$('nPack').value.trim(), unit:$('nUnit').value.trim(),
+    vendor:$('nVendor').value.trim(), catLog:'', price:'',
+    openingByYear:{ [String(y)]: Number($('nOpening').value)||0 },
+    inM:{}, outM:{}, months:{}, reqQty:'',
+    createdBy: me.username, createdAt: Timestamp.now()
+  });
+  toast('Reagent যোগ হয়েছে: '+name,'ok');
+  $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
+  await loadAll(); buildChips(); renderList(false);
+  sel = INV.findIndex(x=>x.id===ref.id); if(sel>=0) select(sel);
+};
+
+/* =====================================================================
+   VIEW switching
+   ===================================================================== */
+function setView(v){
+  VIEW=v;
+  $('rep').style.display = v==='rep'?'flex':'none';
+  $('ord').style.display = v==='ord'?'flex':'none';
+  $('expv').style.display = v==='exp'?'flex':'none';
+  applyPanes();
+}
+function goEntry(){ setView('entry'); focusSearch(); }
+$('topBack').onclick = () => { if(VIEW==='entry'&&isMobile()&&mDetail){ mDetail=false; applyPanes(); } else goEntry(); };
+
+/* ---------- Report ---------- */
+function showReport(){ setView('rep'); if(!$('rFrom').value){$('rFrom').value=todayIso();$('rTo').value=todayIso();} setRepKind(kind,true); loadReport(); $('rSearch').focus(); }
+function setRepKind(k,noLoad){ repKind=k; $('rkOUT').className=k==='OUT'?'on out':''; $('rkIN').className=k==='IN'?'on in':'';
+  $('rTitle').textContent=(k==='IN'?'Received':'Used')+' Stock Report'; if(!noLoad) loadReport(); }
+function isoAdd(iso,days){ const [y,m,d]=iso.split('-').map(Number); return new Date(Date.UTC(y,m-1,d+days)).toISOString().slice(0,10); }
+function setRange(f,t){ $('rFrom').value=f; $('rTo').value=t; loadReport(); }
+async function loadReport(){
+  const f=$('rFrom').value, t=$('rTo').value;
+  if(!f||!t){ toast('দুটো তারিখই দিন','bad'); return; }
+  $('rSum').textContent='Loading…';
+  try{
+    let q;
+    if(me.role==='admin') q = query(collection(db,'entries'), where('kind','==',repKind));
+    else q = query(collection(db,'entries'), where('kind','==',repKind), where('department','==',me.department));
+    const s = await getDocs(q);
+    REP_ENTRIES = s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.deleted && x.date>=f && x.date<=t)
+      .sort((a,b)=> a.date<b.date?-1:(a.date>b.date?1:0));
+    renderReport(f,t);
+  }catch(e2){ $('rSum').textContent=''; toast('Report error: '+(e2.message||e2),'bad'); }
+}
+function renderReport(f,t){
+  const words=$('rSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const rows=REP_ENTRIES.filter(x=>{
+    const hay=(x.reagentName+' '+(x.category||'')+' '+x.remark+' '+x.department).toLowerCase();
+    return words.every(w=>hay.includes(w));
+  });
+  let h='<tr><th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark / User</th><th></th></tr>';
+  let tot=0; const seen=new Set();
+  rows.forEach((x,i)=>{
+    tot+=Number(x.qty||0); seen.add(x.reagentName);
+    const dt = x.dateText || x.date;
+    h+='<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l">'+esc(x.reagentName)+'<div class="sub">'+esc(x.category||'')+(me.role==='admin'?' · '+esc(x.department||''):'')+'</div></td><td class="q">'+fmt(x.qty)+'</td><td class="l">'+esc(x.remark||'')+'<div class="sub">by '+esc(x.createdBy||'')+'</div></td><td>'+(me.role==='admin'?'<button class="del" data-id="'+x.id+'" title="Delete (undo)">🗑</button>':'')+'</td></tr>';
+  });
+  $('rTable').innerHTML = rows.length? h : '<tr><td class="none">এই সময়ে কোনো এন্ট্রি নেই</td></tr>';
+  const range = f===t? f : f+' – '+t;
+  $('rSum').textContent = range+' · '+rows.length+' entries · '+seen.size+' reagents'+(words.length?' · total qty '+fmt(tot):'');
+}
+let delArmed=null, delTimer=null;
+$('rTable').addEventListener('click', async e=>{
+  const b=e.target.closest('button.del'); if(!b) return;
+  if(delArmed!==b){ if(delArmed){delArmed.textContent='🗑';delArmed.classList.remove('armed');} delArmed=b; b.textContent='Sure?'; b.classList.add('armed'); clearTimeout(delTimer); delTimer=setTimeout(()=>{if(delArmed===b){b.textContent='🗑';b.classList.remove('armed');delArmed=null;}},3500); return; }
+  const id=b.dataset.id; delArmed=null;
+  const row = REP_ENTRIES.find(x=>x.id===id); if(!row) return;
+  try{
+    // undo: reagent months থেকে qty ফেরত + FEFO lot ঠিক করা
+    const it = INV.find(x=>x.id===row.reagentId);
+    if(it){
+      const months = structuredClone(it.months||{});
+      const key=whenKey(row.year||CUR_YEAR), field=row.kind==='IN'?'in':'out';
+      if(months[key]?.[field]) months[key][field][String(row.month)] = Math.max(0,(months[key][field][String(row.month)]||0)-Number(row.qty||0));
+      await updateDoc(doc(db,'reagents',it.id),{months});
+      if(row.kind==='IN'){
+        // এই received lot টা খুঁজে remaining কমাও (সহজ: সবচেয়ে কাছের expiry lot)
+        const lots = lotsOf(it).filter(l=>l.source==='RECEIVED');
+        let left=Number(row.qty||0);
+        for(const l of lots){ if(left<=0)break; const rem=Math.max(0,Number(l.remaining||0)-left); const used=Number(l.remaining||0)-rem; await updateDoc(doc(db,'expiryLots',l.id),{remaining:rem}); left-=used; }
+      }
+    }
+    await updateDoc(doc(db,'entries',id),{deleted:true, deletedBy:me.username, deletedAt:Timestamp.now()});
+    toast('Deleted (undo) করা হয়েছে','ok');
+    await loadAll(); loadReport(); renderList(false);
+  }catch(e2){ toast('Delete হয়নি: '+(e2.message||e2),'bad'); }
+});
+
+/* ---------- Order ---------- */
+function showOrder(){ setView('ord'); renderOrder(); $('oSearch').focus(); }
+function hasReq(x){ const s=String(x.reqQty??'').trim(); return s!==''&&Number(s)!==0; }
+function ordKeys(){ const seen={},keys=[]; let none=false;
+  INV.forEach(x=>{ if(x.vendor){ if(!seen[x.vendor]){seen[x.vendor]=1;keys.push(x.vendor);} } else none=true; });
+  keys.sort((a,b)=>a.toLowerCase()<b.toLowerCase()?-1:1); if(none) keys.push('__NONE__'); return keys; }
+function ordFiltered(){
+  const words=$('oSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return INV.map((x,i)=>({x,i})).filter(({x})=>{
+    if(ordVendor!=='ALL'){ if(ordVendor==='__NONE__' ? x.vendor : x.vendor!==ordVendor) return false; }
+    if(ordOnly && !hasReq(x)) return false;
+    const hay=(x.name+' '+x.vendor+' '+(x.department||'')).toLowerCase();
+    return words.every(w=>hay.includes(w));
+  });
+}
+function renderOrder(){
+  const ids=ordFiltered();
+  let withReq=0;
+  let h='<tr><th>SL</th><th>Reagent</th><th>Vendor</th><th>Stock 1 Jan</th><th>Entry('+CUR_YEAR+')</th><th>Used('+CUR_YEAR+')</th><th>Present stock</th><th>Required qty</th></tr>';
+  ids.forEach(({x},n)=>{
+    if(hasReq(x)) withReq++;
+    const y=CUR_YEAR;
+    h+='<tr class="'+(hasReq(x)?'hasq':'')+'"><td>'+(n+1)+'</td>'
+      +'<td class="l">'+esc(x.name)+'<div class="sub">'+esc(x.department||'')+'</div></td>'
+      +'<td class="l">'+esc(x.vendor||'')+'</td>'
+      +'<td>'+fmt(openingOf(x,y))+'</td><td>'+fmt(sumObj(inArr(x)))+'</td><td>'+fmt(sumObj(outArr(x)))+'</td>'
+      +'<td class="'+(balOf(x,y)<=0?'bad':'')+'">'+fmt(balOf(x,y))+'</td>'
+      +'<td><input class="oq" data-id="'+x.id+'" value="'+esc(x.reqQty||'')+'" inputmode="decimal" autocomplete="off"></td></tr>';
+  });
+  $('oTable').innerHTML = ids.length? h : '<tr><td class="none">কিছু নেই</td></tr>';
+  let vh='<span class="chip'+(ordVendor==='ALL'?' on':'')+'" data-v="ALL">All · '+INV.filter(hasReq).length+'</span>';
+  ordKeys().forEach(k=>{ const c=INV.filter(x=>ordVendor===k||((x.vendor||'')===k)).length;
+    vh+='<span class="chip'+(ordVendor===k?' on':'')+'" data-v="'+esc(k)+'">'+(k==='__NONE__'?'(no vendor)':esc(k))+'</span>'; });
+  $('oVendors').innerHTML=vh;
+  $('oSum').textContent = ids.length+' reagents · '+withReq+' with required qty';
+}
+$('oTable').addEventListener('change', async e=>{
+  const el=e.target; if(!el.classList?.contains('oq')) return;
+  const it=INV.find(x=>x.id===el.dataset.id); if(!it) return;
+  const val=el.value.trim(), cur=String(it.reqQty??'').trim();
+  if(val===cur) return;
+  if(val!==''&&(isNaN(Number(val))||Number(val)<0)){ toast('সঠিক quantity দিন','bad'); el.value=cur; return; }
+  el.classList.add('saving');
+  try{ await updateDoc(doc(db,'reagents',it.id),{reqQty:val}); it.reqQty=val; el.classList.add('saved'); setTimeout(()=>el.classList.remove('saved'),900); el.closest('tr')?.classList.toggle('hasq',hasReq(it)); renderOrder(); }
+  catch(e2){ el.value=cur; toast('Save হয়নি: '+(e2.message||e2),'bad'); }
+});
+$('oVendors').addEventListener('click',e=>{ const el=e.target.closest('.chip'); if(!el)return; ordVendor=el.dataset.v; renderOrder(); $('oSearch').focus(); });
+$('oOnly').onclick=()=>{ ordOnly=!ordOnly; $('oOnly').classList.toggle('pri',ordOnly); renderOrder(); };
+let clrArmed=false;
+$('oClear').onclick=async ()=>{
+  const targets=INV.filter(x=>hasReq(x) && (ordVendor==='ALL'||(ordVendor==='__NONE__'?!x.vendor:x.vendor===ordVendor)));
+  if(!targets.length){ toast('Clear করার কিছু নেই','bad'); return; }
+  if(!clrArmed){ clrArmed=true; $('oClear').textContent='Sure? Clear '+targets.length+' qty'; $('oClear').classList.add('armed'); setTimeout(()=>{clrArmed=false;$('oClear').textContent='Clear qty';$('oClear').classList.remove('armed');},4000); return; }
+  clrArmed=false; $('oClear').textContent='Clear qty'; $('oClear').classList.remove('armed');
+  const batch=writeBatch(db); targets.forEach(x=>batch.update(doc(db,'reagents',x.id),{reqQty:''})); await batch.commit();
+  targets.forEach(x=>x.reqQty=''); toast(targets.length+' qty clear করা হয়েছে','ok'); renderOrder();
+};
+
+/* ---------- Expiry overview ---------- */
+const XF_LIST=[['STOCK','স্টকে আছে'],['EXPIRED','মেয়াদ শেষ'],['D30','৩০ দিনের মধ্যে'],['D90','৯০ দিনের মধ্যে'],['MISSING','এক্সপায়ারি দেওয়া হয়নি']];
+function xPass(x,f){ const e=expFor(x), n=e.nearest;
+  if(f==='STOCK') return balOf(x,yearOf(x))>0;
+  if(f==='EXPIRED') return !!n && n.days<0;
+  if(f==='D30') return !!n && n.days<=30;
+  if(f==='D90') return !!n && n.days<=90;
+  if(f==='MISSING') return e.unassigned>0;
+  return true; }
+function renderExpv(){
+  let fh='';
+  XF_LIST.forEach(f=>{ const c=INV.filter(x=>xPass(x,f[0])).length;
+    fh+='<span class="chip'+(XF===f[0]?' on':'')+'" data-f="'+f[0]+'" style="font-size:.85rem;padding:.15rem .8rem">'+f[1]+' · '+c+'</span>'; });
+  $('xFilters').innerHTML=fh;
+  const words=$('xSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let ids=INV.map((x,i)=>({x,i})).filter(({x})=> xPass(x,XF) && words.every(w=>(x.name+' '+(x.department||'')).toLowerCase().includes(w)));
+  ids.sort((a,b)=>{ const A=expFor(a.x).nearest?.days??999999, B=expFor(b.x).nearest?.days??999999; return A-B || a.x.name.localeCompare(b.x.name); });
+  let h='<tr><th>SL</th><th>Reagent</th><th>Balance</th><th>Expiry</th><th>নিকটতম</th><th>এক্সপায়ারি যোগ (স্টকে যা আছে)</th></tr>';
+  ids.forEach(({x},k)=>{
+    const e=expFor(x); let lots='';
+    e.lots.forEach(l=>{ lots+='<span class="ex '+expCls(l.days)+'">'+expFmt(l.expiry)+' × '+fmt(l.remaining)+'</span> '; });
+    if(e.unassigned>0) lots+='<span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা</span>';
+    const near=e.nearest?'<span class="ex '+expCls(e.nearest.days)+'">'+expWord(e.nearest.days)+'</span>':'—';
+    const add=e.unassigned>0? '<input class="xd" data-id="'+x.id+'" placeholder="15/08/2027" autocomplete="off" style="width:9rem"> <input class="xq" data-id="'+x.id+'" value="'+fmt(e.unassigned)+'" style="width:4.5rem;text-align:center"> <button class="rb ok xadd" data-id="'+x.id+'">Add</button>':'';
+    h+='<tr><td>'+(k+1)+'</td><td class="l"><a class="xgo" data-id="'+x.id+'" style="cursor:pointer;font-weight:700;color:var(--pri)">'+esc(x.name)+'</a><div class="sub">'+esc(x.department||'')+'</div></td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td class="l">'+lots+'</td><td>'+near+'</td><td class="l">'+add+'</td></tr>';
+  });
+  $('xTable').innerHTML = ids.length? h : '<tr><td class="none">এই তালিকায় কিছু নেই</td></tr>';
+  $('xSum').textContent = ids.length+' reagents';
+}
+async function xAddLot(id, iso, qty){
+  const it=INV.find(x=>x.id===id); if(!it) return;
+  await addDoc(collection(db,'expiryLots'),{ department:it.department, reagentId:it.id, reagentName:it.name, expiry:iso, qty:qty, remaining:qty, lotNo:'', source:'EXISTING', createdBy:me.username, createdAt:Timestamp.now() });
+  await loadAll();
+}
+$('expv').addEventListener('click', async e=>{
+  const go=e.target.closest('a.xgo');
+  if(go){ const i=INV.findIndex(x=>x.id===go.dataset.id); if(i>=0){ curTab='ALL'; $('q').value=''; setView('entry'); buildChips(); renderList(true); select(i);} return; }
+  const b=e.target.closest('button.xadd'); if(!b) return;
+  const tr=b.closest('tr'); const d=tr.querySelector('input.xd'), q=tr.querySelector('input.xq');
+  const iso=parseExp(d.value), qty=Number(q.value);
+  if(!iso){ toast('Expiry date বোঝা যায়নি','bad'); d.focus(); return; }
+  if(!(qty>0)){ toast('Quantity দিন','bad'); q.focus(); return; }
+  try{ await xAddLot(b.dataset.id, iso, qty); toast('Expiry যোগ হয়েছে','ok'); renderExpv(); }catch(e2){ toast('হয়নি: '+(e2.message||e2),'bad'); }
+});
+$('xFilters').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c)return; XF=c.dataset.f; renderExpv(); });
+$('xSearch').addEventListener('input', renderExpv);
+function showExpv(){ setView('exp'); renderExpv(); }
+
+/* ---------- print / PDF (browser print) ---------- */
+function printTable(title, head, rows){
+  const w=window.open('','_blank'); if(!w){ toast('Popup blocked — allow popups','bad'); return; }
+  w.document.write('<title>'+esc(title)+'</title><style>body{font-family:Segoe UI,Arial;padding:2rem}h1{text-align:center}table{width:100%;border-collapse:collapse}th{background:#2c3e50;color:#fff;padding:.4rem}td{border:1px solid #ccc;padding:.35rem;text-align:center}td.l{text-align:left}</style><h1>'+esc(title)+'</h1><p style="text-align:right">'+esc(todayIso())+'</p><table><tr>'+head+'</tr>'+rows+'</table>');
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),350);
+}
+$('stockBtn').onclick=()=>{
+  const rows=INV.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(x.name)+'</td><td>'+esc(x.department||'')+'</td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td>'+esc(x.unit||'')+'</td></tr>').join('');
+  printTable('Reagent Stock — '+me.department+' ('+CUR_YEAR+')','<th>SL</th><th>Reagent</th><th>Department</th><th>Balance</th><th>Unit</th>',rows);
+};
+$('rPdf').onclick=()=>{
+  const rows=REP_ENTRIES.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.date)+'</td><td class="l">'+esc(x.reagentName)+'</td><td>'+fmt(x.qty)+'</td><td>'+esc(x.remark||'')+'</td></tr>').join('');
+  printTable((repKind==='IN'?'Received':'Used')+' Stock Report','<th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark</th>',rows);
+};
+$('oPdf').onclick=()=>{
+  const rows=ordFiltered().filter(({x})=>hasReq(x)).map(({x},i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(x.name)+'</td><td>'+esc(x.vendor||'')+'</td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td>'+fmt(x.reqQty)+'</td></tr>').join('');
+  if(!rows){ toast('Required qty আছে এমন কিছু নেই','bad'); return; }
+  printTable('Requisition','<th>SL</th><th>Reagent</th><th>Vendor</th><th>Present stock</th><th>Required qty</th>',rows);
+};
+
+/* ================= EVENTS ================= */
+function init(){
+  buildMonthSelect();
+  const t=todayIso();
+  $('fDate').value=t; $('fYear').value=CUR_YEAR;
+  $('rFrom').value=t; $('rTo').value=t;
+  setKind('OUT');
+  load();
+}
+function buildMonthSelect(){
+  let h=''; for(let i=0;i<12;i++) h+='<option value="'+(i+1)+'">'+MONTHS[i]+'</option>';
+  $('fMonth').innerHTML=h; $('fMonth').value = new Date().getMonth()+1;
+}
+async function load(){
+  await loadAll();
+  buildChips();
+  if(selId){ const i=INV.findIndex(x=>x.id===selId); sel=i; }
+  if(sel<0){ $('empty').style.display='flex'; $('detail').style.display='none'; }
+  renderList(false);
+  if(sel>=0){ renderDetail(); updatePreview(); }
+  applyPanes();
+}
+$('refresh').onclick=load;
+$('q').addEventListener('input',()=>renderList(true));
+$('q').addEventListener('keydown',e=>{
+  const vis=visibleIdx();
+  if(e.key==='ArrowDown'){e.preventDefault(); actPos=Math.min(actPos+1,vis.length-1); renderList(false);}
+  else if(e.key==='ArrowUp'){e.preventDefault(); actPos=Math.max(actPos-1,0); renderList(false);}
+  else if(e.key==='Enter'){e.preventDefault(); if(vis.length) select(vis[actPos]);}
+});
+$('list').addEventListener('click',e=>{ const el=e.target.closest('.li'); if(el) select(Number(el.dataset.i)); });
+$('tabs').addEventListener('click',e=>{ const el=e.target.closest('.chip'); if(!el)return; curTab=el.dataset.t; buildChips(); renderList(true); focusSearch(); });
+$('mTable').addEventListener('click',e=>{ const td=e.target.closest('td.mc'); if(!td)return; $('fMonth').value=td.dataset.m; setKind(td.dataset.k); $('fQty').focus(); $('fQty').select(); });
+$('kOUT').onclick=()=>{ setKind('OUT'); $('fQty').focus(); };
+$('kIN').onclick=()=>{ setKind('IN'); $('fQty').focus(); };
+['fQty','fMonth','fYear'].forEach(id=>$(id).addEventListener('input',()=>{ armReset(); renderMonths(); updatePreview(); }));
+['fQty','fDate','fRemark','fExp','fLot'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault(); saveEntry();} }));
+$('fRemark').addEventListener('input',e=>{ e.target.classList.remove('err'); });
+$('fExp').addEventListener('input',function(){ this.classList.remove('err'); expHintFor(this,$('fExpHint')); });
+$('save').onclick=saveEntry;
+$('repBtn').onclick=showReport; $('ordBtn').onclick=showOrder; $('expBtn').onclick=showExpv;
+$('rBack').onclick=goEntry; $('oBack').onclick=goEntry; $('xBack').onclick=goEntry;
+$('rkOUT').onclick=()=>setRepKind('OUT'); $('rkIN').onclick=()=>setRepKind('IN');
+$('rToday').onclick=()=>setRange(todayIso(),todayIso());
+$('rYest').onclick=()=>{ const y=isoAdd(todayIso(),-1); setRange(y,y); };
+$('rMonth').onclick=()=>setRange(todayIso().slice(0,8)+'01',todayIso());
+$('rYear').onclick=()=>setRange(todayIso().slice(0,4)+'-01-01',todayIso());
+$('rShow').onclick=loadReport;
+$('rSearch').addEventListener('input',()=>renderReport($('rFrom').value,$('rTo').value));
+$('oSearch').addEventListener('input',renderOrder);
+document.addEventListener('keydown',e=>{
+  if($('loginScreen').style.display!=='none') return;
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey){
+    if(e.code==='KeyU'){e.preventDefault(); setKind('OUT'); return;}
+    if(e.code==='KeyR'){e.preventDefault(); setKind('IN'); return;}
+    if(e.code==='KeyS'){e.preventDefault(); focusSearch(); return;}
+    if(e.code==='KeyP'){e.preventDefault(); showReport(); return;}
+    if(e.code==='KeyO'){e.preventDefault(); showOrder(); return;}
+    if(e.code==='KeyK'){e.preventDefault(); $('stockBtn').click(); return;}
+    if(e.code==='KeyG'){e.preventDefault(); if(VIEW==='rep') $('rPdf').click(); else if(VIEW==='ord') $('oPdf').click(); return;}
+  }
+  if(e.key==='Escape'){
+    if(VIEW==='rep'&&$('rSearch').value){ $('rSearch').value=''; renderReport($('rFrom').value,$('rTo').value); return; }
+    if(VIEW==='ord'&&$('oSearch').value){ $('oSearch').value=''; renderOrder(); return; }
+    if(VIEW!=='entry'){ goEntry(); return; }
+    if(isMobile()&&mDetail){ mDetail=false; applyPanes(); return; }
+    if($('q').value){ $('q').value=''; renderList(true); } else focusSearch();
+  }
+});
+</script>
+</body>
+</html>
