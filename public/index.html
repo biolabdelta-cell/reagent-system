@@ -164,6 +164,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <h2>Reagent Entry — <span id="deptName">--</span></h2>
     <span id="whoami"></span>
     <span id="sync"></span>
+    <button id="addReagentBtn" title="নতুন Reagent যোগ করুন">＋ Reagent</button>
     <button id="userBtn" title="নতুন User বানানো (শুধু admin)">＋ User</button>
     <button id="stockBtn" title="Stock PDF (print)">&#128230; Stock PDF<small>Alt+K</small></button>
     <button id="ordBtn" title="Order / requisition">&#129534; Order<small>Alt+O</small></button>
@@ -183,7 +184,25 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
   </div>
 
   <div class="right" id="right">
-    <div id="empty" class="empty">Type a reagent name, press &darr; and Enter</div>
+    <div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
+      <div id="emptyMsg">Type a reagent name, press &darr; and Enter</div>
+      <div id="emptyAddBox" style="background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem;width:min(30rem,100%);text-align:left;">
+        <div style="font-weight:700;font-size:.95rem;color:var(--pri);margin-bottom:.5rem">নতুন Reagent যোগ করুন</div>
+        <div class="row2">
+          <label>Name *<input id="nName" type="text" autocomplete="off"></label>
+          <label>Category / Tab<input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off"></label>
+        </div>
+        <div class="row2">
+          <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
+          <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
+        </div>
+        <div class="row2">
+          <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
+          <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
+        </div>
+        <button class="rb ok" id="nAdd" style="width:100%;margin-top:.5rem">Add reagent</button>
+      </div>
+    </div>
     <div id="detail" style="display:none">
       <div class="hero">
         <div class="heroL">
@@ -404,24 +423,31 @@ $('loginForm').addEventListener('submit', async e => {
 });
 $('logoutBtn').onclick = async () => { await signOut(auth); location.reload(); };
 
-onAuthStateChanged(auth, async user => {
-  if(!user){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; return; }
-  try{
-    const snap = await getDoc(doc(db,'Users',user.uid));
-    if(!snap.exists()){ $('loginErr').textContent='প্রোফাইল পাওয়া যাচ্ছে না।'; await signOut(auth); return; }
-    const d = snap.data();
-    me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
-    $('loginScreen').style.display='none';
-    $('appShell').style.display='grid';
-    $('deptName').textContent = me.department || '--';
-    $('whoami').textContent = me.username + ' (' + me.role + ')';
-    $('addReagentBox').style.display = '';
-    init();
-  }catch(e2){
-    $('loginScreen').style.display='flex'; $('appShell').style.display='none';
-    $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2);
-  }
-});
+    onAuthStateChanged(auth, async user => {
+      if(!user){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; return; }
+      try{
+        const snap = await getDoc(doc(db,'Users',user.uid));
+        if(!snap.exists()){ $('loginErr').textContent='প্রোফাইল পাওয়া যাচ্ছে না।'; await signOut(auth); return; }
+        const d = snap.data();
+        me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
+        $('loginScreen').style.display='none';
+        $('appShell').style.display='grid';
+        $('deptName').textContent = me.department || '--';
+        $('whoami').textContent = me.username + ' (' + me.role + ')';
+
+        // Add User বাটন শুধু admin পাবে
+        if($('userBtn')) $('userBtn').style.display = me.role === 'admin' ? '' : 'none';
+
+        // Reagent যোগ করার বক্স সবাই পাবে
+        if($('emptyAddBox')) $('emptyAddBox').style.display = 'block';
+        if($('addReagentBox')) $('addReagentBox').style.display = 'block';
+
+        init();
+      }catch(e2){
+        $('loginScreen').style.display='flex'; $('appShell').style.display='none';
+        $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2);
+      }
+    });
 
 /* ---------- User বানানো (এখন সবাই পারবে) ---------- */
 $('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
@@ -698,7 +724,7 @@ async function saveEntry(){
   }finally{ busy=false; setSaving(false); }
 }
 
-/* ---------- নতুন reagent (এখন ইউজাররাও যোগ করতে পারবে) ---------- */
+/* ---------- নতুন reagent (এখন সবাই পারবে) ---------- */
 $('nAdd').onclick = async () => {
   const name=$('nName').value.trim(); if(!name){ toast('Reagent নাম লাগবে','bad'); return; }
   const dept = me.department; // ইউজার যে ডিপার্টমেন্টের, সেখানেই যোগ হবে
