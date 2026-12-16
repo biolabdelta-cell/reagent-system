@@ -510,8 +510,10 @@ function whenKey(y){ return String(y); }
 function sumObj(o){ return Object.values(o||{}).reduce((a,v)=>a+Number(v||0),0); }
 function balOf(it, y){
   const key = whenKey(y);
-  const inY = Number(((it.months||{})[key]||{}).in ?? sumObj(it.inM)) || 0;
-  const outY = Number(((it.months||{})[key]||{}).out ?? sumObj(it.outM)) || 0;
+  const months = it.months || {};
+  const yearData = months[key] || { in: {}, out: {} };
+  const inY = sumObj(yearData.in) + sumObj(it.inM); // Fix: Add base + year
+  const outY = sumObj(yearData.out) + sumObj(it.outM);
   return openingOf(it,y) + inY - outY;
 }
 function monthArr(obj){ const a=[]; for(let m=1;m<=12;m++) a.push(Number(obj?.[String(m)] ?? obj?.[m] ?? 0)||0); return a; }
