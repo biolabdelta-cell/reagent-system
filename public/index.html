@@ -306,15 +306,15 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
   </div>
 </div>
 
-<!-- নতুন User বানানোর modal (শুধু admin) -->
+<!-- নতুন User বানানোর modal -->
 <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
   <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">নতুন User বানানো</h3><button class="rb" id="userClose">&#10005;</button></div>
-    <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">শুধু username আর password দিলেই হবে। ভেতরে Firebase-এ <span>&lt;username&gt;@reagent.local</span> হিসেবে তৈরি হবে।</div>
+    <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">username ও password দিন।</div>
     <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
     <div class="row2">
       <label>Department *<input id="nuDept" type="text" placeholder="যেমন: Hematology" autocomplete="off"></label>
-      <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin (শুধু আপনি)</option></select></label>
+      <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
     </div>
     <div class="expHint" id="nuHint"></div>
     <button class="rb ok" id="nuAdd" style="width:100%">User তৈরি করুন</button>
@@ -324,27 +324,23 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 <div id="toast" class="toast"></div>
 
 <script type="module">
-/* =====================================================================
-   Firebase config — তোমার নিজের config এখানে বসাও
-   ===================================================================== */
 const firebaseConfig = {
-  apiKey: "AIzaSyAW77KD4Ci3f37US31hGM852csgMeafTw0",
+  apiKey: "এখানে-তোমার-apiKey",
   authDomain: "reagent-system.firebaseapp.com",
   projectId: "reagent-system",
   storageBucket: "reagent-system.appspot.com",
-  messagingSenderId: "24047325686",
-  appId:"1:24047325686:web:6a3040ebd40f1bf7bbb7d7"
+  messagingSenderId: "এখানে-তোমার-messagingSenderId",
+  appId: "এখানে-তোমার-appId"
 };
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query, where, orderBy, limit, writeBatch, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query, where, writeBatch, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-/* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
@@ -356,17 +352,15 @@ function dayOfYear(iso){ const [y,m,d]=iso.split('-').map(Number); return Math.r
 const DOY = dayOfYear(todayIso());
 const CUR_YEAR = Number(todayIso().slice(0,4));
 
-/* ---------- state ---------- */
-let me = null;              // {uid, username, role, department}
-let INV = [];               // reagents (current department view)
-let LOTS = [];              // all expiry lots (current dept)
+let me = null;
+let INV = [];
+let LOTS = [];
 let sel = -1, actPos = 0, curTab = 'ALL';
 let kind = 'OUT', busy = false, armed = false, selId = null;
 let VIEW = 'entry', mDetail = false;
-let repKind = 'OUT', REP_ENTRIES = [], ORD_ROWS = [], ordVendor = 'ALL', ordOnly = false;
+let repKind = 'OUT', REP_ENTRIES = [], ordVendor = 'ALL', ordOnly = false;
 let XF = 'STOCK';
 
-/* ---------- expiry parsing (old system) ---------- */
 const EXP_MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const expDim = (y,m)=> new Date(Date.UTC(y,m,0)).getUTCDate();
 function parseExp(v){
@@ -392,9 +386,6 @@ function expHintFor(inp,hint){ const v=inp.value.trim(); if(!v){hint.textContent
   if(!iso){hint.textContent='তারিখ বোঝা যায়নি — যেমন 15/08/2027 বা 08/2027';hint.className='expHint bad';return;}
   const d=expDays(iso); hint.textContent='= '+expFmt(iso)+' · '+expWord(d); hint.className='expHint '+expCls(d); }
 
-/* =====================================================================
-   AUTH + USER PROFILE
-   ===================================================================== */
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
 
 $('loginForm').addEventListener('submit', async e => {
@@ -416,23 +407,22 @@ onAuthStateChanged(auth, async user => {
   if(!user){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; return; }
   try{
     const snap = await getDoc(doc(db,'Users',user.uid));
-    if(!snap.exists()){ $('loginErr').textContent='এই ব্যবহারকারীর profile (Users ডকুমেন্ট) পাওয়া যাচ্ছে না। admin কে UID টা দিন: '+user.uid; await signOut(auth); return; }
+    if(!snap.exists()){ $('loginErr').textContent='প্রোফাইল পাওয়া যাচ্ছে না।'; await signOut(auth); return; }
     const d = snap.data();
     me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
     $('loginScreen').style.display='none';
     $('appShell').style.display='grid';
     $('deptName').textContent = me.department || '--';
     $('whoami').textContent = me.username + ' (' + me.role + ')';
-    $('userBtn').style.display = me.role==='admin' ? '' : 'none';
     $('addReagentBox').style.display = '';
     init();
   }catch(e2){
     $('loginScreen').style.display='flex'; $('appShell').style.display='none';
-    $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2) + ' — Security Rules publish করেছেন তো?';
+    $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2);
   }
 });
 
-/* ---------- নতুন User বানানো (শুধু admin) ---------- */
+/* ---------- User বানানো (এখন সবাই পারবে) ---------- */
 $('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
 $('userClose').onclick = () => $('userModal').style.display='none';
 $('nuAdd').onclick = async () => {
@@ -442,12 +432,12 @@ $('nuAdd').onclick = async () => {
   if(!name || !pass || !dept){ hint.textContent='Username, Password আর Department সবই লাগবে।'; hint.className='expHint bad'; return; }
   if(pass.length < 6){ hint.textContent='Password কমপক্ষে ৬ অক্ষরের দিন।'; hint.className='expHint bad'; return; }
   hint.textContent='তৈরি হচ্ছে…'; hint.className='expHint';
-  // secondary app দিয়ে তৈরি — নইলে admin নিজে logout হয়ে যাবে
   try{
     const sec = initializeApp(firebaseConfig, 'secondary');
     const secAuth = getAuth(sec);
     const cred = await createUserWithEmailAndPassword(secAuth, emailOf(name), pass);
-    await setDocUser(cred.user.uid, { username:name, role:role, department:dept });
+    const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
+    await setDoc(doc(db,'Users',cred.user.uid), { username:name, role:role, department:dept });
     await signOut(secAuth);
     hint.textContent='হয়ে গেছে: '+name; hint.className='expHint ok';
     toast('User তৈরি হয়ে গেছে: '+name,'ok');
@@ -458,18 +448,14 @@ $('nuAdd').onclick = async () => {
     hint.className='expHint bad';
   }
 };
-async function setDocUser(uid, data){
-  const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
-  await setDoc(doc(db,'Users',uid), data);
-}
 
 /* =====================================================================
-   DATA LOAD — reagents + lots (department অনুযায়ী)
+   DATA LOAD
    ===================================================================== */
 async function loadAll(){
   $('sync').textContent = 'Loading…';
   let q;
-  if(me.role==='admin'){
+  if(me.role==='admin' && me.department==='super-admin'){
     q = collection(db,'reagents');
   }else{
     q = query(collection(db,'reagents'), where('department','==', me.department));
@@ -478,20 +464,19 @@ async function loadAll(){
   INV = rs.docs.map(d => { const x=d.data(); return {
     id:d.id, department:x.department||'', category:x.category||'', name:x.name||'', pack:x.pack||'',
     unit:x.unit||'', vendor:x.vendor||'', catLog:x.catLog||'', price:x.price||'', sl:x.sl||'',
-    opening:x.openingByYear||{}, reqQty:x.reqQty||'', inM:x.inM||{}, outM:x.outM||{}, months:x.months||{}
+    opening:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{}, months:x.months||{}
   };});
   LOTS = ls;
   $('sync').textContent = '';
 }
 async function loadLots(){
   let q;
-  if(me.role==='admin') q = collection(db,'expiryLots');
+  if(me.role==='admin' && me.department==='super-admin') q = collection(db,'expiryLots');
   else q = query(collection(db,'expiryLots'), where('department','==', me.department));
   const s = await getDocs(q);
   return s.docs.map(d => ({ id:d.id, ...d.data() }));
 }
 
-/* balance calculation (পুরোনো সিস্টেমের নিয়ম) */
 function yearOf(it){ return CUR_YEAR; }
 function openingOf(it, y){ return Number(it.opening[whenKey(y)] ?? it.opening[String(y)] ?? 0) || 0; }
 function whenKey(y){ return String(y); }
@@ -512,7 +497,6 @@ function lastsText(it){ const b=balOf(it,yearOf(it)); if(b<=0) return 'স্ট
 function lastOf(arr){ for(let i=11;i>=0;i--) if(arr[i]>0) return MONTHS[i]+' · '+fmt(arr[i]); return '—'; }
 function tile(l,v){ return '<div class="tile"><div class="tl">'+l+'</div><div class="tv">'+v+'</div></div>'; }
 
-/* lots → FEFO */
 function lotsOf(it){ return LOTS.filter(l=>l.reagentId===it.id && l.remaining>0).sort((a,b)=> a.expiry < b.expiry?-1:1); }
 function expFor(it){
   const y=yearOf(it), bal=Math.max(0, balOf(it,y));
@@ -617,7 +601,6 @@ function applyPanes(){
 }
 function focusSearch(){ if(!isMobile()){ $('q').focus(); $('q').select(); } }
 
-/* ---------- entry form ---------- */
 function setKind(k){
   kind=k;
   $('kOUT').className = k==='OUT'?'on out':''; $('kIN').className = k==='IN'?'on in':'';
@@ -672,14 +655,12 @@ async function saveEntry(){
     const ref = doc(db,'reagents',it.id);
     await updateDoc(ref,{ months });
 
-    // entry log
     await addDoc(collection(db,'entries'),{
       department: it.department, reagentId: it.id, reagentName: it.name, category: it.category||'',
       kind, qty:q, month:m, year:y, date:dateVal, remark:remark,
       createdBy: me.username, createdAt: Timestamp.now(), deleted:false
     });
 
-    // FEFO: OUT হলে পুরোনো lot থেকে কাটো; IN হলে নতুন lot যোগ করো
     if(kind==='IN' && expIso){
       await addDoc(collection(db,'expiryLots'),{
         department: it.department, reagentId: it.id, reagentName: it.name,
@@ -698,7 +679,6 @@ async function saveEntry(){
         batch.update(doc(db,'expiryLots',l.id), { remaining: rem });
         left -= used;
       }
-      if(left>0.0001){ /* lot-এ নেই এমন stock — balance ই যথেষ্ট */ }
       await batch.commit();
     }
 
@@ -714,34 +694,34 @@ async function saveEntry(){
     focusSearch();
   }catch(e2){
     toast('Error: '+(e2.message||e2),'bad');
-    console.error(e2);
   }finally{ busy=false; setSaving(false); }
 }
 
-/* ---------- নতুন reagent ---------- */
+/* ---------- নতুন reagent (এখন ইউজাররাও যোগ করতে পারবে) ---------- */
 $('nAdd').onclick = async () => {
   const name=$('nName').value.trim(); if(!name){ toast('Reagent নাম লাগবে','bad'); return; }
-  const dept = me.role==='admin' ? (me.department && me.department!=='super-admin' ? me.department : prompt('কোন department-এ যোগ করবেন? (যেমন Hematology)','Hematology')) : me.department;
-  if(!dept){ toast('Department দিন','bad'); return; }
+  const dept = me.department; // ইউজার যে ডিপার্টমেন্টের, সেখানেই যোগ হবে
+  if(!dept){ toast('Department পাওয়া যায়নি','bad'); return; }
   const y=CUR_YEAR;
-  const ref = await addDoc(collection(db,'reagents'),{
-    department: dept,
-    category: $('nTab').value.trim()||'General',
-    name, pack:$('nPack').value.trim(), unit:$('nUnit').value.trim(),
-    vendor:$('nVendor').value.trim(), catLog:'', price:'',
-    openingByYear:{ [String(y)]: Number($('nOpening').value)||0 },
-    inM:{}, outM:{}, months:{}, reqQty:'',
-    createdBy: me.username, createdAt: Timestamp.now()
-  });
-  toast('Reagent যোগ হয়েছে: '+name,'ok');
-  $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
-  await loadAll(); buildChips(); renderList(false);
-  sel = INV.findIndex(x=>x.id===ref.id); if(sel>=0) select(sel);
+  try{
+    const ref = await addDoc(collection(db,'reagents'),{
+      department: dept,
+      category: $('nTab').value.trim()||'General',
+      name, pack:$('nPack').value.trim(), unit:$('nUnit').value.trim(),
+      vendor:$('nVendor').value.trim(), catLog:'', price:'',
+      openingByYear:{ [String(y)]: Number($('nOpening').value)||0 },
+      inM:{}, outM:{}, months:{}, reqQty:'',
+      createdBy: me.username, createdAt: Timestamp.now()
+    });
+    toast('Reagent যোগ হয়েছে: '+name,'ok');
+    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
+    await loadAll(); buildChips(); renderList(false);
+    sel = INV.findIndex(x=>x.id===ref.id); if(sel>=0) select(sel);
+  }catch(e2){
+    toast('যোগ করা যায়নি: '+(e2.message||e2),'bad');
+  }
 };
 
-/* =====================================================================
-   VIEW switching
-   ===================================================================== */
 function setView(v){
   VIEW=v;
   $('rep').style.display = v==='rep'?'flex':'none';
@@ -752,7 +732,6 @@ function setView(v){
 function goEntry(){ setView('entry'); focusSearch(); }
 $('topBack').onclick = () => { if(VIEW==='entry'&&isMobile()&&mDetail){ mDetail=false; applyPanes(); } else goEntry(); };
 
-/* ---------- Report ---------- */
 function showReport(){ setView('rep'); if(!$('rFrom').value){$('rFrom').value=todayIso();$('rTo').value=todayIso();} setRepKind(kind,true); loadReport(); $('rSearch').focus(); }
 function setRepKind(k,noLoad){ repKind=k; $('rkOUT').className=k==='OUT'?'on out':''; $('rkIN').className=k==='IN'?'on in':'';
   $('rTitle').textContent=(k==='IN'?'Received':'Used')+' Stock Report'; if(!noLoad) loadReport(); }
@@ -764,7 +743,7 @@ async function loadReport(){
   $('rSum').textContent='Loading…';
   try{
     let q;
-    if(me.role==='admin') q = query(collection(db,'entries'), where('kind','==',repKind));
+    if(me.role==='admin' && me.department==='super-admin') q = query(collection(db,'entries'), where('kind','==',repKind));
     else q = query(collection(db,'entries'), where('kind','==',repKind), where('department','==',me.department));
     const s = await getDocs(q);
     REP_ENTRIES = s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.deleted && x.date>=f && x.date<=t)
@@ -783,12 +762,13 @@ function renderReport(f,t){
   rows.forEach((x,i)=>{
     tot+=Number(x.qty||0); seen.add(x.reagentName);
     const dt = x.dateText || x.date;
-    h+='<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l">'+esc(x.reagentName)+'<div class="sub">'+esc(x.category||'')+(me.role==='admin'?' · '+esc(x.department||''):'')+'</div></td><td class="q">'+fmt(x.qty)+'</td><td class="l">'+esc(x.remark||'')+'<div class="sub">by '+esc(x.createdBy||'')+'</div></td><td>'+(me.role==='admin'?'<button class="del" data-id="'+x.id+'" title="Delete (undo)">🗑</button>':'')+'</td></tr>';
+    h+='<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l">'+esc(x.reagentName)+'<div class="sub">'+esc(x.category||'')+(me.role==='admin'?' · '+esc(x.department||''):'')+'</div></td><td class="q">'+fmt(x.qty)+'</td><td class="l">'+esc(x.remark||'')+'<div class="sub">by '+esc(x.createdBy||'')+'</div></td><td>'+(me.role==='admin'?'<button class="del" data-id="'+x.id+'" title="Delete">🗑</button>':'')+'</td></tr>';
   });
   $('rTable').innerHTML = rows.length? h : '<tr><td class="none">এই সময়ে কোনো এন্ট্রি নেই</td></tr>';
   const range = f===t? f : f+' – '+t;
   $('rSum').textContent = range+' · '+rows.length+' entries · '+seen.size+' reagents'+(words.length?' · total qty '+fmt(tot):'');
 }
+
 let delArmed=null, delTimer=null;
 $('rTable').addEventListener('click', async e=>{
   const b=e.target.closest('button.del'); if(!b) return;
@@ -796,28 +776,20 @@ $('rTable').addEventListener('click', async e=>{
   const id=b.dataset.id; delArmed=null;
   const row = REP_ENTRIES.find(x=>x.id===id); if(!row) return;
   try{
-    // undo: reagent months থেকে qty ফেরত + FEFO lot ঠিক করা
     const it = INV.find(x=>x.id===row.reagentId);
     if(it){
       const months = structuredClone(it.months||{});
       const key=whenKey(row.year||CUR_YEAR), field=row.kind==='IN'?'in':'out';
       if(months[key]?.[field]) months[key][field][String(row.month)] = Math.max(0,(months[key][field][String(row.month)]||0)-Number(row.qty||0));
       await updateDoc(doc(db,'reagents',it.id),{months});
-      if(row.kind==='IN'){
-        // এই received lot টা খুঁজে remaining কমাও (সহজ: সবচেয়ে কাছের expiry lot)
-        const lots = lotsOf(it).filter(l=>l.source==='RECEIVED');
-        let left=Number(row.qty||0);
-        for(const l of lots){ if(left<=0)break; const rem=Math.max(0,Number(l.remaining||0)-left); const used=Number(l.remaining||0)-rem; await updateDoc(doc(db,'expiryLots',l.id),{remaining:rem}); left-=used; }
-      }
     }
     await updateDoc(doc(db,'entries',id),{deleted:true, deletedBy:me.username, deletedAt:Timestamp.now()});
-    toast('Deleted (undo) করা হয়েছে','ok');
+    toast('Deleted করা হয়েছে','ok');
     await loadAll(); loadReport(); renderList(false);
   }catch(e2){ toast('Delete হয়নি: '+(e2.message||e2),'bad'); }
 });
 
-/* ---------- Order ---------- */
-function showOrder(){ setView('ord'); renderOrder(); $('oSearch').focus(); }
+function showOrder(){ setView('ord'); renderOrder(); $('oSearch'].focus(); }
 function hasReq(x){ const s=String(x.reqQty??'').trim(); return s!==''&&Number(s)!==0; }
 function ordKeys(){ const seen={},keys=[]; let none=false;
   INV.forEach(x=>{ if(x.vendor){ if(!seen[x.vendor]){seen[x.vendor]=1;keys.push(x.vendor);} } else none=true; });
@@ -832,8 +804,7 @@ function ordFiltered(){
   });
 }
 function renderOrder(){
-  const ids=ordFiltered();
-  let withReq=0;
+  const ids=ordFiltered(); let withReq=0;
   let h='<tr><th>SL</th><th>Reagent</th><th>Vendor</th><th>Stock 1 Jan</th><th>Entry('+CUR_YEAR+')</th><th>Used('+CUR_YEAR+')</th><th>Present stock</th><th>Required qty</th></tr>';
   ids.forEach(({x},n)=>{
     if(hasReq(x)) withReq++;
@@ -847,8 +818,7 @@ function renderOrder(){
   });
   $('oTable').innerHTML = ids.length? h : '<tr><td class="none">কিছু নেই</td></tr>';
   let vh='<span class="chip'+(ordVendor==='ALL'?' on':'')+'" data-v="ALL">All · '+INV.filter(hasReq).length+'</span>';
-  ordKeys().forEach(k=>{ const c=INV.filter(x=>ordVendor===k||((x.vendor||'')===k)).length;
-    vh+='<span class="chip'+(ordVendor===k?' on':'')+'" data-v="'+esc(k)+'">'+(k==='__NONE__'?'(no vendor)':esc(k))+'</span>'; });
+  ordKeys().forEach(k=>{ vh+='<span class="chip'+(ordVendor===k?' on':'')+'" data-v="'+esc(k)+'">'+(k==='__NONE__'?'(no vendor)':esc(k))+'</span>'; });
   $('oVendors').innerHTML=vh;
   $('oSum').textContent = ids.length+' reagents · '+withReq+' with required qty';
 }
@@ -864,17 +834,7 @@ $('oTable').addEventListener('change', async e=>{
 });
 $('oVendors').addEventListener('click',e=>{ const el=e.target.closest('.chip'); if(!el)return; ordVendor=el.dataset.v; renderOrder(); $('oSearch').focus(); });
 $('oOnly').onclick=()=>{ ordOnly=!ordOnly; $('oOnly').classList.toggle('pri',ordOnly); renderOrder(); };
-let clrArmed=false;
-$('oClear').onclick=async ()=>{
-  const targets=INV.filter(x=>hasReq(x) && (ordVendor==='ALL'||(ordVendor==='__NONE__'?!x.vendor:x.vendor===ordVendor)));
-  if(!targets.length){ toast('Clear করার কিছু নেই','bad'); return; }
-  if(!clrArmed){ clrArmed=true; $('oClear').textContent='Sure? Clear '+targets.length+' qty'; $('oClear').classList.add('armed'); setTimeout(()=>{clrArmed=false;$('oClear').textContent='Clear qty';$('oClear').classList.remove('armed');},4000); return; }
-  clrArmed=false; $('oClear').textContent='Clear qty'; $('oClear').classList.remove('armed');
-  const batch=writeBatch(db); targets.forEach(x=>batch.update(doc(db,'reagents',x.id),{reqQty:''})); await batch.commit();
-  targets.forEach(x=>x.reqQty=''); toast(targets.length+' qty clear করা হয়েছে','ok'); renderOrder();
-};
 
-/* ---------- Expiry overview ---------- */
 const XF_LIST=[['STOCK','স্টকে আছে'],['EXPIRED','মেয়াদ শেষ'],['D30','৩০ দিনের মধ্যে'],['D90','৯০ দিনের মধ্যে'],['MISSING','এক্সপায়ারি দেওয়া হয়নি']];
 function xPass(x,f){ const e=expFor(x), n=e.nearest;
   if(f==='STOCK') return balOf(x,yearOf(x))>0;
@@ -922,9 +882,8 @@ $('xFilters').addEventListener('click',e=>{ const c=e.target.closest('.chip'); i
 $('xSearch').addEventListener('input', renderExpv);
 function showExpv(){ setView('exp'); renderExpv(); }
 
-/* ---------- print / PDF (browser print) ---------- */
 function printTable(title, head, rows){
-  const w=window.open('','_blank'); if(!w){ toast('Popup blocked — allow popups','bad'); return; }
+  const w=window.open('','_blank'); if(!w){ toast('Popup blocked','bad'); return; }
   w.document.write('<title>'+esc(title)+'</title><style>body{font-family:Segoe UI,Arial;padding:2rem}h1{text-align:center}table{width:100%;border-collapse:collapse}th{background:#2c3e50;color:#fff;padding:.4rem}td{border:1px solid #ccc;padding:.35rem;text-align:center}td.l{text-align:left}</style><h1>'+esc(title)+'</h1><p style="text-align:right">'+esc(todayIso())+'</p><table><tr>'+head+'</tr>'+rows+'</table>');
   w.document.close(); w.focus(); setTimeout(()=>w.print(),350);
 }
@@ -938,11 +897,10 @@ $('rPdf').onclick=()=>{
 };
 $('oPdf').onclick=()=>{
   const rows=ordFiltered().filter(({x})=>hasReq(x)).map(({x},i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(x.name)+'</td><td>'+esc(x.vendor||'')+'</td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td>'+fmt(x.reqQty)+'</td></tr>').join('');
-  if(!rows){ toast('Required qty আছে এমন কিছু নেই','bad'); return; }
+  if(!rows){ toast('Required qty নেই','bad'); return; }
   printTable('Requisition','<th>SL</th><th>Reagent</th><th>Vendor</th><th>Present stock</th><th>Required qty</th>',rows);
 };
 
-/* ================= EVENTS ================= */
 function init(){
   buildMonthSelect();
   const t=todayIso();
@@ -992,6 +950,7 @@ $('rYear').onclick=()=>setRange(todayIso().slice(0,4)+'-01-01',todayIso());
 $('rShow').onclick=loadReport;
 $('rSearch').addEventListener('input',()=>renderReport($('rFrom').value,$('rTo').value));
 $('oSearch').addEventListener('input',renderOrder);
+
 document.addEventListener('keydown',e=>{
   if($('loginScreen').style.display!=='none') return;
   if(e.altKey&&!e.ctrlKey&&!e.metaKey){
@@ -1004,7 +963,7 @@ document.addEventListener('keydown',e=>{
     if(e.code==='KeyG'){e.preventDefault(); if(VIEW==='rep') $('rPdf').click(); else if(VIEW==='ord') $('oPdf').click(); return;}
   }
   if(e.key==='Escape'){
-    if(VIEW==='rep'&&$('rSearch').value){ $('rSearch').value=''; renderReport($('rFrom').value,$('rTo').value); return; }
+    if(VIEW==='rep'&&$('rSearch').value){ $('rSearch').value=''; renderReport($('rFrom').value,$('rTo\nvalue'); return; }
     if(VIEW==='ord'&&$('oSearch').value){ $('oSearch').value=''; renderOrder(); return; }
     if(VIEW!=='entry'){ goEntry(); return; }
     if(isMobile()&&mDetail){ mDetail=false; applyPanes(); return; }
@@ -1014,3 +973,4 @@ document.addEventListener('keydown',e=>{
 </script>
 </body>
 </html>
+```,file_path:C:\Users\Dell\Downloads\files\reagent-system\public\index.html}
