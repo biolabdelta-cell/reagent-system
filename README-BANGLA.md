@@ -14,12 +14,12 @@ Google Sheets / Apps Script আর লাগবে না। সব ডাটা
 
 ```javascript
 const firebaseConfig = {
-  apiKey: " এখানে-তোমার-apiKey ",
+  apiKey: "AIzaSyAW77KD4Ci3f37US31hGM852csgMeafTw0",
   authDomain: "reagent-system.firebaseapp.com",
   projectId: "reagent-system",
   storageBucket: "reagent-system.appspot.com",
-  messagingSenderId: " এখানে-তোমার-messagingSenderId ",
-  appId: " এখানে-তোমার-appId "
+  messagingSenderId: "24047325686",
+  appId:"1:24047325686:web:6a3040ebd40f1bf7bbb7d7"
 };
 ```
 
