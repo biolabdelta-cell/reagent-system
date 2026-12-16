@@ -790,7 +790,7 @@ $('rTable').addEventListener('click', async e=>{
   }catch(e2){ toast('Delete হয়নি: '+(e2.message||e2),'bad'); }
 });
 
-function showOrder(){ setView('ord'); renderOrder(); $('oSearch'].focus(); }
+function showOrder(){ setView('ord'); renderOrder(); $('oSearch').focus(); }
 function hasReq(x){ const s=String(x.reqQty??'').trim(); return s!==''&&Number(s)!==0; }
 function ordKeys(){ const seen={},keys=[]; let none=false;
   INV.forEach(x=>{ if(x.vendor){ if(!seen[x.vendor]){seen[x.vendor]=1;keys.push(x.vendor);} } else none=true; });
