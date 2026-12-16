@@ -965,7 +965,7 @@ document.addEventListener('keydown',e=>{
     if(e.code==='KeyG'){e.preventDefault(); if(VIEW==='rep') $('rPdf').click(); else if(VIEW==='ord') $('oPdf').click(); return;}
   }
   if(e.key==='Escape'){
-    if(VIEW==='rep'&&$('rSearch').value){ $('rSearch').value=''; renderReport($('rFrom').value,$('rTo\nvalue'); return; }
+    if(VIEW==='rep'&&$('rSearch').value){ $('rSearch').value=''; renderReport($('rFrom').value,$('rTo').value); return; }
     if(VIEW==='ord'&&$('oSearch').value){ $('oSearch').value=''; renderOrder(); return; }
     if(VIEW!=='entry'){ goEntry(); return; }
     if(isMobile()&&mDetail){ mDetail=false; applyPanes(); return; }
