@@ -102,16 +102,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .hints b{color:#fff;background:#3a4f68;border-radius:.2rem;padding:0 .3rem;margin-right:.2rem;font-weight:600}
 .toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:#1f2d3d;color:#fff;padding:.45rem 1rem;border-radius:.5rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:85%;z-index:60;font-size:.9rem}
 .toast.show{opacity:1}.toast.bad{background:var(--bad)}.toast.ok{background:var(--ok)}
-／* login */
-#loginScreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
-.loginCard{background:#fff;border-radius:.8rem;padding:1.6rem;box-shadow:0 8px 32px rgba(0,0,0,.12);width:min(26rem,100%)}
-.loginCard h2{margin:0 0 .4rem;text-align:center}.loginCard p{margin:0 0 1rem;text-align:center;color:var(--mut);font-size:.85rem}
-.loginCard label{font-size:.85rem;margin-bottom:.7rem;display:block}
-.loginCard input{margin-top:.25rem;padding:.6rem .7rem}
-.loginBtn{width:100%;padding:.65rem;border:0;border-radius:.5rem;background:var(--pri);color:#fff;font-size:1rem;font-weight:800;cursor:pointer}
-.loginBtn:disabled{opacity:.6;cursor:wait}
-.errTxt{color:var(--bad);font-size:.85rem;min-height:1.2rem;margin-top:.5rem;text-align:center}
-＠media(max-width:800px){
+@media(max-width:800px){
   .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
   .bar{gap:.35rem;padding:.4rem .6rem}.bar h2{font-size:1rem}
   .hints{display:none}
@@ -160,17 +151,17 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 <!-- ============ APP ============ -->
 <div class="app" id="appShell" style="display:none">
   <div class="bar">
-    <button id="topBack" style="display:none">← Back<small>Esc</small></button>
+    <button id="topBack" style="display:none">&larr; Back<small>Esc</small></button>
     <h2>Reagent Entry — <span id="deptName">--</span></h2>
     <span id="whoami"></span>
     <span id="sync"></span>
     <button id="addReagentBtn" title="নতুন Reagent যোগ করুন">＋ Reagent</button>
     <button id="userBtn" title="নতুন User বানানো (শুধু admin)">＋ User</button>
-    <button id="stockBtn" title="Stock PDF (print)">📦 Stock PDF<small>Alt+K</small></button>
-    <button id="ordBtn" title="Order ／ requisition">🧾 Order<small>Alt+O</small></button>
-    <button id="repBtn" title="Received ／ Used stock report">📄 Report<small>Alt+P</small></button>
-    <button id="expBtn" title="Expiry dates">⏳ Expiry</button>
-    <button id="refresh" title="Reload">↻ Refresh</button>
+    <button id="stockBtn" title="Stock PDF (print)">&#128230; Stock PDF<small>Alt+K</small></button>
+    <button id="ordBtn" title="Order ／ requisition">&#129534; Order<small>Alt+O</small></button>
+    <button id="repBtn" title="Received ／ Used stock report">&#128196; Report<small>Alt+P</small></button>
+    <button id="expBtn" title="Expiry dates">&#9203; Expiry</button>
+    <button id="refresh" title="Reload">&#8635; Refresh</button>
     <button id="logoutBtn" title="Logout">Logout</button>
   </div>
 
@@ -327,14 +318,14 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 
   <div class="hints">
     <span><b>↑ ↓</b>Move</span><span><b>Enter</b>Select ／ Save</span><span><b>Alt+U</b>Used</span>
-    <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b>Back</span>
+    <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b> Back</span>
   </div>
 </div>
 
 <!-- নতুন User বানানোর modal -->
 <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
   <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">নতুন User বানানো</h3><button class="rb" id="userClose">✕</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">নতুন User বানানো</h3><button class="rb" id="userClose">&#10005;</button></div>
     <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">username ও password দিন।</div>
     <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
     <div class="row2">
@@ -368,7 +359,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/[&<>\"']/g,c=>({&:'&amp;',<:'&lt;',>:'&gt;',":'\&quot;'}[c]));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -638,7 +629,7 @@ function renderExpiry(it){
   else if(e.unassigned>0) h+='<span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা</span>';
   $('dExp').innerHTML=h;
   const n=e.nearest;
-  if(n){ $('dNear').textContent='মেয়াদ: '+expWord(n.days); $('dNear').className='lasts '+expCls(n.days); }
+  if(n){ $('dNear').textContent='মேயাদ: '+expWord(n.days); $('dNear').className='lasts '+expCls(n.days); }
   else { $('dNear').textContent=''; $('dNear').className='lasts'; }
 }
 function select(i){
@@ -678,7 +669,7 @@ function updatePreview(){
   const it=INV[sel], qs=$('fQty').value, q=Number(qs);
   if(qs===''||isNaN(q)){$('preview').innerHTML='<span class="mut">Enter a quantity…</span>';return;}
   const m=Number($('fMonth').value), c=calcPreview(it,q,m);
-  $('preview').innerHTML = MONTHS[m-1]+' cell: <b>'+fmt(c.cur)+' → '+fmt(c.next)+'</b>  |  Balance: <b>'+fmt(balOf(it,yearOf(it)))+' → <span class="'+(c.bal<0?'bad':'ok')+'">'+fmt(c.bal)+'</span></b>'+(c.bal<0?'  ⚠ Balance negativo হবে':'');
+  $('preview').innerHTML = MONTHS[m-1]+' cell: <b>'+fmt(c.cur)+' → '+fmt(c.next)+'</b> &nbsp;|&nbsp; Balance: <b>'+fmt(balOf(it,yearOf(it)))+' → <span class="'+(c.bal<0?'bad':'ok')+'">'+fmt(c.bal)+'</span></b>'+(c.bal<0?' &nbsp;⚠ Balance negativo হবে':'');
 }
 function armReset(){ armed=false; if(!busy){ $('save').innerHTML='Save <small>Enter</small>'; $('save').className='save'; } }
 function setSaving(b){ $('save').disabled=b; if(b){$('save').textContent='Saving…';} else armReset(); }
