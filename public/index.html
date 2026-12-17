@@ -91,7 +91,7 @@ td.mc.act{background:var(--pri);color:#fff;border-radius:.3rem}
 .rtw table{font-size:.9rem}.rtw th{position:sticky;top:0;background:#2c3e50;color:#fff;padding:.35rem .5rem}
 .rtw td{padding:.35rem .5rem;border-top:1px solid #eef1f6}.rtw td.l{text-align:left}.rtw td.q{font-weight:700}
 .rtw .sub{font-size:.7rem;color:var(--mut)}
-.del{border:1px solid #e3b5b5;background:#fff;color:#bad;border-radius:.4rem;padding:.1rem .5rem;cursor:pointer;font:inherit;font-size:.8rem}
+.del{border:1px solid #e3b5b5;background:#fff;color:var(--bad);border-radius:.4rem;padding:.1rem .5rem;cursor:pointer;font:inherit;font-size:.8rem}
 .del.armed{background:var(--bad);color:#fff}
 .vch{display:flex;flex-wrap:wrap;gap:.3rem}.vch .chip{font-size:.8rem;padding:.15rem .75rem}
 #oTable{font-size:.8rem}#oTable td.bad{color:var(--bad);font-weight:700}
@@ -102,7 +102,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .hints b{color:#fff;background:#3a4f68;border-radius:.2rem;padding:0 .3rem;margin-right:.2rem;font-weight:600}
 .toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:#1f2d3d;color:#fff;padding:.45rem 1rem;border-radius:.5rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:85%;z-index:60;font-size:.9rem}
 .toast.show{opacity:1}.toast.bad{background:var(--bad)}.toast.ok{background:var(--ok)}
-／* login */
+/* login */
 #loginScreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem}
 .loginCard{background:#fff;border-radius:.8rem;padding:1.6rem;box-shadow:0 8px 32px rgba(0,0,0,.12);width:min(26rem,100%)}
 .loginCard h2{margin:0 0 .4rem;text-align:center}.loginCard p{margin:0 0 1rem;text-align:center;color:var(--mut);font-size:.85rem}
@@ -111,12 +111,12 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .loginBtn{width:100%;padding:.65rem;border:0;border-radius:.5rem;background:var(--pri);color:#fff;font-size:1rem;font-weight:800;cursor:pointer}
 .loginBtn:disabled{opacity:.6;cursor:wait}
 .errTxt{color:var(--bad);font-size:.85rem;min-height:1.2rem;margin-top:.5rem;text-align:center}
-＠media(max-width:800px){
+@media(max-width:800px){
   .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
   .bar{gap:.35rem;padding:.4rem .6rem}.bar h2{font-size:1rem}
   .hints{display:none}
   .left{flex:1 1 auto;min-height:0;border-right:0}
-  #q{font-size:16px;padding:.6rem .55rem}
+  #q{font-size:16px;padding:.6rem .7rem}
   .right{flex:1 1 auto;min-height:0;padding:.5rem}
   .hero{flex-direction:column;align-items:stretch;gap:.5rem;padding:.6rem .7rem}
   h1{font-size:1.3rem}.bal{min-width:0}.balNum{font-size:3.4rem}
@@ -138,217 +138,211 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 </head>
 <body>
 
-&lt;!-- ============ LOGIN ============ -->
-&lt;div id="loginScreen">
-  &lt;div class="loginCard">
-    &lt;h2>Reagent System&lt;/h2>
-    &lt;p>Firebase — শুধু Username আর Password দিয়ে লগইন করুন&lt;/p>
-    &lt;form id="loginForm" autocomplete="off">
-      &lt;label>Username
-        &lt;input id="loginUser" type="text" placeholder="যেমন: admin" autocapitalize="off" spellcheck="false">
-      &lt;/label>
-      &lt;label>Password
-        &lt;input id="loginPass" type="password" placeholder="********">
-      &lt;/label>
-      &lt;button class="loginBtn" id="loginBtn" type="submit">লগইন করুন&lt;/button>
-      &lt;div class="errTxt" id="loginErr">&lt;/div>
-    &lt;/form>
-    &lt;p style="font-size:.75rem;color:var(--mut)">নতুন User বানাতে শুধু আপনি (admin) পারবেন — উপরের &lt;b>＋ User&lt;/b> বাটন দিয়ে।&lt;/p>
-  &lt;/div>
-&lt;/div>
+<!-- ============ LOGIN ============ -->
+<div id="loginScreen">
+  <div class="loginCard">
+    <h2>Reagent System</h2>
+    <p>Firebase — শুধু Username আর Password দিয়ে লগইন করুন</p>
+    <form id="loginForm" autocomplete="off">
+      <label>Username
+        <input id="loginUser" type="text" placeholder="যেমন: admin" autocapitalize="off" spellcheck="false">
+      </label>
+      <label>Password
+        <input id="loginPass" type="password" placeholder="********">
+      </label>
+      <button class="loginBtn" id="loginBtn" type="submit">লগইন করুন</button>
+      <div class="errTxt" id="loginErr"></div>
+    </form>
+    <p style="font-size:.75rem;color:var(--mut)">নতুন User বানাতে শুধু আপনি (admin) পারবেন — উপরের <b>＋ User</b> বাটন দিয়ে।</p>
+  </div>
+</div>
 
-&lt;!-- ============ APP ============ -->
-&lt;div class="app" id="appShell" style="display:none">
-  &lt;div class="bar">
-    &lt;button id="topBack" style="display:none">&larr; Back&lt;small>Esc&lt;/small>&lt;/button>
-    &lt;h2>Reagent Entry — &lt;span id="deptName">--&lt;/span>&lt;/h2>
-    &lt;span id="whoami">&lt;/span>
-    &lt;span id="sync">&lt;/span>
-    &lt;button id="addReagentBtn" title="নতুন Reagent যোগ করুন">＋ Reagent&lt;/button>
-    &lt;button id="userBtn" title="নতুন User বানানো (শুধু admin)">＋ User&lt;/button>
-    &lt;button id="stockBtn" title="Stock PDF (print)">&#128230; Stock PDF&lt;small>Alt+K&lt;/small>&lt;/button>
-    &lt;button id="ordBtn" title="Order ／ requisition">&#129534; Order&lt;small>Alt+O&lt;/small>&lt;/button>
-    &lt;button id="repBtn" title="Received ／ Used stock report">&#128196; Report&lt;small>Alt+P&lt;/small>&lt;/button>
-    &lt;button id="expBtn" title="Expiry dates">&#9203; Expiry&lt;/button>
-    &lt;button id="refresh" title="Reload">&#8635; Refresh&lt;/button>
-    &lt;button id="logoutBtn" title="Logout">Logout&lt;/button>
-  &lt;/div>
+<!-- ============ APP ============ -->
+<div class="app" id="appShell" style="display:none">
+  <div class="bar">
+    <button id="topBack" style="display:none">&larr; Back<small>Esc</small></button>
+    <h2>Reagent Entry — <span id="deptName">--</span></h2>
+    <span id="whoami"></span>
+    <span id="sync"></span>
+    <button id="addReagentBtn" title="নতুন Reagent যোগ করুন">＋ Reagent</button>
+    <button id="userBtn" title="নতুন User বানানো (শুধু admin)">＋ User</button>
+    <button id="stockBtn" title="Stock PDF (print)">&#128230; Stock PDF<small>Alt+K</small></button>
+    <button id="ordBtn" title="Order / requisition">&#129534; Order<small>Alt+O</small></button>
+    <button id="repBtn" title="Received / Used stock report">&#128196; Report<small>Alt+P</small></button>
+    <button id="expBtn" title="Expiry dates">&#9203; Expiry</button>
+    <button id="refresh" title="Reload">&#8635; Refresh</button>
+    <button id="logoutBtn" title="Logout">Logout</button>
+  </div>
 
-  &lt;div class="left" id="leftPane">
-    &lt;div class="lhead">
-      &lt;input id="q" type="text" placeholder="Search reagent..." autocomplete="off" spellcheck="false">
-      &lt;div id="tabs" class="chips">&lt;/div>
-    &lt;/div>
-    &lt;div id="list" class="list">&lt;/div>
-    &lt;div class="lfoot" id="count">&lt;/div>
-  &lt;/div>
+  <div class="left" id="leftPane">
+    <div class="lhead">
+      <input id="q" type="text" placeholder="Search reagent..." autocomplete="off" spellcheck="false">
+      <div id="tabs" class="chips"></div>
+    </div>
+    <div id="list" class="list"></div>
+    <div class="lfoot" id="count"></div>
+  </div>
 
-  &lt;div class="right" id="right">
-    &lt;div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
-      &lt;div id="emptyMsg">Type a reagent name, press &darr; and Enter&lt;/div>
-      &lt;div id="emptyAddBox" style="background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem;width:min(30rem,100%);text-align:left;">
-        &lt;div style="font-weight:700;font-size:.95rem;color:var(--pri);margin-bottom:.5rem">নতুন Reagent যোগ করুন&lt;/div>
-        &lt;div class="row2">
-          &lt;label>Name *&lt;input id="nName" type="text" autocomplete="off">&lt;/label>
-          &lt;label>Category ／ Tab&lt;input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off">&lt;/label>
-        &lt;/div>
-        &lt;div class="row2">
-          &lt;label>Pack&lt;input id="nPack" type="text" autocomplete="off">&lt;/label>
-          &lt;label>Unit&lt;input id="nUnit" type="text" placeholder="Kit ／ Cassette" autocomplete="off">&lt;/label>
-        &lt;/div>
-        &lt;div class="row2">
-          &lt;label>Opening (1 Jan)&lt;input id="nOpening" type="number" step="any" min="0" value="0">&lt;/label>
-          &lt;label>Vendor&lt;input id="nVendor" type="text" autocomplete="off">&lt;/label>
-        &lt;/div>
-        &lt;div class="row2" id="deptRow">
-          &lt;label>Department *&lt;select id="nDept">&lt;/select>&lt;/label>
-        &lt;/div>
-        &lt;button class="rb ok" id="nAdd" style="width:100%;margin-top:.5rem">Add reagent&lt;/button>
-      &lt;/div>
-    &lt;/div>
-    &lt;div id="detail" style="display:none">
-      &lt;div class="hero">
-        &lt;div class="heroL">
-          &lt;span id="dTab" class="tag">&lt;/span>
-          &lt;h1 id="dName">&lt;/h1>
-          &lt;div id="dMeta" class="meta">&lt;/div>
-          &lt;div id="dExp" class="expLine">&lt;/div>
-        &lt;/div>
-        &lt;div class="bal">
-          &lt;div class="balLabel">BALANCE&lt;/div>
-          &lt;div id="dBal" class="balNum">0&lt;/div>
-          &lt;div id="dUnit" class="balUnit">&lt;/div>
-          &lt;div id="dStatus" class="status">&lt;/div>
-          &lt;div id="dLasts" class="lasts">&lt;/div>
-          &lt;div id="dNear" class="lasts">&lt;/div>
-        &lt;/div>
-      &lt;/div>
+  <div class="right" id="right">
+    <div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
+      <div id="emptyMsg">Type a reagent name, press &darr; and Enter</div>
+      <div id="emptyAddBox" style="background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem;width:min(30rem,100%);text-align:left;">
+        <div style="font-weight:700;font-size:.95rem;color:var(--pri);margin-bottom:.5rem">নতুন Reagent যোগ করুন</div>
+        <div class="row2">
+          <label>Name *<input id="nName" type="text" autocomplete="off"></label>
+          <label>Category / Tab<input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off"></label>
+        </div>
+        <div class="row2">
+          <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
+          <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
+        </div>
+        <div class="row2">
+          <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
+          <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
+        </div>
+        <button class="rb ok" id="nAdd" style="width:100%;margin-top:.5rem">Add reagent</button>
+      </div>
+    </div>
+    <div id="detail" style="display:none">
+      <div class="hero">
+        <div class="heroL">
+          <span id="dTab" class="tag"></span>
+          <h1 id="dName"></h1>
+          <div id="dMeta" class="meta"></div>
+          <div id="dExp" class="expLine"></div>
+        </div>
+        <div class="bal">
+          <div class="balLabel">BALANCE</div>
+          <div id="dBal" class="balNum">0</div>
+          <div id="dUnit" class="balUnit"></div>
+          <div id="dStatus" class="status"></div>
+          <div id="dLasts" class="lasts"></div>
+          <div id="dNear" class="lasts"></div>
+        </div>
+      </div>
 
-      &lt;div class="grid2">
-        &lt;div class="card form" id="formCard">
-          &lt;div class="seg">
-            &lt;button id="kOUT" tabindex="-1" class="on out">USED&lt;small>Alt+U&lt;/small>&lt;/button>
-            &lt;button id="kIN" tabindex="-1">RECEIVED&lt;small>Alt+R&lt;/small>&lt;/button>
-          &lt;/div>
-          &lt;div id="formTitle" class="formTitle">Enter usage (USED)&lt;/div>
-          &lt;div class="row3">
-            &lt;label>Month&lt;select id="fMonth">&lt;/select>&lt;/label>
-            &lt;label>Quantity&lt;input id="fQty" type="number" step="any" min="0" inputmode="decimal" placeholder="0">&lt;/label>
-            &lt;label>Year&lt;input id="fYear" type="number" min="2020" max="2100">&lt;/label>
-          &lt;/div>
-          &lt;div class="row2">
-            &lt;label>Date&lt;input id="fDate" type="date">&lt;/label>
-            &lt;label id="remarkLab">Remark (name)&lt;input id="fRemark" type="text" placeholder="e.g. Rahim" autocomplete="off">&lt;/label>
-          &lt;/div>
-          &lt;div id="expWrap" style="display:none">
-            &lt;div class="row2">
-              &lt;label>Expiry date *&lt;input id="fExp" type="text" placeholder="15/08/2027 বা 08/2027" autocomplete="off">&lt;/label>
-              &lt;label>Lot no (optional)&lt;input id="fLot" type="text" autocomplete="off">&lt;/label>
-            &lt;/div>
-            &lt;div id="fExpHint" class="expHint">&lt;/div>
-          &lt;/div>
-          &lt;div id="preview" class="preview">&lt;/div>
-          &lt;button id="save" class="save">Save &lt;small>Enter&lt;/small>&lt;/button>
-        &lt;/div>
+      <div class="grid2">
+        <div class="card form" id="formCard">
+          <div class="seg">
+            <button id="kOUT" tabindex="-1" class="on out">USED<small>Alt+U</small></button>
+            <button id="kIN" tabindex="-1">RECEIVED<small>Alt+R</small></button>
+          </div>
+          <div id="formTitle" class="formTitle">Enter usage (USED)</div>
+          <div class="row3">
+            <label>Month<select id="fMonth"></select></label>
+            <label>Quantity<input id="fQty" type="number" step="any" min="0" inputmode="decimal" placeholder="0"></label>
+            <label>Year<input id="fYear" type="number" min="2020" max="2100"></label>
+          </div>
+          <div class="row2">
+            <label>Date<input id="fDate" type="date"></label>
+            <label id="remarkLab">Remark (name)<input id="fRemark" type="text" placeholder="e.g. Rahim" autocomplete="off"></label>
+          </div>
+          <div id="expWrap" style="display:none">
+            <div class="row2">
+              <label>Expiry date *<input id="fExp" type="text" placeholder="15/08/2027 বা 08/2027" autocomplete="off"></label>
+              <label>Lot no (optional)<input id="fLot" type="text" autocomplete="off"></label>
+            </div>
+            <div id="fExpHint" class="expHint"></div>
+          </div>
+          <div id="preview" class="preview"></div>
+          <button id="save" class="save">Save <small>Enter</small></button>
+        </div>
 
-        &lt;div class="card">
-          &lt;div id="dStats" class="stats">&lt;/div>
-          &lt;div class="tw">&lt;table id="mTable">&lt;/table>&lt;/div>
-          &lt;div id="addReagentBox" style="margin-top:.6rem;border-top:1px solid var(--line);padding-top:.6rem">
-            &lt;div style="font-weight:700;font-size:.85rem;color:var(--pri);margin-bottom:.4rem">নতুন Reagent যোগ করুন&lt;/div>
-            &lt;div class="row2">
-              &lt;label>Name *&lt;input id="nName" type="text" autocomplete="off">&lt;/label>
-              &lt;label>Category ／ Tab&lt;input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off">&lt;/label>
-            &lt;/div>
-            &lt;div class="row2">
-              &lt;label>Pack&lt;input id="nPack" type="text" autocomplete="off">&lt;/label>
-              &lt;label>Unit&lt;input id="nUnit" type="text" placeholder="Kit ／ Cassette" autocomplete="off">&lt;/label>
-            &lt;/div>
-            &lt;div class="row2">
-              &lt;label>Opening (1 Jan)&lt;input id="nOpening" type="number" step="any" min="0" value="0">&lt;/label>
-              &lt;label>Vendor&lt;input id="nVendor" type="text" autocomplete="off">&lt;/label>
-            &lt;/div>
-            &lt;div class="row2" id="deptRowBottom">
-              &lt;label>Department *&lt;select id="nDeptBottom">&lt;/select>&lt;/label>
-            &lt;/div>
-            &lt;button class="rb ok" id="nAddBottom" style="width:100%;margin-top:.5rem">Add reagent&lt;/button>
-          &lt;/div>
-        &lt;/div>
-      &lt;/div>
-    &lt;/div>
-  &lt;/div>
+        <div class="card">
+          <div id="dStats" class="stats"></div>
+          <div class="tw"><table id="mTable"></table></div>
+          <div id="addReagentBox" style="margin-top:.6rem;border-top:1px solid var(--line);padding-top:.6rem">
+            <div style="font-weight:700;font-size:.85rem;color:var(--pri);margin-bottom:.4rem">নতুন Reagent যোগ করুন</div>
+            <div class="row2">
+              <label>Name *<input id="nName" type="text" autocomplete="off"></label>
+              <label>Category / Tab<input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off"></label>
+            </div>
+            <div class="row2">
+              <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
+              <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
+            </div>
+            <div class="row2">
+              <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
+              <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
+            </div>
+            <button class="rb ok" id="nAdd">Add reagent</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-  &lt;div class="rep" id="rep" style="display:none">
-    &lt;div class="repHead">
-      &lt;h3 id="rTitle">Used Stock Report&lt;/h3>
-      &lt;div class="seg rseg">
-        &lt;button id="rkOUT" tabindex="-1" class="on out">USED&lt;small>Alt+U&lt;/small>&lt;/button>
-        &lt;button id="rkIN" tabindex="-1">RECEIVED&lt;small>Alt+R&lt;/small>&lt;/button>
-      &lt;/div>
-      &lt;label class="srch">Search reagent ／ name&lt;input id="rSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false">&lt;/label>
-      &lt;label>From&lt;input id="rFrom" type="date">&lt;/label>
-      &lt;label>To&lt;input id="rTo" type="date">&lt;/label>
-      &lt;button class="rb" id="rToday">Today&lt;/button>
-      &lt;button class="rb" id="rYest">Yesterday&lt;/button>
-      &lt;button class="rb" id="rMonth">This month&lt;/button>
-      &lt;button class="rb" id="rYear">This year&lt;/button>
-      &lt;button class="rb pri" id="rShow">Show&lt;small>Enter&lt;/small>&lt;/button>
-      &lt;button class="rb ok" id="rPdf">Print ／ PDF&lt;small>Alt+G&lt;/small>&lt;/button>
-      &lt;button class="rb" id="rBack">Back&lt;small>Esc&lt;/small>&lt;/button>
-    &lt;/div>
-    &lt;div class="rsum" id="rSum">&lt;/div>
-    &lt;div class="rtw">&lt;table id="rTable">&lt;/table>&lt;/div>
-  &lt;/div>
+  <div class="rep" id="rep" style="display:none">
+    <div class="repHead">
+      <h3 id="rTitle">Used Stock Report</h3>
+      <div class="seg rseg">
+        <button id="rkOUT" tabindex="-1" class="on out">USED<small>Alt+U</small></button>
+        <button id="rkIN" tabindex="-1">RECEIVED<small>Alt+R</small></button>
+      </div>
+      <label class="srch">Search reagent / name<input id="rSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <label>From<input id="rFrom" type="date"></label>
+      <label>To<input id="rTo" type="date"></label>
+      <button class="rb" id="rToday">Today</button>
+      <button class="rb" id="rYest">Yesterday</button>
+      <button class="rb" id="rMonth">This month</button>
+      <button class="rb" id="rYear">This year</button>
+      <button class="rb pri" id="rShow">Show<small>Enter</small></button>
+      <button class="rb ok" id="rPdf">Print / PDF<small>Alt+G</small></button>
+      <button class="rb" id="rBack">Back<small>Esc</small></button>
+    </div>
+    <div class="rsum" id="rSum"></div>
+    <div class="rtw"><table id="rTable"></table></div>
+  </div>
 
-  &lt;div class="ord" id="ord" style="display:none">
-    &lt;div class="repHead">
-      &lt;h3>Order ／ Requisition&lt;/h3>
-      &lt;label class="srch">Search reagent&lt;input id="oSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false">&lt;/label>
-      &lt;button class="rb" id="oOnly" title="Only with required qty">Only with qty&lt;/button>
-      &lt;button class="rb" id="oClear" title="Empty required quantities">Clear qty&lt;/button>
-      &lt;button class="rb ok" id="oPdf">Print ／ PDF&lt;small>Alt+G&lt;/small>&lt;/button>
-      &lt;button class="rb" id="oBack">Back&lt;small>Esc&lt;/small>&lt;/button>
-    &lt;/div>
-    &lt;div class="vch" id="oVendors">&lt;/div>
-    &lt;div class="rsum" id="oSum">&lt;/div>
-    &lt;div class="rtw">&lt;table id="oTable">&lt;/table>&lt;/div>
-  &lt;/div>
+  <div class="ord" id="ord" style="display:none">
+    <div class="repHead">
+      <h3>Order / Requisition</h3>
+      <label class="srch">Search reagent<input id="oSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <button class="rb" id="oOnly" title="Only with required qty">Only with qty</button>
+      <button class="rb" id="oClear" title="Empty required quantities">Clear qty</button>
+      <button class="rb ok" id="oPdf">Print / PDF<small>Alt+G</small></button>
+      <button class="rb" id="oBack">Back<small>Esc</small></button>
+    </div>
+    <div class="vch" id="oVendors"></div>
+    <div class="rsum" id="oSum"></div>
+    <div class="rtw"><table id="oTable"></table></div>
+  </div>
 
-  &lt;div class="rep" id="expv" style="display:none">
-    &lt;div class="repHead">
-      &lt;h3>Expiry overview&lt;/h3>
-      &lt;label class="srch">Search reagent&lt;input id="xSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false">&lt;/label>
-      &lt;button class="rb" id="xBack">Back&lt;small>Esc&lt;/small>&lt;/button>
-    &lt;/div>
-    &lt;div class="vch" id="xFilters">&lt;/div>
-    &lt;div class="rsum" id="xSum">&lt;/div>
-    &lt;div class="rtw">&lt;table id="xTable">&lt;/table>&lt;/div>
-  &lt;/div>
+  <div class="rep" id="expv" style="display:none">
+    <div class="repHead">
+      <h3>Expiry overview</h3>
+      <label class="srch">Search reagent<input id="xSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <button class="rb" id="xBack">Back<small>Esc</small></button>
+    </div>
+    <div class="vch" id="xFilters"></div>
+    <div class="rsum" id="xSum"></div>
+    <div class="rtw"><table id="xTable"></table></div>
+  </div>
 
-  &lt;div class="hints">
-    &lt;span>&lt;b>&uarr; &darr;&lt;/b>Move&lt;/span>&lt;span>&lt;b>Enter&lt;/b>Select ／ Save&lt;/span>&lt;span>&lt;b>Alt+U&lt;/b>Used&lt;/span>
-    &lt;span>&lt;b>Alt+R&lt;/b>Received&lt;/span>&lt;span>&lt;b>Alt+P&lt;/b>Report&lt;/span>&lt;span>&lt;b>Alt+O&lt;/b>Order&lt;/span>&lt;span>&lt;b>Esc&lt;/b>Back&lt;/span>
-  &lt;/div>
-&lt;/div>
+  <div class="hints">
+    <span><b>&uarr; &darr;</b>Move</span><span><b>Enter</b>Select / Save</span><span><b>Alt+U</b>Used</span>
+    <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b>Back</span>
+  </div>
+</div>
 
-&lt;!-- নতুন User বানানোর modal -->
-&lt;div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
-  &lt;div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
-    &lt;div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">&lt;h3 style="margin:0">নতুন User বানানো&lt;/h3>&lt;button class="rb" id="userClose">&#10005;&lt;/button>&lt;/div>
-    &lt;div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">username ও password দিন।&lt;/div>
-    &lt;div class="row2">&lt;label>Username *&lt;input id="nuName" type="text" autocomplete="off">&lt;/label>&lt;label>Password *&lt;input id="nuPass" type="password">&lt;/label>&lt;/div>
-    &lt;div class="row2">
-      &lt;label>Department *&lt;input id="nuDept" type="text" placeholder="যেমন: Hematology" autocomplete="off">&lt;/label>
-      &lt;label>Role&lt;select id="nuRole">&lt;option value="User">User&lt;/option>&lt;option value="admin">admin&lt;/option>&lt;/select>&lt;/label>
-    &lt;/div>
-    &lt;div class="expHint" id="nuHint">&lt;/div>
-    &lt;button class="rb ok" id="nuAdd" style="width:100%">User তৈরি করুন&lt;/button>
-  &lt;/div>
-&lt;/div>
+<!-- নতুন User বানানোর modal -->
+<div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
+  <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">নতুন User বানানো</h3><button class="rb" id="userClose">&#10005;</button></div>
+    <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">username ও password দিন।</div>
+    <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
+    <div class="row2">
+      <label>Department *<input id="nuDept" type="text" placeholder="যেমন: Hematology" autocomplete="off"></label>
+      <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
+    </div>
+    <div class="expHint" id="nuHint"></div>
+    <button class="rb ok" id="nuAdd" style="width:100%">User তৈরি করুন</button>
+  </div>
+</div>
 
-&lt;div id="toast" class="toast">&lt;/div>
+<div id="toast" class="toast"></div>
 
-&lt;script type="module">
+<script type="module">
  const firebaseConfig = {
     apiKey: "AIzaSyAW77KD4Ci3f37US31hGM852csgMeafTw0",
     authDomain: "reagent-system.firebaseapp.com",
@@ -368,7 +362,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/[&&lt;>&quot;]/g,c=>({'&amp;':'&amp;amp;','&amp;lt;':'&amp;amp;lt;','&amp;gt;':'&amp;amp;gt;','&quot;':'&amp;quot;'}[c]));
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -392,9 +386,9 @@ const expDim = (y,m)=> new Date(Date.UTC(y,m,0)).getUTCDate();
 function parseExp(v){
   const s=String(v==null?'':v).trim().replace(/\s+/g,' '); if(!s) return '';
   const make=(y,m,d)=>{ y=Number(y);m=Number(m); d=(d===null)?expDim(y,m):Number(d);
-    if(!(y>=2000&&y&lt;=2100)||!(m>=1&&m&lt;=12)) return '';
-    if(!(d>=1&&d&lt;=expDim(y,m))) return '';
-    return y+'-'+(m&lt;10?'0':'')+m+'-'+(d&lt;10?'0':'')+d; };
+    if(!(y>=2000&&y<=2100)||!(m>=1&&m<=12)) return '';
+    if(!(d>=1&&d<=expDim(y,m))) return '';
+    return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d; };
   let r;
   if((r=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.exec(s)))return make(r[1],r[2],r[3]);
   if((r=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s)))return make(r[3],r[2],r[1]);
@@ -406,16 +400,13 @@ function parseExp(v){
 }
 function expDays(iso){ const a=todayIso().split('-'),b=String(iso).split('-'); return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000); }
 const expFmt = iso => { const p=String(iso).split('-'); return p[2]+' '+MONTHS[Number(p[1])-1]+' '+p[0]; };
-const expCls = d => d&lt;=30?'bad':(d&lt;=90?'warn':'ok');
-const expWord = d => d&lt;0?'মেয়াদ শেষ ('+(-d)+' দিন আগে)':(d===0?'আজই মেয়াদ শেষ':d+' দিন বাকি');
+const expCls = d => d<=30?'bad':(d<=90?'warn':'ok');
+const expWord = d => d<0?'মেয়াদ শেষ ('+(-d)+' দিন আগে)':(d===0?'আজই মেয়াদ শেষ':d+' দিন বাকি');
 function expHintFor(inp,hint){ const v=inp.value.trim(); if(!v){hint.textContent='';hint.className='expHint';return;} const iso=parseExp(v);
   if(!iso){hint.textContent='তারিখ বোঝা যায়নি — যেমন 15/08/2027 বা 08/2027';hint.className='expHint bad';return;}
   const d=expDays(iso); hint.textContent='= '+expFmt(iso)+' · '+expWord(d); hint.className='expHint '+expCls(d); }
 
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
-
-// Predefined departments for the dropdown
-const DEPARTMENT_LIST = ['Hematology','Biochemistry','Microbiology','Immunology','Clinical Chemistry','Pharmacy','Other'];
 
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -432,49 +423,31 @@ $('loginForm').addEventListener('submit', async e => {
 });
 $('logoutBtn').onclick = async () => { await signOut(auth); location.reload(); };
 
-onAuthStateChanged(auth, async user => {
-  if(!user){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; return; }
-  try{
-    const snap = await getDoc(doc(db,'Users',user.uid));
-    if(!snap.exists()){ $('loginErr').textContent='প্রোফাইল পাওয়া যাচ্ছে না।'; await signOut(auth); return; }
-    const d = snap.data();
-    me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
-    $('loginScreen').style.display='none';
-    $('appShell').style.display='grid';
-    $('deptName').textContent = me.department || '--';
-    $('whoami').textContent = me.username + ' (' + me.role + ')';
+    onAuthStateChanged(auth, async user => {
+      if(!user){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; return; }
+      try{
+        const snap = await getDoc(doc(db,'Users',user.uid));
+        if(!snap.exists()){ $('loginErr').textContent='প্রোফাইল পাওয়া যাচ্ছে না।'; await signOut(auth); return; }
+        const d = snap.data();
+        me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
+        $('loginScreen').style.display='none';
+        $('appShell').style.display='grid';
+        $('deptName').textContent = me.department || '--';
+        $('whoami').textContent = me.username + ' (' + me.role + ')';
 
-    // Add User বাটন শুধু admin পাবে
-    if($('userBtn')) $('userBtn').style.display = me.role === 'admin' ? '' : 'none';
+        // Add User বাটন শুধু admin পাবে
+        if($('userBtn')) $('userBtn').style.display = me.role === 'admin' ? '' : 'none';
 
-    // Populate department dropdowns for both add reagent locations
-    function populateDeptSelect(selectId, inputId) {
-      const select = $(selectId);
-      if(!select) return;
-      select.innerHTML = '';
-      DEPARTMENT_LIST.forEach(dpt => {
-        const opt = document.createElement('option');
-        opt.value = dpt; opt.textContent = dpt;
-        if(me.role !== 'admin') {
-          // Non-admin: only their own department, selected and disabled
-          if(dpt === me.department) { opt.selected = true; opt.disabled = true; }
-          else opt.disabled = true;
-        } else {
-          // Admin: all departments enabled
-          if(dpt === me.department) opt.selected = true;
-        }
-        select.appendChild(opt);
-      });
-    }
-    populateDeptSelect('nDept', 'nDept');
-    populateDeptSelect('nDeptBottom', 'nDeptBottom');
+        // Reagent যোগ করার বক্স সবাই পাবে
+        if($('emptyAddBox')) $('emptyAddBox').style.display = 'block';
+        if($('addReagentBox')) $('addReagentBox').style.display = 'block';
 
-    init();
-  }catch(e2){
-    $('loginScreen').style.display='flex'; $('appShell').style.display='none';
-    $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2);
-  }
-});
+        init();
+      }catch(e2){
+        $('loginScreen').style.display='flex'; $('appShell').style.display='none';
+        $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2);
+      }
+    });
 
 /* ---------- User বানানো (এখন সবাই পারবে) ---------- */
 $('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
@@ -484,7 +457,7 @@ $('nuAdd').onclick = async () => {
   const pass = $('nuPass').value, dept = $('nuDept').value.trim(), role = $('nuRole').value;
   const hint = $('nuHint');
   if(!name || !pass || !dept){ hint.textContent='Username, Password আর Department সবই লাগবে।'; hint.className='expHint bad'; return; }
-  if(pass.length &lt; 6){ hint.textContent='Password কমপক্ষে ৬ অক্ষরের দিন।'; hint.className='expHint bad'; return; }
+  if(pass.length < 6){ hint.textContent='Password কমপক্ষে ৬ অক্ষরের দিন।'; hint.className='expHint bad'; return; }
   hint.textContent='তৈরি হচ্ছে…'; hint.className='expHint';
   try{
     const sec = initializeApp(firebaseConfig, 'secondary');
@@ -539,40 +512,39 @@ function balOf(it, y){
   const key = whenKey(y);
   const months = it.months || {};
   const yearData = months[key] || { in: {}, out: {} };
-  const inY = sumObj(yearData.in) + sumObj(it.inM);
+  const inY = sumObj(yearData.in) + sumObj(it.inM); // Fix: Add base + year
   const outY = sumObj(yearData.out) + sumObj(it.outM);
   return openingOf(it,y) + inY - outY;
 }
-function monthArr(obj){ const a=[]; for(let m=1;m&lt;=12;m++) a.push(Number(obj?.[String(m)] ?? obj?.[m] ?? 0)||0); return a; }
+function monthArr(obj){ const a=[]; for(let m=1;m<=12;m++) a.push(Number(obj?.[String(m)] ?? obj?.[m] ?? 0)||0); return a; }
 function inArr(it){ const mo=(it.months||{})[whenKey(yearOf(it))]; return mo? monthArr(mo.in||{}) : monthArr(it.inM); }
 function outArr(it){ const mo=(it.months||{})[whenKey(yearOf(it))]; return mo? monthArr(mo.out||{}) : monthArr(it.outM); }
 function perDay(it){ return outArr(it).reduce((a,v)=>a+v,0)/Math.max(DOY,1); }
-function daysLeft(it){ const b=balOf(it,yearOf(it)); if(b&lt;=0) return 0; const p=perDay(it); return p>0? b/p : null; }
-function statusOf(it){ const b=balOf(it,yearOf(it)); if(b&lt;=0) return {cls:'bad',txt:'Out of stock'}; const d=daysLeft(it); if(d!==null&&d&lt;30) return {cls:'warn',txt:'Low stock'}; return {cls:'ok',txt:'In stock'}; }
-function lastsText(it){ const b=balOf(it,yearOf(it)); if(b&lt;=0) return 'স্টক শেষ'; const d=daysLeft(it); if(d===null) return 'ব্যবহারের তথ্য নেই'; const n=Math.max(1,Math.round(d)); return 'আর চলবে প্রায় '+(n>365?'365+':n)+' দিন'; }
-function lastOf(arr){ for(let i=11;i&gt;=0;i--) if(arr[i]>0) return MONTHS[i]+' · '+fmt(arr[i]); return '—'; }
-function tile(l,v){ return '&lt;div class="tile">&lt;div class="tl">'+l+'&lt;/div>&lt;div class="tv">'+v+'&lt;/div>&lt;/div>'; }
+function daysLeft(it){ const b=balOf(it,yearOf(it)); if(b<=0) return 0; const p=perDay(it); return p>0? b/p : null; }
+function statusOf(it){ const b=balOf(it,yearOf(it)); if(b<=0) return {cls:'bad',txt:'Out of stock'}; const d=daysLeft(it); if(d!==null&&d<30) return {cls:'warn',txt:'Low stock'}; return {cls:'ok',txt:'In stock'}; }
+function lastsText(it){ const b=balOf(it,yearOf(it)); if(b<=0) return 'স্টক শেষ'; const d=daysLeft(it); if(d===null) return 'ব্যবহারের তথ্য নেই'; const n=Math.max(1,Math.round(d)); return 'আর চলবে প্রায় '+(n>365?'365+':n)+' দিন'; }
+function lastOf(arr){ for(let i=11;i>=0;i--) if(arr[i]>0) return MONTHS[i]+' · '+fmt(arr[i]); return '—'; }
+function tile(l,v){ return '<div class="tile"><div class="tl">'+l+'</div><div class="tv">'+v+'</div></div>'; }
 
-function lotsOf(it){ return LOTS.filter(l=>l.reagentId===it.id && l.remaining&gt;0).sort((a,b)=> a.expiry &lt; b.expiry?-1:1); }
+function lotsOf(it){ return LOTS.filter(l=>l.reagentId===it.id && l.remaining>0).sort((a,b)=> a.expiry < b.expiry?-1:1); }
 function expFor(it){
   const y=yearOf(it), bal=Math.max(0, balOf(it,y));
   let assigned=0; const lots=lotsOf(it).map(l=>{ assigned+=Number(l.remaining||0); return { ...l, days:expDays(l.expiry) }; });
   return { lots, nearest: lots[0]? {expiry:lots[0].expiry, days:lots[0].days}:null, unassigned: Math.max(0, Math.round((bal-assigned)*10000)/10000) };
 }
 function expBadge(it){ const e=expFor(it); const n=e.nearest;
-  if(n) return ' · &lt;span class="eb '+expCls(n.days)+'">⏳ '+(n.days&lt;0?'শেষ':n.days+'d')+'&lt;/span>';
-  return balOf(it,yearOf(it))&gt;0 ? ' · &lt;span class="eb none">⏳ ?&lt;/span>' : '';
-}
+  if(n) return ' · <span class="eb '+expCls(n.days)+'">⏳ '+(n.days<0?'শেষ':n.days+'d')+'</span>';
+  return balOf(it,yearOf(it))>0 ? ' · <span class="eb none">⏳ ?</span>' : ''; }
 
 /* =====================================================================
-   UI — list ／ detail
+   UI — list / detail
    ===================================================================== */
 function categories(){ const s=new Set(); INV.forEach(it=>s.add(it.category||'General')); return [...s].sort(); }
-function pillHtml(it){ const st=statusOf(it); return '&lt;div class="pill '+st.cls+'">'+fmt(balOf(it,yearOf(it)))+'&lt;/div>'; }
+function pillHtml(it){ const st=statusOf(it); return '<div class="pill '+st.cls+'">'+fmt(balOf(it,yearOf(it)))+'</div>'; }
 function buildChips(){
-  let h='&lt;span class="chip'+(curTab==='ALL'?' on':'')+'" data-t="ALL">All ('+INV.length+')&lt;/span>';
+  let h='<span class="chip'+(curTab==='ALL'?' on':'')+'" data-t="ALL">All ('+INV.length+')</span>';
   categories().forEach(t=>{ const c=INV.filter(it=>(it.category||'General')===t).length;
-    h+='&lt;span class="chip'+(curTab===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+' ('+c+')&lt;/span>'; });
+    h+='<span class="chip'+(curTab===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+' ('+c+')</span>'; });
   $('tabs').innerHTML=h;
 }
 function visibleIdx(){
@@ -592,9 +564,9 @@ function renderList(reset=true){
   let h='';
   vis.forEach((j,p)=>{
     const x=INV[j];
-    h+='&lt;div class="li'+(sel===j?' sel':'')+'" data-i="'+j+'" data-p="'+p+'">&lt;div class="liMain">&lt;div class="liName">'+esc(x.name)+'&lt;/div>&lt;div class="liSub">'+esc(x.category||'')+(x.pack?' · '+esc(x.pack):'')+(me.role==='admin'?' · '+esc(x.department):'')+expBadge(x)+'&lt;/div>&lt;/div>'+pillHtml(x)+'&lt;/div>';
+    h+='<div class="li'+(sel===j?' sel':'')+'" data-i="'+j+'" data-p="'+p+'"><div class="liMain"><div class="liName">'+esc(x.name)+'</div><div class="liSub">'+esc(x.category||'')+(x.pack?' · '+esc(x.pack):'')+(me.role==='admin'?' · '+esc(x.department):'')+expBadge(x)+'</div></div>'+pillHtml(x)+'</div>';
   });
-  $('list').innerHTML = h || '&lt;div class="none">No matching reagent&lt;/div>';
+  $('list').innerHTML = h || '<div class="none">No matching reagent</div>';
   $('count').textContent = vis.length+' item'+(vis.length===1?'':'s');
   return vis;
 }
@@ -604,12 +576,12 @@ function renderDetail(){
   $('dTab').textContent = it.category||'General';
   $('dName').textContent = it.name; $('dName').title = it.name;
   let meta='';
-  if(it.pack) meta+='&lt;span>Pack: '+esc(it.pack)+'&lt;/span>';
-  if(it.unit) meta+='&lt;span>Unit: '+esc(it.unit)+'&lt;/span>';
-  if(it.catLog) meta+='&lt;span>Cat Log: '+esc(it.catLog)+'&lt;/span>';
-  if(it.vendor) meta+='&lt;span>Vendor: '+esc(it.vendor)+'&lt;/span>';
-  meta+='&lt;span style="color:var(--pri);font-weight:700">Dept: '+esc(it.department)+'&lt;/span>';
-  if(it.price!=='') meta+='&lt;span>Unit Price: '+esc(it.price)+'&lt;/span>';
+  if(it.pack) meta+='<span>Pack: '+esc(it.pack)+'</span>';
+  if(it.unit) meta+='<span>Unit: '+esc(it.unit)+'</span>';
+  if(it.catLog) meta+='<span>Cat Log: '+esc(it.catLog)+'</span>';
+  if(it.vendor) meta+='<span>Vendor: '+esc(it.vendor)+'</span>';
+  meta+='<span style="color:var(--pri);font-weight:700">Dept: '+esc(it.department)+'</span>';
+  if(it.price!=='') meta+='<span>Unit Price: '+esc(it.price)+'</span>';
   $('dMeta').innerHTML=meta;
   const b=balOf(it,y);
   $('dBal').textContent=fmt(b); $('dBal').className='balNum '+st.cls;
@@ -617,25 +589,25 @@ function renderDetail(){
   $('dStatus').textContent=st.txt; $('dStatus').className='status '+st.cls;
   $('dLasts').textContent=lastsText(it); $('dLasts').className='lasts '+st.cls;
   const inA=inArr(it), outA=outArr(it);
-  $('dStats').innerHTML = tile('Opening (1st Jan)',fmt(openingOf(it,y))) + tile('Total Entry',fmt(sumObj(inA))) + tile('Total Used',fmt(sumObj(outA))) + tile('Avg use ／ month',fmt(perDay(it)*30.4)) + tile('Last received',lastOf(inA)) + tile('Last used',lastOf(outA));
+  $('dStats').innerHTML = tile('Opening (1st Jan)',fmt(openingOf(it,y))) + tile('Total Entry',fmt(sumObj(inA))) + tile('Total Used',fmt(sumObj(outA))) + tile('Avg use / month',fmt(perDay(it)*30.4)) + tile('Last received',lastOf(inA)) + tile('Last used',lastOf(outA));
   renderMonths(); renderExpiry(it);
 }
 function renderMonths(){
-  if(sel&lt;0) return;
+  if(sel<0) return;
   const it=INV[sel], m=Number($('fMonth').value)||CUR_YEAR;
-  let h='&lt;tr>&lt;th>&lt;/th>'; for(let i=0;i&lt;12;i++) h+='&lt;th'+(i+1===m?' class="cm"':'')+'>'+MONTHS[i]+'&lt;/th>'; h+='&lt;/tr>';
+  let h='<tr><th></th>'; for(let i=0;i<12;i++) h+='<th'+(i+1===m?' class="cm"':'')+'>'+MONTHS[i]+'</th>'; h+='</tr>';
   [['IN','📥 Received',inArr(it)],['OUT','📤 Used',outArr(it)]].forEach(r=>{
-    h+='&lt;tr>&lt;td class="rl">'+r[1]+'&lt;/td>';
-    for(let i=0;i&lt;12;i++){ const v=r[2][i];
-      h+='&lt;td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v&gt;0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v&gt;0?fmt(v):'·')+'&lt;/td>'; }
-    h+='&lt;/tr>'; });
+    h+='<tr><td class="rl">'+r[1]+'</td>';
+    for(let i=0;i<12;i++){ const v=r[2][i];
+      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
+    h+='</tr>'; });
   $('mTable').innerHTML=h;
 }
 function renderExpiry(it){
   const e=expFor(it); let h='';
-  e.lots.forEach(l=>{ h+='&lt;span class="ex '+expCls(l.days)+'">📅 '+expFmt(l.expiry)+' × '+fmt(l.remaining)+' · '+expWord(l.days)+'&lt;/span>'; });
-  if(!e.lots.length && balOf(it,yearOf(it))&gt;0) h+='&lt;span class="ex none">📅 মেয়াদের তথ্য নেই&lt;/span>';
-  else if(e.unassigned&gt;0) h+='&lt;span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা&lt;/span>';
+  e.lots.forEach(l=>{ h+='<span class="ex '+expCls(l.days)+'">📅 '+expFmt(l.expiry)+' × '+fmt(l.remaining)+' · '+expWord(l.days)+'</span>'; });
+  if(!e.lots.length && balOf(it,yearOf(it))>0) h+='<span class="ex none">📅 মেয়াদের তথ্য নেই</span>';
+  else if(e.unassigned>0) h+='<span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা</span>';
   $('dExp').innerHTML=h;
   const n=e.nearest;
   if(n){ $('dNear').textContent='মেয়াদ: '+expWord(n.days); $('dNear').className='lasts '+expCls(n.days); }
@@ -674,25 +646,25 @@ function calcPreview(it,qty,m){
   return {cur,next,bal};
 }
 function updatePreview(){
-  if(sel&lt;0) return;
+  if(sel<0) return;
   const it=INV[sel], qs=$('fQty').value, q=Number(qs);
-  if(qs===''||isNaN(q)){$('preview').innerHTML='&lt;span class="mut">Enter a quantity…&lt;/span>';return;}
+  if(qs===''||isNaN(q)){$('preview').innerHTML='<span class="mut">Enter a quantity…</span>';return;}
   const m=Number($('fMonth').value), c=calcPreview(it,q,m);
-  $('preview').innerHTML = MONTHS[m-1]+' cell: &lt;b>'+fmt(c.cur)+' → '+fmt(c.next)+'&lt;/b> &nbsp;|&nbsp; Balance: &lt;b>'+fmt(balOf(it,yearOf(it)))+' → &lt;span class="'+(c.bal&lt;0?'bad':'ok')+'">'+fmt(c.bal)+'&lt;/span>&lt;/b>'+(c.bal&lt;0?' &nbsp;⚠ Balance negativo হবে':'');
+  $('preview').innerHTML = MONTHS[m-1]+' cell: <b>'+fmt(c.cur)+' → '+fmt(c.next)+'</b> &nbsp;|&nbsp; Balance: <b>'+fmt(balOf(it,yearOf(it)))+' → <span class="'+(c.bal<0?'bad':'ok')+'">'+fmt(c.bal)+'</span></b>'+(c.bal<0?' &nbsp;⚠ Balance negative হবে':'');
 }
-function armReset(){ armed=false; if(!busy){ $('save').innerHTML='Save &lt;small>Enter&lt;/small>'; $('save').className='save'; } }
+function armReset(){ armed=false; if(!busy){ $('save').innerHTML='Save <small>Enter</small>'; $('save').className='save'; } }
 function setSaving(b){ $('save').disabled=b; if(b){$('save').textContent='Saving…';} else armReset(); }
 
 async function saveEntry(){
-  if(busy||sel&lt;0) return;
+  if(busy||sel<0) return;
   const idx=sel, it=INV[idx];
   const qs=$('fQty').value, q=Number(qs);
   const m=Number($('fMonth').value);
   const y=Number($('fYear').value)||CUR_YEAR;
   const dateVal=$('fDate').value||todayIso();
   const remark=$('fRemark').value.trim();
-  if(qs===''||isNaN(q)||q&lt;=0){ toast('সঠিক quantity দিন','bad'); $('fQty').focus(); return; }
-  if(kind==='OUT' && remark.length&lt;2){ toast('USED এন্ট্রিতে নাম (remark) লাগবে','bad'); $('fRemark').classList.add('err'); $('fRemark').focus(); return; }
+  if(qs===''||isNaN(q)||q<=0){ toast('সঠিক quantity দিন','bad'); $('fQty').focus(); return; }
+  if(kind==='OUT' && remark.length<2){ toast('USED এন্ট্রিতে নাম (remark) লাগবে','bad'); $('fRemark').classList.add('err'); $('fRemark').focus(); return; }
   let expIso='', lotNo='';
   if(kind==='IN'){
     expIso = parseExp($('fExp').value);
@@ -700,7 +672,7 @@ async function saveEntry(){
     lotNo = $('fLot').value.trim();
   }
   const c=calcPreview(it,q,m);
-  if(c.bal&lt;0 && !armed){ armed=true; $('save').textContent='Balance হবে '+fmt(c.bal)+' — আবার চাপুন confirm করতে'; $('save').className='save warnbtn'; return; }
+  if(c.bal<0 && !armed){ armed=true; $('save').textContent='Balance হবে '+fmt(c.bal)+' — আবার চাপুন confirm করতে'; $('save').className='save warnbtn'; return; }
   busy=true; setSaving(true);
   try{
     const key=whenKey(y);
@@ -730,7 +702,7 @@ async function saveEntry(){
       const lots = lotsOf(it);
       const batch = writeBatch(db);
       for(const l of lots){
-        if(left&lt;=0) break;
+        if(left<=0) break;
         const rem = Math.max(0, Number(l.remaining||0)-left);
         const used = Number(l.remaining||0)-rem;
         batch.update(doc(db,'expiryLots',l.id), { remaining: rem });
@@ -755,56 +727,10 @@ async function saveEntry(){
 }
 
 /* ---------- নতুন reagent (এখন সবাই পারবে) ---------- */
-// Top add box button
 $('nAdd').onclick = async () => {
   const name=$('nName').value.trim(); if(!name){ toast('Reagent নাম লাগবে','bad'); return; }
-  let dept = '';
-  if(me.role === 'admin') {
-    const select = $('nDept');
-    dept = select ? select.value : '';
-    if(!dept){ toast('Department নির্বাচন করুন','bad'); return; }
-  } else {
-    dept = me.department;
-    if(!dept){ toast('Department পাওয়া যায়নি','bad'); return; }
-  }
-  const y=CUR_YEAR;
-  try{
-    const ref = await addDoc(collection(db,'reagents'),{
-      department: dept,
-      category: $('nTab').value.trim()||'General',
-      name, pack:$('nPack').value.trim(), unit:$('nUnit').value.trim(),
-      vendor:$('nVendor').value.trim(), catLog:'', price:'',
-      openingByYear:{ [String(y)]: Number($('nOpening').value)||0 },
-      inM:{}, outM:{}, months:{}, reqQty:'',
-      createdBy: me.username, createdAt: Timestamp.now()
-    });
-    toast('Reagent যোগ হয়েছে: '+name,'ok');
-    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
-    if(me.role === 'admin') {
-      // keep selected department
-    } else {
-      // keep fixed department
-    }
-    await loadAll(); buildChips(); renderList(false);
-    const idx = INV.findIndex(x=>x.id===ref.id);
-    if(idx>=0){ sel = idx; select(idx); }
-  }catch(e2){
-    toast('যোগ করা যায়নি: '+(e2.message||e2),'bad');
-  }
-};
-
-// Bottom add box button (in detail view)
-$('nAddBottom').onclick = async () => {
-  const name=$('nName').value.trim(); if(!name){ toast('Reagent নাম লাগবে','bad'); return; }
-  let dept = '';
-  if(me.role === 'admin') {
-    const select = $('nDeptBottom');
-    dept = select ? select.value : '';
-    if(!dept){ toast('Department নির্বাচন করুন','bad'); return; }
-  } else {
-    dept = me.department;
-    if(!dept){ toast('Department পাওয়া যায়নি','bad'); return; }
-  }
+  const dept = me.department; // ইউজার যে ডিপার্টমেন্টের, সেখানেই যোগ হবে
+  if(!dept){ toast('Department পাওয়া যায়নি','bad'); return; }
   const y=CUR_YEAR;
   try{
     const ref = await addDoc(collection(db,'reagents'),{
@@ -819,10 +745,9 @@ $('nAddBottom').onclick = async () => {
     toast('Reagent যোগ হয়েছে: '+name,'ok');
     $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
     await loadAll(); buildChips(); renderList(false);
-    const idx = INV.findIndex(x=>x.id===ref.id);
-    if(idx>=0){ sel = idx; select(idx); }
+    sel = INV.findIndex(x=>x.id===ref.id); if(sel>=0) select(sel);
   }catch(e2){
-    toast('যোগ করা যায়নি: '+(e2.message||e2),'bad');
+    toast('যোগ করা যায়নি: '+(e2.message||e2),'bad');
   }
 };
 
@@ -850,8 +775,8 @@ async function loadReport(){
     if(me.role==='admin' && me.department==='super-admin') q = query(collection(db,'entries'), where('kind','==',repKind));
     else q = query(collection(db,'entries'), where('kind','==',repKind), where('department','==',me.department));
     const s = await getDocs(q);
-    REP_ENTRIES = s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.deleted && x.date>=f && x.date&lt;=t)
-      .sort((a,b)=> a.date&lt;b.date?-1:(a.date>b.date?1:0));
+    REP_ENTRIES = s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.deleted && x.date>=f && x.date<=t)
+      .sort((a,b)=> a.date<b.date?-1:(a.date>b.date?1:0));
     renderReport(f,t);
   }catch(e2){ $('rSum').textContent=''; toast('Report error: '+(e2.message||e2),'bad'); }
 }
@@ -861,14 +786,14 @@ function renderReport(f,t){
     const hay=(x.reagentName+' '+(x.category||'')+' '+x.remark+' '+x.department).toLowerCase();
     return words.every(w=>hay.includes(w));
   });
-  let h='&lt;tr>&lt;th>SL&lt;/th>&lt;th>Date&lt;/th>&lt;th>Reagent&lt;/th>&lt;th>Qty&lt;/th>&lt;th>Remark ／ User&lt;/th>&lt;th>&lt;/th>&lt;/tr>';
+  let h='<tr><th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark / User</th><th></th></tr>';
   let tot=0; const seen=new Set();
   rows.forEach((x,i)=>{
     tot+=Number(x.qty||0); seen.add(x.reagentName);
     const dt = x.dateText || x.date;
-    h+='&lt;tr>&lt;td>'+(i+1)+'&lt;/td>&lt;td>'+esc(dt)+'&lt;/td>&lt;td class="l">'+esc(x.reagentName)+'&lt;div class="sub">'+esc(x.category||'')+(me.role==='admin'?' · '+esc(x.department||''):'')+'&lt;/div>&lt;/td>&lt;td class="q">'+fmt(x.qty)+'&lt;/td>&lt;td class="l">'+esc(x.remark||'')+'&lt;div class="sub">by '+esc(x.createdBy||'')+'&lt;/div>&lt;/td>&lt;td>'+(me.role==='admin'?'&lt;button class="del" data-id="'+x.id+'" title="Delete">🗑&lt;/button>':'')+'&lt;/td>&lt;/tr>';
+    h+='<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l">'+esc(x.reagentName)+'<div class="sub">'+esc(x.category||'')+(me.role==='admin'?' · '+esc(x.department||''):'')+'</div></td><td class="q">'+fmt(x.qty)+'</td><td class="l">'+esc(x.remark||'')+'<div class="sub">by '+esc(x.createdBy||'')+'</div></td><td>'+(me.role==='admin'?'<button class="del" data-id="'+x.id+'" title="Delete">🗑</button>':'')+'</td></tr>';
   });
-  $('rTable').innerHTML = rows.length? h : '&lt;tr>&lt;td class="none">এই সময়ে কোনো এন্ট্রি নেই&lt;/td>&lt;/tr>';
+  $('rTable').innerHTML = rows.length? h : '<tr><td class="none">এই সময়ে কোনো এন্ট্রি নেই</td></tr>';
   const range = f===t? f : f+' – '+t;
   $('rSum').textContent = range+' · '+rows.length+' entries · '+seen.size+' reagents'+(words.length?' · total qty '+fmt(tot):'');
 }
@@ -897,7 +822,7 @@ function showOrder(){ setView('ord'); renderOrder(); $('oSearch').focus(); }
 function hasReq(x){ const s=String(x.reqQty??'').trim(); return s!==''&&Number(s)!==0; }
 function ordKeys(){ const seen={},keys=[]; let none=false;
   INV.forEach(x=>{ if(x.vendor){ if(!seen[x.vendor]){seen[x.vendor]=1;keys.push(x.vendor);} } else none=true; });
-  keys.sort((a,b)=>a.toLowerCase()&lt;b.toLowerCase()?-1:1); if(none) keys.push('__NONE__'); return keys; }
+  keys.sort((a,b)=>a.toLowerCase()<b.toLowerCase()?-1:1); if(none) keys.push('__NONE__'); return keys; }
 function ordFiltered(){
   const words=$('oSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return INV.map((x,i)=>({x,i})).filter(({x})=>{
@@ -909,20 +834,20 @@ function ordFiltered(){
 }
 function renderOrder(){
   const ids=ordFiltered(); let withReq=0;
-  let h='&lt;tr>&lt;th>SL&lt;/th>&lt;th>Reagent&lt;/th>&lt;th>Vendor&lt;/th>&lt;th>Stock 1 Jan&lt;/th>&lt;th>Entry('+CUR_YEAR+')&lt;/th>&lt;th>Used('+CUR_YEAR+')&lt;/th>&lt;th>Present stock&lt;/th>&lt;th>Required qty&lt;/th>&lt;/tr>';
+  let h='<tr><th>SL</th><th>Reagent</th><th>Vendor</th><th>Stock 1 Jan</th><th>Entry('+CUR_YEAR+')</th><th>Used('+CUR_YEAR+')</th><th>Present stock</th><th>Required qty</th></tr>';
   ids.forEach(({x},n)=>{
     if(hasReq(x)) withReq++;
     const y=CUR_YEAR;
-    h+='&lt;tr class="'+(hasReq(x)?'hasq':'')+'">&lt;td>'+(n+1)+'&lt;/td>'
-      +'&lt;td class="l">'+esc(x.name)+'&lt;div class="sub">'+esc(x.department||'')+'&lt;/div>&lt;/td>'
-      +'&lt;td class="l">'+esc(x.vendor||'')+'&lt;/td>'
-      +'&lt;td>'+fmt(openingOf(x,y))+'&lt;/td>&lt;td>'+fmt(sumObj(inArr(x)))+'&lt;/td>&lt;td>'+fmt(sumObj(outArr(x)))+'&lt;/td>'
-      +'&lt;td class="'+(balOf(x,y)&lt;=0?'bad':'')+'">'+fmt(balOf(x,y))+'&lt;/td>'
-      +'&lt;td>&lt;input class="oq" data-id="'+x.id+'" value="'+esc(x.reqQty||'')+'" inputmode="decimal" autocomplete="off">&lt;/td>&lt;/tr>';
+    h+='<tr class="'+(hasReq(x)?'hasq':'')+'"><td>'+(n+1)+'</td>'
+      +'<td class="l">'+esc(x.name)+'<div class="sub">'+esc(x.department||'')+'</div></td>'
+      +'<td class="l">'+esc(x.vendor||'')+'</td>'
+      +'<td>'+fmt(openingOf(x,y))+'</td><td>'+fmt(sumObj(inArr(x)))+'</td><td>'+fmt(sumObj(outArr(x)))+'</td>'
+      +'<td class="'+(balOf(x,y)<=0?'bad':'')+'">'+fmt(balOf(x,y))+'</td>'
+      +'<td><input class="oq" data-id="'+x.id+'" value="'+esc(x.reqQty||'')+'" inputmode="decimal" autocomplete="off"></td></tr>';
   });
-  $('oTable').innerHTML = ids.length? h : '&lt;tr>&lt;td class="none">কিছু নেই&lt;/td>&lt;/tr>';
-  let vh='&lt;span class="chip'+(ordVendor==='ALL'?' on':'')+'" data-v="ALL">All · '+INV.filter(hasReq).length+'&lt;/span>';
-  ordKeys().forEach(k=>{ vh+='&lt;span class="chip'+(ordVendor===k?' on':'')+'" data-v="'+esc(k)+'">'+(k==='__NONE__'?'(no vendor)':esc(k))+'&lt;/span>'; });
+  $('oTable').innerHTML = ids.length? h : '<tr><td class="none">কিছু নেই</td></tr>';
+  let vh='<span class="chip'+(ordVendor==='ALL'?' on':'')+'" data-v="ALL">All · '+INV.filter(hasReq).length+'</span>';
+  ordKeys().forEach(k=>{ vh+='<span class="chip'+(ordVendor===k?' on':'')+'" data-v="'+esc(k)+'">'+(k==='__NONE__'?'(no vendor)':esc(k))+'</span>'; });
   $('oVendors').innerHTML=vh;
   $('oSum').textContent = ids.length+' reagents · '+withReq+' with required qty';
 }
@@ -931,7 +856,7 @@ $('oTable').addEventListener('change', async e=>{
   const it=INV.find(x=>x.id===el.dataset.id); if(!it) return;
   const val=el.value.trim(), cur=String(it.reqQty??'').trim();
   if(val===cur) return;
-  if(val!==''&&(isNaN(Number(val))||Number(val)&lt;0)){ toast('সঠিক quantity দিন','bad'); el.value=cur; return; }
+  if(val!==''&&(isNaN(Number(val))||Number(val)<0)){ toast('সঠিক quantity দিন','bad'); el.value=cur; return; }
   el.classList.add('saving');
   try{ await updateDoc(doc(db,'reagents',it.id),{reqQty:val}); it.reqQty=val; el.classList.add('saved'); setTimeout(()=>el.classList.remove('saved'),900); el.closest('tr')?.classList.toggle('hasq',hasReq(it)); renderOrder(); }
   catch(e2){ el.value=cur; toast('Save হয়নি: '+(e2.message||e2),'bad'); }
@@ -941,30 +866,30 @@ $('oOnly').onclick=()=>{ ordOnly=!ordOnly; $('oOnly').classList.toggle('pri',ord
 
 const XF_LIST=[['STOCK','স্টকে আছে'],['EXPIRED','মেয়াদ শেষ'],['D30','৩০ দিনের মধ্যে'],['D90','৯০ দিনের মধ্যে'],['MISSING','এক্সপায়ারি দেওয়া হয়নি']];
 function xPass(x,f){ const e=expFor(x), n=e.nearest;
-  if(f==='STOCK') return balOf(x,yearOf(x))&gt;0;
-  if(f==='EXPIRED') return !!n && n.days&lt;0;
-  if(f==='D30') return !!n && n.days&lt;=30;
-  if(f==='D90') return !!n && n.days&lt;=90;
-  if(f==='MISSING') return e.unassigned&gt;0;
+  if(f==='STOCK') return balOf(x,yearOf(x))>0;
+  if(f==='EXPIRED') return !!n && n.days<0;
+  if(f==='D30') return !!n && n.days<=30;
+  if(f==='D90') return !!n && n.days<=90;
+  if(f==='MISSING') return e.unassigned>0;
   return true; }
 function renderExpv(){
   let fh='';
   XF_LIST.forEach(f=>{ const c=INV.filter(x=>xPass(x,f[0])).length;
-    fh+='&lt;span class="chip'+(XF===f[0]?' on':'')+'" data-f="'+f[0]+'" style="font-size:.85rem;padding:.15rem .8rem">'+f[1]+' · '+c+'&lt;/span>'; });
+    fh+='<span class="chip'+(XF===f[0]?' on':'')+'" data-f="'+f[0]+'" style="font-size:.85rem;padding:.15rem .8rem">'+f[1]+' · '+c+'</span>'; });
   $('xFilters').innerHTML=fh;
   const words=$('xSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let ids=INV.map((x,i)=>({x,i})).filter(({x})=> xPass(x,XF) && words.every(w=>(x.name+' '+(x.department||'')).toLowerCase().includes(w)));
   ids.sort((a,b)=>{ const A=expFor(a.x).nearest?.days??999999, B=expFor(b.x).nearest?.days??999999; return A-B || a.x.name.localeCompare(b.x.name); });
-  let h='&lt;tr>&lt;th>SL&lt;/th>&lt;th>Reagent&lt;/th>&lt;th>Balance&lt;/th>&lt;th>Expiry&lt;/th>&lt;th>নিকটতম&lt;/th>&lt;th>এক্সপায়ারি যোগ (স্টকে যা আছে)&lt;/th>&lt;/tr>';
+  let h='<tr><th>SL</th><th>Reagent</th><th>Balance</th><th>Expiry</th><th>নিকটতম</th><th>এক্সপায়ারি যোগ (স্টকে যা আছে)</th></tr>';
   ids.forEach(({x},k)=>{
     const e=expFor(x); let lots='';
-    e.lots.forEach(l=>{ lots+='&lt;span class="ex '+expCls(l.days)+'">'+expFmt(l.expiry)+' × '+fmt(l.remaining)+'&lt;/span> '; });
-    if(e.unassigned&gt;0) lots+='&lt;span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা&lt;/span>';
-    const near=e.nearest?'&lt;span class="ex '+expCls(e.nearest.days)+'">'+expWord(e.nearest.days)+'&lt;/span>':'—';
-    const add=e.unassigned&gt;0? '&lt;input class="xd" data-id="'+x.id+'" placeholder="15/08/2027" autocomplete="off" style="width:9rem"> &lt;input class="xq" data-id="'+x.id+'" value="'+fmt(e.unassigned)+'" style="width:4.5rem;text-align:center"> &lt;button class="rb ok xadd" data-id="'+x.id+'">Add&lt;/button>':'';
-    h+='&lt;tr>&lt;td>'+(k+1)+'&lt;/td>&lt;td class="l">&lt;a class="xgo" data-id="'+x.id+'" style="cursor:pointer;font-weight:700;color:var(--pri)">'+esc(x.name)+'&lt;/a>&lt;div class="sub">'+esc(x.department||'')+'&lt;/div>&lt;/td>&lt;td>'+fmt(balOf(x,yearOf(x)))+'&lt;/td>&lt;td class="l">'+lots+'&lt;/td>&lt;td>'+near+'&lt;/td>&lt;td class="l">'+add+'&lt;/td>&lt;/tr>';
+    e.lots.forEach(l=>{ lots+='<span class="ex '+expCls(l.days)+'">'+expFmt(l.expiry)+' × '+fmt(l.remaining)+'</span> '; });
+    if(e.unassigned>0) lots+='<span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা</span>';
+    const near=e.nearest?'<span class="ex '+expCls(e.nearest.days)+'">'+expWord(e.nearest.days)+'</span>':'—';
+    const add=e.unassigned>0? '<input class="xd" data-id="'+x.id+'" placeholder="15/08/2027" autocomplete="off" style="width:9rem"> <input class="xq" data-id="'+x.id+'" value="'+fmt(e.unassigned)+'" style="width:4.5rem;text-align:center"> <button class="rb ok xadd" data-id="'+x.id+'">Add</button>':'';
+    h+='<tr><td>'+(k+1)+'</td><td class="l"><a class="xgo" data-id="'+x.id+'" style="cursor:pointer;font-weight:700;color:var(--pri)">'+esc(x.name)+'</a><div class="sub">'+esc(x.department||'')+'</div></td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td class="l">'+lots+'</td><td>'+near+'</td><td class="l">'+add+'</td></tr>';
   });
-  $('xTable').innerHTML = ids.length? h : '&lt;tr>&lt;td class="none">এই তালিকায় কিছু নেই&lt;/td>&lt;/tr>';
+  $('xTable').innerHTML = ids.length? h : '<tr><td class="none">এই তালিকায় কিছু নেই</td></tr>';
   $('xSum').textContent = ids.length+' reagents';
 }
 async function xAddLot(id, iso, qty){
@@ -979,7 +904,7 @@ $('expv').addEventListener('click', async e=>{
   const tr=b.closest('tr'); const d=tr.querySelector('input.xd'), q=tr.querySelector('input.xq');
   const iso=parseExp(d.value), qty=Number(q.value);
   if(!iso){ toast('Expiry date বোঝা যায়নি','bad'); d.focus(); return; }
-  if(!(qty&gt;0)){ toast('Quantity দিন','bad'); q.focus(); return; }
+  if(!(qty>0)){ toast('Quantity দিন','bad'); q.focus(); return; }
   try{ await xAddLot(b.dataset.id, iso, qty); toast('Expiry যোগ হয়েছে','ok'); renderExpv(); }catch(e2){ toast('হয়নি: '+(e2.message||e2),'bad'); }
 });
 $('xFilters').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c)return; XF=c.dataset.f; renderExpv(); });
@@ -988,21 +913,21 @@ function showExpv(){ setView('exp'); renderExpv(); }
 
 function printTable(title, head, rows){
   const w=window.open('','_blank'); if(!w){ toast('Popup blocked','bad'); return; }
-  w.document.write('&lt;title>'+esc(title)+'&lt;/title>&lt;style>body{font-family:Segoe UI,Arial;padding:2rem}h1{text-align:center}table{width:100%;border-collapse:collapse}th{background:#2c3e50;color:#fff;padding:.4rem}td{border:1px solid #ccc;padding:.35rem;text-align:center}td.l{text-align:left}&lt;/style>&lt;h1>'+esc(title)+'&lt;/h1>&lt;p style="text-align:right">'+esc(todayIso())+'&lt;/p>&lt;table>&lt;tr>'+head+'&lt;/tr>'+rows+'&lt;/table>');
+  w.document.write('<title>'+esc(title)+'</title><style>body{font-family:Segoe UI,Arial;padding:2rem}h1{text-align:center}table{width:100%;border-collapse:collapse}th{background:#2c3e50;color:#fff;padding:.4rem}td{border:1px solid #ccc;padding:.35rem;text-align:center}td.l{text-align:left}</style><h1>'+esc(title)+'</h1><p style="text-align:right">'+esc(todayIso())+'</p><table><tr>'+head+'</tr>'+rows+'</table>');
   w.document.close(); w.focus(); setTimeout(()=>w.print(),350);
 }
 $('stockBtn').onclick=()=>{
-  const rows=INV.map((x,i)=>'&lt;tr>&lt;td>'+(i+1)+'&lt;/td>&lt;td class="l">'+esc(x.name)+'&lt;/td>&lt;td>'+esc(x.department||'')+'&lt;/td>&lt;td>'+fmt(balOf(x,yearOf(x)))+'&lt;/td>&lt;td>'+esc(x.unit||'')+'&lt;/td>&lt;/tr>').join('');
-  printTable('Reagent Stock — '+me.department+' ('+CUR_YEAR+')','&lt;th>SL&lt;/th>&lt;th>Reagent&lt;/th>&lt;th>Department&lt;/th>&lt;th>Balance&lt;/th>&lt;th>Unit&lt;/th>',rows);
+  const rows=INV.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(x.name)+'</td><td>'+esc(x.department||'')+'</td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td>'+esc(x.unit||'')+'</td></tr>').join('');
+  printTable('Reagent Stock — '+me.department+' ('+CUR_YEAR+')','<th>SL</th><th>Reagent</th><th>Department</th><th>Balance</th><th>Unit</th>',rows);
 };
 $('rPdf').onclick=()=>{
-  const rows=REP_ENTRIES.map((x,i)=>'&lt;tr>&lt;td>'+(i+1)+'&lt;/td>&lt;td>'+esc(x.date)+'&lt;/td>&lt;td class="l">'+esc(x.reagentName)+'&lt;/td>&lt;td>'+fmt(x.qty)+'&lt;/td>&lt;td>'+esc(x.remark||'')+'&lt;/td>&lt;/tr>').join('');
-  printTable((repKind==='IN'?'Received':'Used')+' Stock Report','&lt;th>SL&lt;/th>&lt;th>Date&lt;/th>&lt;th>Reagent&lt;/th>&lt;th>Qty&lt;/th>&lt;th>Remark&lt;/th>',rows);
+  const rows=REP_ENTRIES.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.date)+'</td><td class="l">'+esc(x.reagentName)+'</td><td>'+fmt(x.qty)+'</td><td>'+esc(x.remark||'')+'</td></tr>').join('');
+  printTable((repKind==='IN'?'Received':'Used')+' Stock Report','<th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark</th>',rows);
 };
 $('oPdf').onclick=()=>{
-  const rows=ordFiltered().filter(({x})=>hasReq(x)).map(({x},i)=>'&lt;tr>&lt;td>'+(i+1)+'&lt;/td>&lt;td class="l">'+esc(x.name)+'&lt;/td>&lt;td>'+esc(x.vendor||'')+'&lt;/td>&lt;td>'+fmt(balOf(x,yearOf(x)))+'&lt;/td>&lt;td>'+fmt(x.reqQty)+'&lt;/td>&lt;/tr>').join('');
+  const rows=ordFiltered().filter(({x})=>hasReq(x)).map(({x},i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(x.name)+'</td><td>'+esc(x.vendor||'')+'</td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td>'+fmt(x.reqQty)+'</td></tr>').join('');
   if(!rows){ toast('Required qty নেই','bad'); return; }
-  printTable('Requisition','&lt;th>SL&lt;/th>&lt;th>Reagent&lt;/th>&lt;th>Vendor&lt;/th>&lt;th>Present stock&lt;/th>&lt;th>Required qty&lt;/th>',rows);
+  printTable('Requisition','<th>SL</th><th>Reagent</th><th>Vendor</th><th>Present stock</th><th>Required qty</th>',rows);
 };
 
 function init(){
@@ -1014,14 +939,14 @@ function init(){
   load();
 }
 function buildMonthSelect(){
-  let h=''; for(let i=0;i&lt;12;i++) h+='&lt;option value="'+(i+1)+'">'+MONTHS[i]+'&lt;/option>';
+  let h=''; for(let i=0;i<12;i++) h+='<option value="'+(i+1)+'">'+MONTHS[i]+'</option>';
   $('fMonth').innerHTML=h; $('fMonth').value = new Date().getMonth()+1;
 }
 async function load(){
   await loadAll();
   buildChips();
   if(selId){ const i=INV.findIndex(x=>x.id===selId); sel=i; }
-  if(sel&lt;0){ $('empty').style.display='flex'; $('detail').style.display='none'; }
+  if(sel<0){ $('empty').style.display='flex'; $('detail').style.display='none'; }
   renderList(false);
   if(sel>=0){ renderDetail(); updatePreview(); }
   applyPanes();
@@ -1074,6 +999,7 @@ document.addEventListener('keydown',e=>{
     if($('q').value){ $('q').value=''; renderList(true); } else focusSearch();
   }
 });
-&lt;/script>
-&lt;/body>
-&lt;/html>
+</script>
+</body>
+</html>
+```,file_path:C:\Users\Dell\Downloads\files\reagent-system\public\index.html}
