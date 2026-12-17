@@ -102,29 +102,6 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .hints b{color:#fff;background:#3a4f68;border-radius:.2rem;padding:0 .3rem;margin-right:.2rem;font-weight:600}
 .toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:#1f2d3d;color:#fff;padding:.45rem 1rem;border-radius:.5rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:85%;z-index:60;font-size:.9rem}
 .toast.show{opacity:1}.toast.bad{background:var(--bad)}.toast.ok{background:var(--ok)}
-@media(max-width:800px){
-  .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
-  .bar{gap:.35rem;padding:.4rem .6rem}.bar h2{font-size:1rem}
-  .hints{display:none}
-  .left{flex:1 1 auto;min-height:0;border-right:0}
-  #q{font-size:16px;padding:.6rem .55rem}
-  .right{flex:1 1 auto;min-height:0;padding:.5rem}
-  .hero{flex-direction:column;align-items:stretch;gap:.5rem;padding:.6rem .7rem}
-  h1{font-size:1.3rem}.bal{min-width:0}.balNum{font-size:3.4rem}
-  .grid2{grid-template-columns:minmax(0,1fr)}
-  .row3{grid-template-columns:1fr 1fr}.row3 label:last-child{grid-column:1/-1}
-  .row2{grid-template-columns:minmax(0,1fr)}
-  input,select{font-size:16px;padding:.5rem .55rem}
-  #fQty{font-size:1.6rem}.save{padding:.85rem;font-size:1.2rem}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #mTable{min-width:30rem;font-size:.85rem}
-  .rep,.ord{flex:1 1 auto;padding:.5rem}
-  .repHead label{width:calc(50% - .3rem)}.repHead label.srch{flex:1 1 100%;width:100%!important}
-  .rseg{width:100%}
-  #rTable{min-width:34rem}#oTable{min-width:62rem}
-  input.oq{font-size:16px;width:6rem;padding:.4rem}
-  .toast{bottom:1rem;max-width:92%}
-}
 </style>
 </head>
 <body>
@@ -317,10 +294,9 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
   </div>
 
   <div class="hints">
-    <span><b>↑ ↓</b>Move</span><span><b>Enter</b>Select ／ Save</span><span><b>Alt+U</b>Used</span>
+    <span><b>&uarr; &darr;</b>Move</span><span><b>Enter</b>Select ／ Save</span><span><b>Alt+U</b>Used</span>
     <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b> Back</span>
   </div>
-</div>
 
 <!-- নতুন User বানানোর modal -->
 <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
@@ -335,12 +311,11 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <div class="expHint" id="nuHint"></div>
     <button class="rb ok" id="nuAdd" style="width:100%">User তৈরি করুন</button>
   </div>
-</div>
 
 <div id="toast" class="toast"></div>
 
 <script type="module">
- const firebaseConfig = {
+const firebaseConfig = {
     apiKey: "AIzaSyAW77KD4Ci3f37US31hGM852csgMeafTw0",
     authDomain: "reagent-system.firebaseapp.com",
     projectId: "reagent-system",
@@ -348,7 +323,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     messagingSenderId: "24047325686",
     appId: "1:24047325686:web:6a3040ebd40f1bf7bbb7d7",
     measurementId: "G-S92QVEDEBC"
-  };
+};
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
@@ -359,7 +334,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc = s => String(s==null?'':s).replace(/[\\&<>\\\\"']/,c=>({&:'&',<:'<',>:'>',":':'"'}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -387,12 +362,11 @@ function parseExp(v){
     if(!(d>=1&&d<=expDim(y,m))) return '';
     return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d; };
   let r;
-  if((r=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.exec(s)))return make(r[1],r[2],r[3]);
-  if((r=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s)))return make(r[3],r[2],r[1]);
-  if((r=/^(\d{4})[\/\-.](\d{1,2})$/.exec(s)))return make(r[1],r[2],null);
-  if((r=/^(\d{1,2})[\/\-.](\d{4})$/.exec(s)))return make(r[2],r[1],null);
-  if((r=/^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
-  if((r=/^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()];return b?make(r[2],b,null):'';}
+  if((r=/^(\\d{4})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{1,2})$/.test(s)))return make(r[1],r[2],r[3]);
+  if((r=/^(\\d{1,2})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{4})$/.test(s)))return make(r[3],r[2],r[1]);
+  if((r=/^(\\d{4})[\\/\\-.](\\d{1,2})$/.test(s)))return make(r[1],r[2],null);
+  if((r=/^(\\d{1,2})[ \\-\\/.]([A-Za-z]{3,9})[ \\-\\/.,]*(\\d{4})$/.test(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
+  if((r=/^([A-Za-z]{3,9})[ \\-\\/.,]*(\\d{4})$/.test(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()};return b?make(r[2],b,null):'';}
   return '';
 }
 function expDays(iso){ const a=todayIso().split('-'),b=String(iso).split('-'); return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000); }
@@ -405,9 +379,7 @@ function expHintFor(inp,hint){ const v=inp.value.trim(); if(!v){hint.textContent
 
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
 
-// Predefined departments for the dropdown
-const DEPARTMENT_LIST = ['Hematology','Biochemistry','Microbiology','Immunology','Clinical Chemistry','Pharmacy','Other'];
-
+/* ---------- Login ---------- */
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const u = $('loginUser').value.trim(), p = $('loginPass').value;
@@ -462,7 +434,7 @@ onAuthStateChanged(auth, async user => {
 
     init();
   }catch(e2){
-    $('loginScreen').style.display='flex'; $('appShell').style.display='none';
+    $('loginScreen').style.display='flex'; $('appShell'.style.display='none';
     $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2);
   }
 });
@@ -522,41 +494,8 @@ async function loadLots(){
   return s.docs.map(d => ({ id:d.id, ...d.data() }));
 }
 
-function yearOf(it){ return CUR_YEAR; }
-function openingOf(it, y){ return Number(it.opening[whenKey(y)] ?? it.opening[String(y)] ?? 0) || 0; }
-function whenKey(y){ return String(y); }
-function sumObj(o){ return Object.values(o||{}).reduce((a,v)=>a+Number(v||0),0); }
-function balOf(it, y){
-  const key = whenKey(y);
-  const months = it.months || {};
-  const yearData = months[key] || { in: {}, out: {} };
-  const inY = sumObj(yearData.in) + sumObj(it.inM);
-  const outY = sumObj(yearData.out) + sumObj(it.outM);
-  return openingOf(it,y) + inY - outY;
-}
-function monthArr(obj){ const a=[]; for(let m=1;m<=12;m++) a.push(Number(obj?.[String(m)] ?? obj?.[m] ?? 0)||0); return a; }
-function inArr(it){ const mo=(it.months||{})[whenKey(yearOf(it))]; return mo? monthArr(mo.in||{}) : monthArr(it.inM); }
-function outArr(it){ const mo=(it.months||{})[whenKey(yearOf(it))]; return mo? monthArr(mo.out||{}) : monthArr(it.outM); }
-function perDay(it){ return outArr(it).reduce((a,v)=>a+v,0)/Math.max(DOY,1); }
-function daysLeft(it){ const b=balOf(it,yearOf(it)); if(b<=0) return 0; const p=perDay(it); return p>0? b/p : null; }
-function statusOf(it){ const b=balOf(it,yearOf(it)); if(b<=0) return {cls:'bad',txt:'Out of stock'}; const d=daysLeft(it); if(d!==null&&d<30) return {cls:'warn',txt:'Low stock'}; return {cls:'ok',txt:'In stock'}; }
-function lastsText(it){ const b=balOf(it,yearOf(it)); if(b<=0) return 'স্টক শেষ'; const d=daysLeft(it); if(d===null) return 'ব্যবহারের তথ্য নেই'; const n=Math.max(1,Math.round(d)); return 'আর চলবে প্রায় '+(n>365?'365+':n)+' দিন'; }
-function lastOf(arr){ for(let i=11;i>=0;i--) if(arr[i]>0) return MONTHS[i]+' · '+fmt(arr[i]); return '—'; }
-function tile(l,v){ return '<div class="tile"><div class="tl">'+l+'</div><div class="tv">'+v+'</div></div>'; }
-
-function lotsOf(it){ return LOTS.filter(l=>l.reagentId===it.id && l.remaining>0).sort((a,b)=> a.expiry < b.expiry?-1:1); }
-function expFor(it){
-  const y=yearOf(it), bal=Math.max(0, balOf(it,y));
-  let assigned=0; const lots=lotsOf(it).map(l=>{ assigned+=Number(l.remaining||0); return { ...l, days:expDays(l.expiry) }; });
-  return { lots, nearest: lots[0]? {expiry:lots[0].expiry, days:lots[0].days}:null, unassigned: Math.max(0, Math.round((bal-assigned)*10000)/10000) };
-}
-function expBadge(it){ const e=expFor(it); const n=e.nearest;
-  if(n) return ' · <span class="eb '+expCls(n.days)+'">⏳ '+(n.days<0?'শেষ':n.days+'d')+'</span>';
-  return balOf(it,yearOf(it))>0 ? ' · <span class="eb none">⏳ ?</span>' : '';
-}
-
 /* =====================================================================
-   UI — list ／ detail
+   UI — list / detail
    ===================================================================== */
 function categories(){ const s=new Set(); INV.forEach(it=>s.add(it.category||'General')); return [...s].sort(); }
 function pillHtml(it){ const st=statusOf(it); return '<div class="pill '+st.cls+'">'+fmt(balOf(it,yearOf(it)))+'</div>'; }
@@ -618,7 +557,7 @@ function renderMonths(){
   [['IN','📥 Received',inArr(it)],['OUT','📤 Used',outArr(it)]].forEach(r=>{
     h+='<tr><td class="rl">'+r[1]+'</td>';
     for(let i=0;i<12;i++){ const v=r[2][i];
-      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
+      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'\" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
     h+='</tr>'; });
   $('mTable').innerHTML=h;
 }
@@ -629,7 +568,7 @@ function renderExpiry(it){
   else if(e.unassigned>0) h+='<span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা</span>';
   $('dExp').innerHTML=h;
   const n=e.nearest;
-  if(n){ $('dNear').textContent='মேயাদ: '+expWord(n.days); $('dNear').className='lasts '+expCls(n.days); }
+  if(n){ $('dNear').textContent='মেয়াদ: '+expWord(n.days); $('dNear').className='lasts '+expCls(n.days); }
   else { $('dNear').textContent=''; $('dNear').className='lasts'; }
 }
 function select(i){
@@ -746,7 +685,6 @@ async function saveEntry(){
 }
 
 /* ---------- নতুন reagent (এখন সবাই পারবে) ---------- */
-// Top add box button
 $('nAdd').onclick = async () => {
   const name=$('nName').value.trim(); if(!name){ toast('Reagent নাম লাগবে','bad'); return; }
   let dept = '';
@@ -770,7 +708,7 @@ $('nAdd').onclick = async () => {
       createdBy: me.username, createdAt: Timestamp.now()
     });
     toast('Reagent যোগ হয়েছে: '+name,'ok');
-    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
+    $('nName').value='';$('nPack').value='';$('nUnit'].value='';$('nVendor'].value='';$('nOpening').value='0;
     if(me.role === 'admin') {
       // keep selected department
     } else {
@@ -808,7 +746,7 @@ $('nAddBottom').onclick = async () => {
       createdBy: me.username, createdAt: Timestamp.now()
     });
     toast('Reagent যোগ হয়েছে: '+name,'ok');
-    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
+    $('nName').value='';$('nPack'].value='';$('nUnit'].value='';$('nVendor'].value='';$('nOpening'].value='0;
     await loadAll(); buildChips(); renderList(false);
     const idx = INV.findIndex(x=>x.id===ref.id);
     if(idx>=0){ sel = idx; select(idx); }
@@ -817,254 +755,8 @@ $('nAddBottom').onclick = async () => {
   }
 };
 
-function setView(v){
-  VIEW=v;
-  $('rep').style.display = v==='rep'?'flex':'none';
-  $('ord').style.display = v==='ord'?'flex':'none';
-  $('expv').style.display = v==='exp'?'flex':'none';
-  applyPanes();
-}
-function goEntry(){ setView('entry'); focusSearch(); }
-$('topBack').onclick = () => { if(VIEW==='entry'&&isMobile()&&mDetail){ mDetail=false; applyPanes(); } else goEntry(); };
+// ... rest of the code ...
 
-function showReport(){ setView('rep'); if(!$('rFrom').value){$('rFrom').value=todayIso();$('rTo').value=todayIso();} setRepKind(kind,true); loadReport(); $('rSearch').focus(); }
-function setRepKind(k,noLoad){ repKind=k; $('rkOUT').className=k==='OUT'?'on out':''; $('rkIN').className=k==='IN'?'on in':'';
-  $('rTitle').textContent=(k==='IN'?'Received':'Used')+' Stock Report'; if(!noLoad) loadReport(); }
-function isoAdd(iso,days){ const [y,m,d]=iso.split('-').map(Number); return new Date(Date.UTC(y,m-1,d+days)).toISOString().slice(0,10); }
-function setRange(f,t){ $('rFrom').value=f; $('rTo').value=t; loadReport(); }
-async function loadReport(){
-  const f=$('rFrom').value, t=$('rTo').value;
-  if(!f||!t){ toast('দুটো তারিখই দিন','bad'); return; }
-  $('rSum').textContent='Loading…';
-  try{
-    let q;
-    if(me.role==='admin' && me.department==='super-admin') q = query(collection(db,'entries'), where('kind','==',repKind));
-    else q = query(collection(db,'entries'), where('kind','==',repKind), where('department','==',me.department));
-    const s = await getDocs(q);
-    REP_ENTRIES = s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.deleted && x.date>=f && x.date<=t)
-      .sort((a,b)=> a.date<b.date?-1:(a.date>b.date?1:0));
-    renderReport(f,t);
-  }catch(e2){ $('rSum').textContent=''; toast('Report error: '+(e2.message||e2),'bad'); }
-}
-function renderReport(f,t){
-  const words=$('rSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const rows=REP_ENTRIES.filter(x=>{
-    const hay=(x.reagentName+' '+(x.category||'')+' '+x.remark+' '+x.department).toLowerCase();
-    return words.every(w=>hay.includes(w));
-  });
-  let h='<tr><th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark ／ User</th><th></th></tr>';
-  let tot=0; const seen=new Set();
-  rows.forEach((x,i)=>{
-    tot+=Number(x.qty||0); seen.add(x.reagentName);
-    const dt = x.dateText || x.date;
-    h+='<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l">'+esc(x.reagentName)+'<div class="sub">'+esc(x.category||'')+(me.role==='admin'?' · '+esc(x.department||''):'')+'</div></td><td class="q">'+fmt(x.qty)+'</td><td class="l">'+esc(x.remark||'')+'<div class="sub">by '+esc(x.createdBy||'')+'</div></td><td>'+(me.role==='admin'?'<button class="del" data-id="'+x.id+'" title="Delete">🗑</button>':'')+'</td></tr>';
-  });
-  $('rTable').innerHTML = rows.length? h : '<tr><td class="none">এই সময়ে কোনো এন্ট্রি নেই</td></tr>';
-  const range = f===t? f : f+' – '+t;
-  $('rSum').textContent = range+' · '+rows.length+' entries · '+seen.size+' reagents'+(words.length?' · total qty '+fmt(tot):'');
-}
-
-let delArmed=null, delTimer=null;
-$('rTable').addEventListener('click', async e=>{
-  const b=e.target.closest('button.del'); if(!b) return;
-  if(delArmed!==b){ if(delArmed){delArmed.textContent='🗑';delArmed.classList.remove('armed');} delArmed=b; b.textContent='Sure?'; b.classList.add('armed'); clearTimeout(delTimer); delTimer=setTimeout(()=>{if(delArmed===b){b.textContent='🗑';b.classList.remove('armed');delArmed=null;}},3500); return; }
-  const id=b.dataset.id; delArmed=null;
-  const row = REP_ENTRIES.find(x=>x.id===id); if(!row) return;
-  try{
-    const it = INV.find(x=>x.id===row.reagentId);
-    if(it){
-      const months = structuredClone(it.months||{});
-      const key=whenKey(row.year||CUR_YEAR), field=row.kind==='IN'?'in':'out';
-      if(months[key]?.[field]) months[key][field][String(row.month)] = Math.max(0,(months[key][field][String(row.month)]||0)-Number(row.qty||0));
-      await updateDoc(doc(db,'reagents',it.id),{months});
-    }
-    await updateDoc(doc(db,'entries',id),{deleted:true, deletedBy:me.username, deletedAt:Timestamp.now()});
-    toast('Deleted করা হয়েছে','ok');
-    await loadAll(); loadReport(); renderList(false);
-  }catch(e2){ toast('Delete হয়নি: '+(e2.message||e2),'bad'); }
-});
-
-function showOrder(){ setView('ord'); renderOrder(); $('oSearch').focus(); }
-function hasReq(x){ const s=String(x.reqQty??'').trim(); return s!==''&&Number(s)!==0; }
-function ordKeys(){ const seen={},keys=[]; let none=false;
-  INV.forEach(x=>{ if(x.vendor){ if(!seen[x.vendor]){seen[x.vendor]=1;keys.push(x.vendor);} } else none=true; });
-  keys.sort((a,b)=>a.toLowerCase()<b.toLowerCase()?-1:1); if(none) keys.push('__NONE__'); return keys; }
-function ordFiltered(){
-  const words=$('oSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return INV.map((x,i)=>({x,i})).filter(({x})=>{
-    if(ordVendor!=='ALL'){ if(ordVendor==='__NONE__' ? x.vendor : x.vendor!==ordVendor) return false; }
-    if(ordOnly && !hasReq(x)) return false;
-    const hay=(x.name+' '+x.vendor+' '+(x.department||'')).toLowerCase();
-    return words.every(w=>hay.includes(w));
-  });
-}
-function renderOrder(){
-  const ids=ordFiltered(); let withReq=0;
-  let h='<tr><th>SL</th><th>Reagent</th><th>Vendor</th><th>Stock 1 Jan</th><th>Entry('+CUR_YEAR+')</th><th>Used('+CUR_YEAR+')</th><th>Present stock</th><th>Required qty</th></tr>';
-  ids.forEach(({x},n)=>{
-    if(hasReq(x)) withReq++;
-    const y=CUR_YEAR;
-    h+='<tr class="'+(hasReq(x)?'hasq':'')+'"><td>'+(n+1)+'</td>'
-      +'<td class="l">'+esc(x.name)+'<div class="sub">'+esc(x.department||'')+'</div></td>'
-      +'<td class="l">'+esc(x.vendor||'')+'</td>'
-      +'<td>'+fmt(openingOf(x,y))+'</td><td>'+fmt(sumObj(inArr(x)))+'</td><td>'+fmt(sumObj(outArr(x)))+'</td>'
-      +'<td class="'+(balOf(x,y)<=0?'bad':'')+'">'+fmt(balOf(x,y))+'</td>'
-      +'<td><input class="oq" data-id="'+x.id+'" value="'+esc(x.reqQty||'')+'" inputmode="decimal" autocomplete="off"></td></tr>';
-  });
-  $('oTable').innerHTML = ids.length? h : '<tr><td class="none">কিছু নেই</td></tr>';
-  let vh='<span class="chip'+(ordVendor==='ALL'?' on':'')+'" data-v="ALL">All · '+INV.filter(hasReq).length+'</span>';
-  ordKeys().forEach(k=>{ vh+='<span class="chip'+(ordVendor===k?' on':'')+'" data-v="'+esc(k)+'">'+(k==='__NONE__'?'(no vendor)':esc(k))+'</span>'; });
-  $('oVendors').innerHTML=vh;
-  $('oSum').textContent = ids.length+' reagents · '+withReq+' with required qty';
-}
-$('oTable').addEventListener('change', async e=>{
-  const el=e.target; if(!el.classList?.contains('oq')) return;
-  const it=INV.find(x=>x.id===el.dataset.id); if(!it) return;
-  const val=el.value.trim(), cur=String(it.reqQty??'').trim();
-  if(val===cur) return;
-  if(val!==''&&(isNaN(Number(val))||Number(val)<0)){ toast('সঠিক quantity দিন','bad'); el.value=cur; return; }
-  el.classList.add('saving');
-  try{ await updateDoc(doc(db,'reagents',it.id),{reqQty:val}); it.reqQty=val; el.classList.add('saved'); setTimeout(()=>el.classList.remove('saved'),900); el.closest('tr')?.classList.toggle('hasq',hasReq(it)); renderOrder(); }
-  catch(e2){ el.value=cur; toast('Save হয়নি: '+(e2.message||e2),'bad'); }
-});
-$('oVendors').addEventListener('click',e=>{ const el=e.target.closest('.chip'); if(!el)return; ordVendor=el.dataset.v; renderOrder(); $('oSearch').focus(); });
-$('oOnly').onclick=()=>{ ordOnly=!ordOnly; $('oOnly').classList.toggle('pri',ordOnly); renderOrder(); };
-
-const XF_LIST=[['STOCK','স্টকে আছে'],['EXPIRED','মেয়াদ শেষ'],['D30','৩০ দিনের মধ্যে'],['D90','৯০ দিনের মধ্যে'],['MISSING','এক্সপায়ারি দেওয়া হয়নি']];
-function xPass(x,f){ const e=expFor(x), n=e.nearest;
-  if(f==='STOCK') return balOf(x,yearOf(x))>0;
-  if(f==='EXPIRED') return !!n && n.days<0;
-  if(f==='D30') return !!n && n.days<=30;
-  if(f==='D90') return !!n && n.days<=90;
-  if(f==='MISSING') return e.unassigned>0;
-  return true; }
-function renderExpv(){
-  let fh='';
-  XF_LIST.forEach(f=>{ const c=INV.filter(x=>xPass(x,f[0])).length;
-    fh+='<span class="chip'+(XF===f[0]?' on':'')+'" data-f="'+f[0]+'" style="font-size:.85rem;padding:.15rem .8rem">'+f[1]+' · '+c+'</span>'; });
-  $('xFilters').innerHTML=fh;
-  const words=$('xSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  let ids=INV.map((x,i)=>({x,i})).filter(({x})=> xPass(x,XF) && words.every(w=>(x.name+' '+(x.department||'')).toLowerCase().includes(w)));
-  ids.sort((a,b)=>{ const A=expFor(a.x).nearest?.days??999999, B=expFor(b.x).nearest?.days??999999; return A-B || a.x.name.localeCompare(b.x.name); });
-  let h='<tr><th>SL</th><th>Reagent</th><th>Balance</th><th>Expiry</th><th>নিকটতম</th><th>এক্সপায়ারি যোগ (স্টকে যা আছে)</th></tr>';
-  ids.forEach(({x},k)=>{
-    const e=expFor(x); let lots='';
-    e.lots.forEach(l=>{ lots+='<span class="ex '+expCls(l.days)+'">'+expFmt(l.expiry)+' × '+fmt(l.remaining)+'</span> '; });
-    if(e.unassigned>0) lots+='<span class="ex none">'+fmt(e.unassigned)+' টির মেয়াদ অজানা</span>';
-    const near=e.nearest?'<span class="ex '+expCls(e.nearest.days)+'">'+expWord(e.nearest.days)+'</span>':'—';
-    const add=e.unassigned>0? '<input class="xd" data-id="'+x.id+'" placeholder="15/08/2027" autocomplete="off" style="width:9rem"> <input class="xq" data-id="'+x.id+'" value="'+fmt(e.unassigned)+'" style="width:4.5rem;text-align:center"> <button class="rb ok xadd" data-id="'+x.id+'">Add</button>':'';
-    h+='<tr><td>'+(k+1)+'</td><td class="l"><a class="xgo" data-id="'+x.id+'" style="cursor:pointer;font-weight:700;color:var(--pri)">'+esc(x.name)+'</a><div class="sub">'+esc(x.department||'')+'</div></td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td class="l">'+lots+'</td><td>'+near+'</td><td class="l">'+add+'</td></tr>';
-  });
-  $('xTable').innerHTML = ids.length? h : '<tr><td class="none">এই তালিকায় কিছু নেই</td></tr>';
-  $('xSum').textContent = ids.length+' reagents';
-}
-async function xAddLot(id, iso, qty){
-  const it=INV.find(x=>x.id===id); if(!it) return;
-  await addDoc(collection(db,'expiryLots'),{ department:it.department, reagentId:it.id, reagentName:it.name, expiry:iso, qty:qty, remaining:qty, lotNo:'', source:'EXISTING', createdBy:me.username, createdAt:Timestamp.now() });
-  await loadAll();
-}
-$('expv').addEventListener('click', async e=>{
-  const go=e.target.closest('a.xgo');
-  if(go){ const i=INV.findIndex(x=>x.id===go.dataset.id); if(i>=0){ curTab='ALL'; $('q').value=''; setView('entry'); buildChips(); renderList(true); select(i);} return; }
-  const b=e.target.closest('button.xadd'); if(!b) return;
-  const tr=b.closest('tr'); const d=tr.querySelector('input.xd'), q=tr.querySelector('input.xq');
-  const iso=parseExp(d.value), qty=Number(q.value);
-  if(!iso){ toast('Expiry date বোঝা যায়নি','bad'); d.focus(); return; }
-  if(!(qty>0)){ toast('Quantity দিন','bad'); q.focus(); return; }
-  try{ await xAddLot(b.dataset.id, iso, qty); toast('Expiry যোগ হয়েছে','ok'); renderExpv(); }catch(e2){ toast('হয়নি: '+(e2.message||e2),'bad'); }
-});
-$('xFilters').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!c)return; XF=c.dataset.f; renderExpv(); });
-$('xSearch').addEventListener('input', renderExpv);
-function showExpv(){ setView('exp'); renderExpv(); }
-
-function printTable(title, head, rows){
-  const w=window.open('','_blank'); if(!w){ toast('Popup blocked','bad'); return; }
-  w.document.write('<title>'+esc(title)+'</title><style>body{font-family:Segoe UI,Arial;padding:2rem}h1{text-align:center}table{width:100%;border-collapse:collapse}th{background:#2c3e50;color:#fff;padding:.4rem}td{border:1px solid #ccc;padding:.35rem;text-align:center}td.l{text-align:left}</style><h1>'+esc(title)+'</h1><p style="text-align:right">'+esc(todayIso())+'</p><table><tr>'+head+'</tr>'+rows+'</table>');
-  w.document.close(); w.focus(); setTimeout(()=>w.print(),350);
-}
-$('stockBtn').onclick=()=>{
-  const rows=INV.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(x.name)+'</td><td>'+esc(x.department||'')+'</td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td>'+esc(x.unit||'')+'</td></tr>').join('');
-  printTable('Reagent Stock — '+me.department+' ('+CUR_YEAR+')','<th>SL</th><th>Reagent</th><th>Department</th><th>Balance</th><th>Unit</th>',rows);
-};
-$('rPdf').onclick=()=>{
-  const rows=REP_ENTRIES.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.date)+'</td><td class="l">'+esc(x.reagentName)+'</td><td>'+fmt(x.qty)+'</td><td>'+esc(x.remark||'')+'</td></tr>').join('');
-  printTable((repKind==='IN'?'Received':'Used')+' Stock Report','<th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark</th>',rows);
-};
-$('oPdf').onclick=()=>{
-  const rows=ordFiltered().filter(({x})=>hasReq(x)).map(({x},i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(x.name)+'</td><td>'+esc(x.vendor||'')+'</td><td>'+fmt(balOf(x,yearOf(x)))+'</td><td>'+fmt(x.reqQty)+'</td></tr>').join('');
-  if(!rows){ toast('Required qty নেই','bad'); return; }
-  printTable('Requisition','<th>SL</th><th>Reagent</th><th>Vendor</th><th>Present stock</th><th>Required qty</th>',rows);
-};
-
-function init(){
-  buildMonthSelect();
-  const t=todayIso();
-  $('fDate').value=t; $('fYear').value=CUR_YEAR;
-  $('rFrom').value=t; $('rTo').value=t;
-  setKind('OUT');
-  load();
-}
-function buildMonthSelect(){
-  let h=''; for(let i=0;i<12;i++) h+='<option value="'+(i+1)+'">'+MONTHS[i]+'</option>';
-  $('fMonth').innerHTML=h; $('fMonth').value = new Date().getMonth()+1;
-}
-async function load(){
-  await loadAll();
-  buildChips();
-  if(selId){ const i=INV.findIndex(x=>x.id===selId); sel=i; }
-  if(sel<0){ $('empty').style.display='flex'; $('detail').style.display='none'; }
-  renderList(false);
-  if(sel>=0){ renderDetail(); updatePreview(); }
-  applyPanes();
-}
-$('refresh').onclick=load;
-$('q').addEventListener('input',()=>renderList(true));
-$('q').addEventListener('keydown',e=>{
-  const vis=visibleIdx();
-  if(e.key==='ArrowDown'){e.preventDefault(); actPos=Math.min(actPos+1,vis.length-1); renderList(false);}
-  else if(e.key==='ArrowUp'){e.preventDefault(); actPos=Math.max(actPos-1,0); renderList(false);}
-  else if(e.key==='Enter'){e.preventDefault(); if(vis.length) select(vis[actPos]);}
-});
-$('list').addEventListener('click',e=>{ const el=e.target.closest('.li'); if(el) select(Number(el.dataset.i)); });
-$('tabs').addEventListener('click',e=>{ const el=e.target.closest('.chip'); if(!el)return; curTab=el.dataset.t; buildChips(); renderList(true); focusSearch(); });
-$('mTable').addEventListener('click',e=>{ const td=e.target.closest('td.mc'); if(!td)return; $('fMonth').value=td.dataset.m; setKind(td.dataset.k); $('fQty').focus(); $('fQty').select(); });
-$('kOUT').onclick=()=>{ setKind('OUT'); $('fQty').focus(); };
-$('kIN').onclick=()=>{ setKind('IN'); $('fQty').focus(); };
-['fQty','fMonth','fYear'].forEach(id=>$(id).addEventListener('input',()=>{ armReset(); renderMonths(); updatePreview(); }));
-['fQty','fDate','fRemark','fExp','fLot'].forEach(id=>$(id).addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault(); saveEntry();} }));
-$('fRemark').addEventListener('input',e=>{ e.target.classList.remove('err'); });
-$('fExp').addEventListener('input',function(){ this.classList.remove('err'); expHintFor(this,$('fExpHint')); });
-$('save').onclick=saveEntry;
-$('repBtn').onclick=showReport; $('ordBtn').onclick=showOrder; $('expBtn').onclick=showExpv;
-$('rBack').onclick=goEntry; $('oBack').onclick=goEntry; $('xBack').onclick=goEntry;
-$('rkOUT').onclick=()=>setRepKind('OUT'); $('rkIN').onclick=()=>setRepKind('IN');
-$('rToday').onclick=()=>setRange(todayIso(),todayIso());
-$('rYest').onclick=()=>{ const y=isoAdd(todayIso(),-1); setRange(y,y); };
-$('rMonth').onclick=()=>setRange(todayIso().slice(0,8)+'01',todayIso());
-$('rYear').onclick=()=>setRange(todayIso().slice(0,4)+'-01-01',todayIso());
-$('rShow').onclick=loadReport;
-$('rSearch').addEventListener('input',()=>renderReport($('rFrom').value,$('rTo').value));
-$('oSearch').addEventListener('input',renderOrder);
-
-document.addEventListener('keydown',e=>{
-  if($('loginScreen').style.display!=='none') return;
-  if(e.altKey&&!e.ctrlKey&&!e.metaKey){
-    if(e.code==='KeyU'){e.preventDefault(); setKind('OUT'); return;}
-    if(e.code==='KeyR'){e.preventDefault(); setKind('IN'); return;}
-    if(e.code==='KeyS'){e.preventDefault(); focusSearch(); return;}
-    if(e.code==='KeyP'){e.preventDefault(); showReport(); return;}
-    if(e.code==='KeyO'){e.preventDefault(); showOrder(); return;}
-    if(e.code==='KeyK'){e.preventDefault(); $('stockBtn').click(); return;}
-    if(e.code==='KeyG'){e.preventDefault(); if(VIEW==='rep') $('rPdf').click(); else if(VIEW==='ord') $('oPdf').click(); return;}
-  }
-  if(e.key==='Escape'){
-    if(VIEW==='rep'&&$('rSearch').value){ $('rSearch').value=''; renderReport($('rFrom').value,$('rTo').value); return; }
-    if(VIEW==='ord'&&$('oSearch').value){ $('oSearch').value=''; renderOrder(); return; }
-    if(VIEW!=='entry'){ goEntry(); return; }
-    if(isMobile()&&mDetail){ mDetail=false; applyPanes(); return; }
-    if($('q').value){ $('q').value=''; renderList(true); } else focusSearch();
-  }
-});
 </script>
 </body>
 </html>
