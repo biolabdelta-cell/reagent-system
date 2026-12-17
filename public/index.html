@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reagent System — Firebase</title>
+<title>Reagent System ? Firebase</title>
 <style>
 :root{
   --ink:#162131;--mut:#6b7a91;--line:#dfe5ee;--pri:#2563eb;--pri-dark:#1d4ed8;
@@ -142,7 +142,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 <div id="loginScreen" class="loginScreen">
   <div class="loginCard">
     <h2>Reagent System</h2>
-    <p>Firebase — ???? Username ?? Password ????? ???? ????</p>
+    <p>Firebase ? ???? Username ?? Password ????? ???? ????</p>
     <form id="loginForm" class="loginForm" autocomplete="off">
       <label>Username
         <input id="loginUser" type="text" placeholder="????: admin" autocapitalize="off" spellcheck="false">
@@ -154,7 +154,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
       <div class="errTxt" id="loginErr"></div>
     </form>
     <div class="loginFooter">
-      ???? User ?????? ???? ???? (admin) ?????? — ????? <b>+ User</b> ???? ??????
+      ???? User ?????? ???? ???? (admin) ?????? ? ????? <b>+ User</b> ???? ??????
     </div>
   </div>
 </div>
@@ -163,7 +163,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 <div class="app" id="appShell" style="display:none">
   <div class="bar">
     <button id="topBack" style="display:none">&larr; Back<small>Esc</small></button>
-    <h2>Reagent Entry — <span id="deptName">--</span></h2>
+    <h2>Reagent Entry ? <span id="deptName">--</span></h2>
     <span id="whoami"></span>
     <span id="sync"></span>
     <button id="addReagentBtn" title="???? Reagent ??? ????">+ Reagent</button>
@@ -409,8 +409,8 @@ const expFmt = iso => { const p=String(iso).split('-'); return p[2]+' '+MONTHS[N
 const expCls = d => d<=30?'bad':(d<=90?'warn':'ok');
 const expWord = d => d<0?'?????? ??? ('+(-d)+' ??? ???)':(d===0?'??? ?????? ???':d+' ??? ????');
 function expHintFor(inp,hint){ const v=inp.value.trim(); if(!v){hint.textContent='';hint.className='expHint';return;} const iso=parseExp(v);
-  if(!iso){hint.textContent='????? ???? ?????? — ???? 15/08/2027 ?? 08/2027';hint.className='expHint bad';return;}
-  const d=expDays(iso); hint.textContent='= '+expFmt(iso)+' · '+expWord(d); hint.className='expHint '+expCls(d); }
+  if(!iso){hint.textContent='????? ???? ?????? ? ???? 15/08/2027 ?? 08/2027';hint.className='expHint bad';return;}
+  const d=expDays(iso); hint.textContent='= '+expFmt(iso)+' ? '+expWord(d); hint.className='expHint '+expCls(d); }
 
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
 
@@ -420,7 +420,7 @@ $('loginForm').addEventListener('submit', async e => {
   const u = $('loginUser').value.trim(), p = $('loginPass').value;
   const err = $('loginErr'); err.textContent = '';
   if(!u || !p){ err.textContent = 'Username ?? Password ????? ????'; return; }
-  $('loginBtn').disabled = true; $('loginBtn').textContent = '???? ?????…';
+  $('loginBtn').disabled = true; $('loginBtn').textContent = '???? ??????';
   try{
     await signInWithEmailAndPassword(auth, emailOf(u), p);
   }catch(e2){
@@ -479,7 +479,7 @@ $('nuAdd').onclick = async () => {
   const hint = $('nuHint');
   if(!name || !pass || !dept){ hint.textContent='Username, Password ?? Department ??? ??????'; hint.className='expHint bad'; return; }
   if(pass.length < 6){ hint.textContent='Password ??????? ? ??????? ????'; hint.className='expHint bad'; return; }
-  hint.textContent='???? ?????…'; hint.className='expHint';
+  hint.textContent='???? ??????'; hint.className='expHint';
   try{
     const sec = initializeApp(firebaseConfig, 'secondary');
     const secAuth = getAuth(sec);
@@ -501,7 +501,7 @@ $('nuAdd').onclick = async () => {
    DATA LOAD
    ===================================================================== */
 async function loadAll(){
-  $('sync').textContent = 'Loading…';
+  $('sync').textContent = 'Loading?';
   let q;
   if(me.role==='admin' && me.department==='super-admin'){
     q = collection(db,'reagents');
@@ -526,7 +526,7 @@ async function loadLots(){
 }
 
 /* =====================================================================
-   UI — list / detail
+   UI ? list / detail
    ===================================================================== */
 function categories(){ const s=new Set(); INV.forEach(it=>s.add(it.category||'General')); return [...s].sort(); }
 function pillHtml(it){ const st=statusOf(it); return '<div class="pill '+st.cls+'">'+fmt(balOf(it,yearOf(it)))+'</div>'; }
@@ -553,7 +553,7 @@ function renderList(reset=true){
   let h='';
   vis.forEach((j,p)=>{
     const x=INV[j];
-    h+='<div class="li'+(sel===j?' sel':'')+'" data-i="'+j+'" data-p="'+p+'"><div class="liMain"><div class="liName">'+esc(x.name)+'</div><div class="liSub">'+esc(x.category||'')+(x.pack?' · '+esc(x.pack):'')+(me.role==='admin'?' · '+esc(x.department):'')+expBadge(x)+'</div></div>'+pillHtml(x)+'</div>';
+    h+='<div class="li'+(sel===j?' sel':'')+'" data-i="'+j+'" data-p="'+p+'"><div class="liMain"><div class="liName">'+esc(x.name)+'</div><div class="liSub">'+esc(x.category||'')+(x.pack?' ? '+esc(x.pack):'')+(me.role==='admin'?' ? '+esc(x.department):'')+expBadge(x)+'</div></div>'+pillHtml(x)+'</div>';
   });
   $('list').innerHTML = h || '<div class="none">No matching reagent</div>';
   $('count').textContent = vis.length+' item'+(vis.length===1?'':'s');
@@ -588,13 +588,13 @@ function renderMonths(){
   [['IN','?? Received',inArr(it)],['OUT','?? Used',outArr(it)]].forEach(r=>{
     h+='<tr><td class="rl">'+r[1]+'</td>';
     for(let i=0;i<12;i++){ const v=r[2][i];
-      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
+      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'?')+'</td>'; }
     h+='</tr>'; });
   $('mTable').innerHTML=h;
 }
 function renderExpiry(it){
   const e=expFor(it); let h='';
-  e.lots.forEach(l=>{ h+='<span class="ex '+expCls(l.days)+'">?? '+expFmt(l.expiry)+' × '+fmt(l.remaining)+' · '+expWord(l.days)+'</span>'; });
+  e.lots.forEach(l=>{ h+='<span class="ex '+expCls(l.days)+'">?? '+expFmt(l.expiry)+' ? '+fmt(l.remaining)+' ? '+expWord(l.days)+'</span>'; });
   if(!e.lots.length && balOf(it,yearOf(it))>0) h+='<span class="ex none">?? ???????? ???? ???</span>';
   else if(e.unassigned>0) h+='<span class="ex none">'+fmt(e.unassigned)+' ??? ?????? ?????</span>';
   $('dExp').innerHTML=h;
@@ -637,12 +637,12 @@ function calcPreview(it,qty,m){
 function updatePreview(){
   if(sel<0) return;
   const it=INV[sel], qs=$('fQty').value, q=Number(qs);
-  if(qs===''||isNaN(q)){$('preview').innerHTML='<span class="mut">Enter a quantity…</span>';return;}
+  if(qs===''||isNaN(q)){$('preview').innerHTML='<span class="mut">Enter a quantity?</span>';return;}
   const m=Number($('fMonth').value), c=calcPreview(it,q,m);
   $('preview').innerHTML = MONTHS[m-1]+' cell: <b>'+fmt(c.cur)+' ? '+fmt(c.next)+'</b> &nbsp;|&nbsp; Balance: <b>'+fmt(balOf(it,yearOf(it)))+' ? <span class="'+(c.bal<0?'bad':'ok')+'">'+fmt(c.bal)+'</span></b>'+(c.bal<0?' &nbsp;? Balance negativo ???':'');
 }
 function armReset(){ armed=false; if(!busy){ $('save').innerHTML='Save <small>Enter</small>'; $('save').className='save'; } }
-function setSaving(b){ $('save').disabled=b; if(b){$('save').textContent='Saving…';} else armReset(); }
+function setSaving(b){ $('save').disabled=b; if(b){$('save').textContent='Saving?';} else armReset(); }
 
 async function saveEntry(){
   if(busy||sel<0) return;
@@ -661,7 +661,7 @@ async function saveEntry(){
     lotNo = $('fLot').value.trim();
   }
   const c=calcPreview(it,q,m);
-  if(c.bal<0 && !armed){ armed=true; $('save').textContent='Balance ??? '+fmt(c.bal)+' — ???? ????? confirm ????'; $('save').className='save warnbtn'; return; }
+  if(c.bal<0 && !armed){ armed=true; $('save').textContent='Balance ??? '+fmt(c.bal)+' ? ???? ????? confirm ????'; $('save').className='save warnbtn'; return; }
   busy=true; setSaving(true);
   try{
     const key=whenKey(y);
