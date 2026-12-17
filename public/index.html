@@ -5,10 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reagent System — Firebase</title>
 <style>
-:root{--ink:#1b2735;--mut:#5f6f82;--line:#dfe5ee;--pri:#2c5fd1;--ok:#17894f;--warn:#d9731a;--bad:#d03a3a;--bg:#f3f5f9}
+:root{
+  --ink:#162131;--mut:#6b7a91;--line:#dfe5ee;--pri:#2563eb;--pri-dark:#1d4ed8;
+  --ok:#15803d;--warn:#b45309;--bad:#dc2626;--bg:#f3f5f9;--card:#ffffff;
+}
 *{box-sizing:border-box}
-html{font-size:16px}html,body{height:100%;margin:0}
-body{font:1rem/1.3 "Segoe UI","Nirmala UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+html,body{height:100%;margin:0}
+body{
+  font:1rem/1.45 "Segoe UI","Nirmala UI",Roboto,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);
+}
+
+/* ---------- LOGIN ---------- */
+.loginScreen{
+  position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;background:linear-gradient(135deg,#eff3fb 0%,#dbe6f5 100%);
+}
+.loginCard{
+  background:#fff;border:1px solid var(--line);border-radius:1rem;padding:2.2rem 2rem;
+  width:min(34rem,92vw);max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(15,25,40,.12);
+}
+.loginCard h2{margin:0 0 .25rem;font-size:1.5rem;color:var(--ink)}
+.loginCard p{margin:0 0 1.5rem;font-size:.95rem;color:var(--mut)}
+.loginForm{display:flex;flex-direction:column;gap:.85rem}
+.loginForm label{display:flex;flex-direction:column;gap:.25rem;font-size:.8rem;color:var(--mut);font-weight:600}
+.loginForm input{padding:.5rem .7rem;border:2px solid #cfd7e3;border-radius:.6rem;font:inherit;font-size:.95rem;color:var(--ink);background:#fff;width:100%;min-width:0}
+.loginForm input:focus{outline:none;border-color:var(--pri)}
+.loginBtn{
+  margin-top:.5rem;padding:.65rem;border:0;border-radius:.65rem;background:var(--pri);color:#fff;
+  font:inherit;font-size:1rem;font-weight:700;cursor:pointer
+}
+.loginBtn:hover{background:var(--pri-dark)}
+.loginBtn:disabled{opacity:.7;cursor:wait}
+.errTxt{color:var(--bad);font-size:.85rem;min-height:1.1rem}
+.loginFooter{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.78rem;color:var(--mut)}
+.loginFooter b{color:var(--ink);font-weight:700}
+
+/* ---------- APP SHELL ---------- */
 .app{display:grid;grid-template-columns:minmax(13rem,19rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh}
 .bar{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;background:#1f2d3d;color:#fff;padding:.4rem 1rem}
 .bar h2{margin:0;font-size:1.05rem;flex:1}
@@ -41,7 +74,7 @@ h1{font-size:1.7rem;margin:.35rem 0;line-height:1.2;overflow-wrap:anywhere}
 .bal{text-align:center;min-width:12rem}.balLabel{font-size:.9rem;letter-spacing:.16em;color:var(--mut);font-weight:700}
 .balNum{font-size:4.4rem;font-weight:800;line-height:1}.balNum.ok{color:var(--ok)}.balNum.warn{color:var(--warn)}.balNum.bad{color:var(--bad)}
 .balUnit{color:var(--mut);font-size:1.05rem;min-height:1.2rem}
-.status{display:inline-block;margin-top:.15rem;padding:.05rem .85rem;border-radius:999px;font-size:1.05rem;font-weight:700}
+.status{display:inline-block;margin-top:.15rem;padding:.05rem .85rem;border-radius:99rem;font-size:1.05rem;font-weight:700}
 .status.ok{background:#e3f6ec;color:var(--ok)}.status.warn{background:#fdf0dc;color:var(--warn)}.status.bad{background:#fde6e6;color:var(--bad)}
 .lasts{margin-top:.25rem;font-weight:700;font-size:1.15rem}.lasts.ok{color:var(--ok)}.lasts.warn{color:var(--warn)}.lasts.bad{color:var(--bad)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.45fr);gap:.6rem}
@@ -70,8 +103,7 @@ input.err{border-color:var(--bad);background:#fff0f0}
 th{color:var(--mut);font-weight:600;padding:.15rem .05rem}th.cm{color:var(--pri)}
 td{text-align:center;padding:.3rem .05rem;border-top:1px solid #f0f2f6}
 td.rl{text-align:left;white-space:nowrap;color:var(--mut);font-weight:600;padding-right:.4rem}
-td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}
-td.mc.act{background:var(--pri);color:#fff;border-radius:.3rem}
+td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td.mc.act{background:var(--pri);color:#fff;border-radius:.3rem}
 .expLine{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem;align-items:center}
 .ex{border-radius:.4rem;padding:.1rem .55rem;font-size:.85rem;font-weight:700;background:#f1f4f9;color:#40506a}
 .ex.ok{background:#e3f6ec;color:var(--ok)}.ex.warn{background:#fdf0dc;color:var(--warn)}.ex.bad{background:#fde6e6;color:var(--bad)}.ex.none{background:#eef1f6;color:var(--mut);font-weight:600}
@@ -107,11 +139,11 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 <body>
 
 <!-- ============ LOGIN ============ -->
-<div id="loginScreen">
+<div id="loginScreen" class="loginScreen">
   <div class="loginCard">
     <h2>Reagent System</h2>
     <p>Firebase — শুধু Username আর Password দিয়ে লগইন করুন</p>
-    <form id="loginForm" autocomplete="off">
+    <form id="loginForm" class="loginForm" autocomplete="off">
       <label>Username
         <input id="loginUser" type="text" placeholder="যেমন: admin" autocapitalize="off" spellcheck="false">
       </label>
@@ -121,7 +153,9 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
       <button class="loginBtn" id="loginBtn" type="submit">লগইন করুন</button>
       <div class="errTxt" id="loginErr"></div>
     </form>
-    <p style="font-size:.75rem;color:var(--mut)">নতুন User বানাতে শুধু আপনি (admin) পারবেন — উপরের <b>＋ User</b> বাটন দিয়ে।</p>
+    <div class="loginFooter">
+      নতুন User বানাতে শুধু আপনি (admin) পারবেন — উপরের <b>＋ User</b> বাটন দিয়ে।
+    </div>
   </div>
 </div>
 
@@ -135,9 +169,9 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <button id="addReagentBtn" title="নতুন Reagent যোগ করুন">＋ Reagent</button>
     <button id="userBtn" title="নতুন User বানানো (শুধু admin)">＋ User</button>
     <button id="stockBtn" title="Stock PDF (print)">&#128230; Stock PDF<small>Alt+K</small></button>
-    <button id="ordBtn" title="Order ／ requisition">&#129534; Order<small>Alt+O</small></button>
-    <button id="repBtn" title="Received ／ Used stock report">&#128196; Report<small>Alt+P</small></button>
-    <button id="expBtn" title="Expiry dates">&#9203; Expiry</button>
+    <button id="ordBtn" title="Order / requisition">&#129534; Order<small>Alt+O</small></button>
+    <button id="repBtn" title="Received / Used stock report">&#128196; Report<small>Alt+P</small></button>
+    <button id="expBtn" title="Expiry dates">&#10003; Expiry</button>
     <button id="refresh" title="Reload">&#8635; Refresh</button>
     <button id="logoutBtn" title="Logout">Logout</button>
   </div>
@@ -153,16 +187,16 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 
   <div class="right" id="right">
     <div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
-      <div id="emptyMsg">Type a reagent name, press ↓ and Enter</div>
+      <div id="emptyMsg">নতুন রিয়াজেন্ট খুঁজুন, ↓ চাপুন এবং Enter চাপুন</div>
       <div id="emptyAddBox" style="background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem;width:min(30rem,100%);text-align:left;">
         <div style="font-weight:700;font-size:.95rem;color:var(--pri);margin-bottom:.5rem">নতুন Reagent যোগ করুন</div>
         <div class="row2">
           <label>Name *<input id="nName" type="text" autocomplete="off"></label>
-          <label>Category ／ Tab<input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off"></label>
+          <label>Category / Tab<input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off"></label>
         </div>
         <div class="row2">
           <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
-          <label>Unit<input id="nUnit" type="text" placeholder="Kit ／ Cassette" autocomplete="off"></label>
+          <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
         </div>
         <div class="row2">
           <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
@@ -226,11 +260,11 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
             <div style="font-weight:700;font-size:.85rem;color:var(--pri);margin-bottom:.4rem">নতুন Reagent যোগ করুন</div>
             <div class="row2">
               <label>Name *<input id="nName" type="text" autocomplete="off"></label>
-              <label>Category ／ Tab<input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off"></label>
+              <label>Category / Tab<input id="nTab" type="text" placeholder="যেমন: Cobas C311" autocomplete="off"></label>
             </div>
             <div class="row2">
               <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
-              <label>Unit<input id="nUnit" type="text" placeholder="Kit ／ Cassette" autocomplete="off"></label>
+              <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
             </div>
             <div class="row2">
               <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
@@ -253,7 +287,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
         <button id="rkOUT" tabindex="-1" class="on out">USED<small>Alt+U</small></button>
         <button id="rkIN" tabindex="-1">RECEIVED<small>Alt+R</small></button>
       </div>
-      <label class="srch">Search reagent ／ name<input id="rSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <label class="srch">Search reagent / name<input id="rSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
       <label>From<input id="rFrom" type="date"></label>
       <label>To<input id="rTo" type="date"></label>
       <button class="rb" id="rToday">Today</button>
@@ -261,7 +295,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
       <button class="rb" id="rMonth">This month</button>
       <button class="rb" id="rYear">This year</button>
       <button class="rb pri" id="rShow">Show<small>Enter</small></button>
-      <button class="rb ok" id="rPdf">Print ／ PDF<small>Alt+G</small></button>
+      <button class="rb ok" id="rPdf">Print / PDF<small>Alt+G</small></button>
       <button class="rb" id="rBack">Back<small>Esc</small></button>
     </div>
     <div class="rsum" id="rSum"></div>
@@ -270,11 +304,11 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 
   <div class="ord" id="ord" style="display:none">
     <div class="repHead">
-      <h3>Order ／ Requisition</h3>
+      <h3>Order / Requisition</h3>
       <label class="srch">Search reagent<input id="oSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
       <button class="rb" id="oOnly" title="Only with required qty">Only with qty</button>
       <button class="rb" id="oClear" title="Empty required quantities">Clear qty</button>
-      <button class="rb ok" id="oPdf">Print ／ PDF<small>Alt+G</small></button>
+      <button class="rb ok" id="oPdf">Print / PDF<small>Alt+G</small></button>
       <button class="rb" id="oBack">Back<small>Esc</small></button>
     </div>
     <div class="vch" id="oVendors"></div>
@@ -294,25 +328,26 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
   </div>
 
   <div class="hints">
-    <span><b>&uarr; &darr;</b>Move</span><span><b>Enter</b>Select ／ Save</span><span><b>Alt+U</b>Used</span>
+    <span><b>&uarr; &darr;</b>Move</span><span><b>Enter</b>Select / Save</span><span><b>Alt+U</b>Used</span>
     <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b> Back</span>
   </div>
 
-<!-- নতুন User বানানোর modal -->
-<div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
-  <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">নতুন User বানানো</h3><button class="rb" id="userClose">&#10005;</button></div>
-    <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">username ও password দিন।</div>
-    <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
-    <div class="row2">
-      <label>Department *<input id="nuDept" type="text" placeholder="যেমন: Hematology" autocomplete="off"></label>
-      <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
+  <!-- নতুন User বানানোর modal -->
+  <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
+    <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">নতুন User বানানো</h3><button class="rb" id="userClose">&#10005;</button></div>
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">username ও password দিন।</div>
+      <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
+      <div class="row2">
+        <label>Department *<input id="nuDept" type="text" placeholder="যেমন: Hematology" autocomplete="off"></label>
+        <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
+      </div>
+      <div class="expHint" id="nuHint"></div>
+      <button class="rb ok" id="nuAdd" style="width:100%">User তৈরি করুন</button>
     </div>
-    <div class="expHint" id="nuHint"></div>
-    <button class="rb ok" id="nuAdd" style="width:100%">User তৈরি করুন</button>
   </div>
 
-<div id="toast" class="toast"></div>
+  <div id="toast" class="toast"></div>
 
 <script type="module">
 const firebaseConfig = {
@@ -334,7 +369,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/[\\&<>\\\\"']/,c=>({&:'&',<:'<',>:'>',":':'"'}[c]));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({&:'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -362,11 +397,11 @@ function parseExp(v){
     if(!(d>=1&&d<=expDim(y,m))) return '';
     return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d; };
   let r;
-  if((r=/^(\\d{4})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{1,2})$/.test(s)))return make(r[1],r[2],r[3]);
-  if((r=/^(\\d{1,2})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{4})$/.test(s)))return make(r[3],r[2],r[1]);
-  if((r=/^(\\d{4})[\\/\\-.](\\d{1,2})$/.test(s)))return make(r[1],r[2],null);
-  if((r=/^(\\d{1,2})[ \\-\\/.]([A-Za-z]{3,9})[ \\-\\/.,]*(\\d{4})$/.test(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
-  if((r=/^([A-Za-z]{3,9})[ \\-\\/.,]*(\\d{4})$/.test(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()};return b?make(r[2],b,null):'';}
+  if((r=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.test(s)))return make(r[1],r[2],r[3]);
+  if((r=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.test(s)))return make(r[3],r[2],r[1]);
+  if((r=/^(\d{4})[\/\-.](\d{1,2})$/.test(s)))return make(r[1],r[2],null);
+  if((r=/^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.test(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
+  if((r=/^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.test(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()];return b?make(r[2],b,null):'';}
   return '';
 }
 function expDays(iso){ const a=todayIso().split('-'),b=String(iso).split('-'); return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000); }
@@ -407,11 +442,9 @@ onAuthStateChanged(auth, async user => {
     $('deptName').textContent = me.department || '--';
     $('whoami').textContent = me.username + ' (' + me.role + ')';
 
-    // Add User বাটন শুধু admin পাবে
     if($('userBtn')) $('userBtn').style.display = me.role === 'admin' ? '' : 'none';
 
-    // Populate department dropdowns for both add reagent locations
-    function populateDeptSelect(selectId, inputId) {
+    function populateDeptSelect(selectId) {
       const select = $(selectId);
       if(!select) return;
       select.innerHTML = '';
@@ -419,27 +452,25 @@ onAuthStateChanged(auth, async user => {
         const opt = document.createElement('option');
         opt.value = dpt; opt.textContent = dpt;
         if(me.role !== 'admin') {
-          // Non-admin: only their own department, selected and disabled
           if(dpt === me.department) { opt.selected = true; opt.disabled = true; }
           else opt.disabled = true;
         } else {
-          // Admin: all departments enabled
           if(dpt === me.department) opt.selected = true;
         }
         select.appendChild(opt);
       });
     }
-    populateDeptSelect('nDept', 'nDept');
-    populateDeptSelect('nDeptBottom', 'nDeptBottom');
+    populateDeptSelect('nDept');
+    populateDeptSelect('nDeptBottom');
 
     init();
   }catch(e2){
-    $('loginScreen').style.display='flex'; $('appShell'.style.display='none';
+    $('loginScreen').style.display='flex'; $('appShell').style.display='none';
     $('loginErr').textContent = 'প্রোফাইল পড়তে সমস্যা: ' + (e2.message||e2);
   }
 });
 
-/* ---------- User বানানো (এখন সবাই পারবে) ---------- */
+/* ---------- User বানানো ---------- */
 $('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
 $('userClose').onclick = () => $('userModal').style.display='none';
 $('nuAdd').onclick = async () => {
@@ -456,7 +487,7 @@ $('nuAdd').onclick = async () => {
     const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
     await setDoc(doc(db,'Users',cred.user.uid), { username:name, role:role, department:dept });
     await signOut(secAuth);
-    hint.textContent='হয়ে গেছে: '+name; hint.className='expHint ok';
+    hint.textContent='হoyle গেছে: '+name; hint.className='expHint ok';
     toast('User তৈরি হয়ে গেছে: '+name,'ok');
     $('nuName').value=''; $('nuPass').value=''; $('nuDept').value='';
     setTimeout(()=>$('userModal').style.display='none', 700);
@@ -547,7 +578,7 @@ function renderDetail(){
   $('dStatus').textContent=st.txt; $('dStatus').className='status '+st.cls;
   $('dLasts').textContent=lastsText(it); $('dLasts').className='lasts '+st.cls;
   const inA=inArr(it), outA=outArr(it);
-  $('dStats').innerHTML = tile('Opening (1st Jan)',fmt(openingOf(it,y))) + tile('Total Entry',fmt(sumObj(inA))) + tile('Total Used',fmt(sumObj(outA))) + tile('Avg use ／ month',fmt(perDay(it)*30.4)) + tile('Last received',lastOf(inA)) + tile('Last used',lastOf(outA));
+  $('dStats').innerHTML = tile('Opening (1st Jan)',fmt(openingOf(it,y))) + tile('Total Entry',fmt(sumObj(inA))) + tile('Total Used',fmt(sumObj(outA))) + tile('Avg use / month',fmt(perDay(it)*30.4)) + tile('Last received',lastOf(inA)) + tile('Last used',lastOf(outA));
   renderMonths(); renderExpiry(it);
 }
 function renderMonths(){
@@ -557,7 +588,7 @@ function renderMonths(){
   [['IN','📥 Received',inArr(it)],['OUT','📤 Used',outArr(it)]].forEach(r=>{
     h+='<tr><td class="rl">'+r[1]+'</td>';
     for(let i=0;i<12;i++){ const v=r[2][i];
-      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'\" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
+      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
     h+='</tr>'; });
   $('mTable').innerHTML=h;
 }
@@ -684,7 +715,7 @@ async function saveEntry(){
   }finally{ busy=false; setSaving(false); }
 }
 
-/* ---------- নতুন reagent (এখন সবাই পারবে) ---------- */
+/* ---------- নতুন reagent ---------- */
 $('nAdd').onclick = async () => {
   const name=$('nName').value.trim(); if(!name){ toast('Reagent নাম লাগবে','bad'); return; }
   let dept = '';
@@ -708,12 +739,7 @@ $('nAdd').onclick = async () => {
       createdBy: me.username, createdAt: Timestamp.now()
     });
     toast('Reagent যোগ হয়েছে: '+name,'ok');
-    $('nName').value='';$('nPack').value='';$('nUnit'].value='';$('nVendor'].value='';$('nOpening').value='0;
-    if(me.role === 'admin') {
-      // keep selected department
-    } else {
-      // keep fixed department
-    }
+    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
     await loadAll(); buildChips(); renderList(false);
     const idx = INV.findIndex(x=>x.id===ref.id);
     if(idx>=0){ sel = idx; select(idx); }
@@ -722,7 +748,7 @@ $('nAdd').onclick = async () => {
   }
 };
 
-// Bottom add box button (in detail view)
+/* Bottom add box button (in detail view) */
 $('nAddBottom').onclick = async () => {
   const name=$('nName').value.trim(); if(!name){ toast('Reagent নাম লাগবে','bad'); return; }
   let dept = '';
@@ -746,7 +772,7 @@ $('nAddBottom').onclick = async () => {
       createdBy: me.username, createdAt: Timestamp.now()
     });
     toast('Reagent যোগ হয়েছে: '+name,'ok');
-    $('nName').value='';$('nPack'].value='';$('nUnit'].value='';$('nVendor'].value='';$('nOpening'].value='0;
+    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
     await loadAll(); buildChips(); renderList(false);
     const idx = INV.findIndex(x=>x.id===ref.id);
     if(idx>=0){ sel = idx; select(idx); }
@@ -755,7 +781,7 @@ $('nAddBottom').onclick = async () => {
   }
 };
 
-// ... rest of the code ...
+/* ... rest of the code ... */
 
 </script>
 </body>
