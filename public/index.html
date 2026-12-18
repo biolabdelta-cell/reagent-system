@@ -218,16 +218,16 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
           <div id="addReagentBox" style="margin-top:.6rem;border-top:1px solid var(--line);padding-top:.6rem">
             <div style="font-weight:700;font-size:.85rem;color:var(--pri);margin-bottom:.4rem">Add new Reagent</div>
             <div class="row2">
-              <label>Name *<input id="nName" type="text" autocomplete="off"></label>
-              <label>Category / Tab<input id="nTab" type="text" placeholder="e.g. Cobas C311" autocomplete="off"></label>
+              <label>Name *<input id="nNameBottom" type="text" autocomplete="off"></label>
+              <label>Category / Tab<input id="nTabBottom" type="text" placeholder="e.g. Cobas C311" autocomplete="off"></label>
             </div>
             <div class="row2">
-              <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
-              <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
+              <label>Pack<input id="nPackBottom" type="text" autocomplete="off"></label>
+              <label>Unit<input id="nUnitBottom" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
             </div>
             <div class="row2">
-              <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
-              <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
+              <label>Opening (1 Jan)<input id="nOpeningBottom" type="number" step="any" min="0" value="0"></label>
+              <label>Vendor<input id="nVendorBottom" type="text" autocomplete="off"></label>
             </div>
             <div class="row2" id="deptRowBottom">
               <label>Department *<select id="nDeptBottom"></select></label>
@@ -318,7 +318,7 @@ const firebaseConfig = {
     measurementId: "G-S92QVEDEBC"
 };
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query, where, writeBatch, Timestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
@@ -329,7 +329,7 @@ const db = getFirestore(app);
 const DEPARTMENT_LIST = ['Hematology', 'Biochemistry', 'Microbiology', 'Serology', 'Histopathology', 'Blood Bank', 'General'];
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({&:'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -355,13 +355,13 @@ function parseExp(v){
   const make=(y,m,d)=>{ y=Number(y);m=Number(m); d=(d===null)?expDim(y,m):Number(d);
     if(!(y>=2000&&y<=2100)||!(m>=1&&m<=12)) return '';
     if(!(d>=1&&d<=expDim(y,m))) return '';
-    return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0:'')+d; };
+    return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d; };
   let r;
-  if((r=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.test(s)))return make(r[1],r[2],r[3]);
-  if((r=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.test(s)))return make(r[3],r[2],r[1]);
-  if((r=/^(\d{4})[\/\-.](\d{1,2})$/.test(s)))return make(r[1],r[2],null);
-  if((r=/^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.test(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
-  if((r=/^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.test(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()];return b?make(r[2],b,null):'';}
+  if((r=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.exec(s)))return make(r[1],r[2],r[3]);
+  if((r=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s)))return make(r[3],r[2],r[1]);
+  if((r=/^(\d{4})[\/\-.](\d{1,2})$/.exec(s)))return make(r[1],r[2],null);
+  if((r=/^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
+  if((r=/^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()];return b?make(r[2],b,null):'';}
   return '';
 }
 function expDays(iso){ const a=todayIso().split('-'),b=String(iso).split('-'); return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000); }
@@ -403,8 +403,20 @@ function lastsText(it){
   return t || '—';
 }
 
-function inArr(it){ return (it.inM || {}); }
-function outArr(it){ return (it.outM || {}); }
+function yearMonthData(it,y=yearOf(it)){
+  const yr = (it.months || {})[String(y)] || {};
+  return { in: yr.in || {}, out: yr.out || {} };
+}
+function inArr(it){
+  const data=yearMonthData(it).in;
+  if(Object.keys(data).length) return data;
+  return it.inM || {};
+}
+function outArr(it){
+  const data=yearMonthData(it).out;
+  if(Object.keys(data).length) return data;
+  return it.outM || {};
+}
 
 function sumObj(obj){
   let s = 0;
@@ -430,17 +442,18 @@ function lastOf(obj){
 function expFor(it){
   const y = yearOf(it);
   const lots = lotsOf(it);
-  const nearest = lots.reduce((best,l)=>{ if(!best || l.days < best.days) return l; return best; }, null);
+  const withDays = lots.map(l=>({...l, days:expDays(l.expiry)}));
+  const nearest = withDays.filter(l=>Number(l.remaining||0)>0).reduce((best,l)=>{ if(!best || l.days < best.days) return l; return best; }, null);
   let unassigned = 0;
   const bal = balOf(it,y);
-  const totalLotQty = sumObj(lots.reduce((acc,l)=>{ acc[l.remaining] = (acc[l.remaining]||0) + Number(l.remaining||0); return acc; },{}));
+  const totalLotQty = lots.reduce((total,l)=>total+Number(l.remaining||0),0);
   // unassigned is balance not tracked by lots
   unassigned = Math.max(0, bal - totalLotQty);
-  return {lots: lots.map(l=>({...l, days: expDays(l.expiry)})), nearest, unassigned};
+  return {lots: withDays.filter(l=>Number(l.remaining||0)>0).sort((a,b)=>String(a.expiry).localeCompare(String(b.expiry))), nearest, unassigned};
 }
 
 function lotsOf(it){
-  return (LOTS || []).filter(l => l.reagentId === it.id && l.department === it.department);
+  return (LOTS || []).filter(l => l.reagentId === it.id && l.department === it.department && Number(l.remaining||0)>0).sort((a,b)=>String(a.expiry||'9999-12-31').localeCompare(String(b.expiry||'9999-12-31')));
 }
 
 function yearOf(it){
@@ -449,16 +462,73 @@ function yearOf(it){
 }
 
 function balOf(it,y){
-  const oby = it.openingByYear || {};
+  const oby = it.openingByYear || it.opening || {};
   const open = oby[String(y)] !== undefined ? Number(oby[String(y)]) : (oby[y] !== undefined ? Number(oby[y]) : 0);
-  const inA = inArr(it), outA = outArr(it);
-  const key = String(y);
-  const inM = inA[key] || {}, outM = outA[key] || {};
-  let inSum = 0, outSum = 0;
-  for(const m in inM){ inSum += Number(inM[m]||0); }
-  for(const m in outM){ outSum += Number(outM[m]||0); }
-  return open + inSum - outSum;
+  const ym = yearMonthData(it,y);
+  const inM = Object.keys(ym.in).length ? ym.in : (it.inM || {});
+  const outM = Object.keys(ym.out).length ? ym.out : (it.outM || {});
+  return open + sumObj(inM) - sumObj(outM);
 }
+
+
+// ---------- Application initialization and screen controls ----------
+function tile(label,value){ return '<div class="tile"><div class="tl">'+esc(label)+'</div><div class="tv">'+esc(value)+'</div></div>'; }
+function init(){
+  const month=$('fMonth'); month.innerHTML=MONTHS.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
+  month.value=String(new Date().getMonth()+1);
+  $('fYear').value=CUR_YEAR; $('fDate').value=todayIso();
+  $('rFrom').value=todayIso(); $('rTo').value=todayIso();
+  $('fMonth').onchange=()=>{renderMonths();updatePreview();};
+  $('fYear').onchange=()=>{renderList(false);if(sel>=0)renderDetail();updatePreview();};
+  $('fQty').oninput=updatePreview;
+  $('fRemark').oninput=()=>$('fRemark').classList.remove('err');
+  $('fExp').oninput=()=>{ $('fExp').classList.remove('err'); expHintFor($('fExp'),$('fExpHint')); };
+  $('save').onclick=saveEntry;
+  $('kOUT').onclick=()=>setKind('OUT'); $('kIN').onclick=()=>setKind('IN');
+  $('q').oninput=()=>renderList();
+  $('tabs').onclick=e=>{const c=e.target.closest('[data-t]');if(!c)return;curTab=c.dataset.t;buildChips();renderList();};
+  $('list').onclick=e=>{const el=e.target.closest('[data-i]');if(el)select(Number(el.dataset.i));};
+  $('mTable').onclick=e=>{const el=e.target.closest('[data-k]');if(!el)return;setKind(el.dataset.k);$('fMonth').value=el.dataset.m;renderMonths();updatePreview();};
+  $('addReagentBtn').onclick=()=>{ $('empty').style.display='flex';$('detail').style.display='none';$('emptyAddBox').scrollIntoView({behavior:'smooth',block:'center'});$('nName').focus(); };
+  $('topBack').onclick=()=>{mDetail=false;applyPanes();focusSearch();};
+  $('refresh').onclick=async()=>{try{await loadAll();buildChips();renderList();if(sel>=0)renderDetail();toast('Data refreshed','ok');}catch(e){toast('Refresh failed: '+e.message,'bad');}};
+  $('expBtn').onclick=()=>{showView('expv');renderExpiryOverview();}; $('xBack').onclick=backToEntry;
+  $('repBtn').onclick=()=>{showView('rep');loadReport();}; $('rBack').onclick=backToEntry;
+  $('ordBtn').onclick=()=>{showView('ord');renderOrder();}; $('oBack').onclick=backToEntry;
+  $('stockBtn').onclick=()=>window.print();
+  $('rShow').onclick=loadReport; $('rSearch').oninput=renderReportTable;
+  $('rkOUT').onclick=()=>{repKind='OUT';$('rkOUT').className='on out';$('rkIN').className='';$('rTitle').textContent='Used Stock Report';loadReport();};
+  $('rkIN').onclick=()=>{repKind='IN';$('rkIN').className='on in';$('rkOUT').className='';$('rTitle').textContent='Received Stock Report';loadReport();};
+  $('rToday').onclick=()=>{ $('rFrom').value=todayIso();$('rTo').value=todayIso();loadReport();};
+  $('rYest').onclick=()=>{const d=new Date();d.setDate(d.getDate()-1);const v=d.toISOString().slice(0,10);$('rFrom').value=v;$('rTo').value=v;loadReport();};
+  $('rMonth').onclick=()=>{const d=new Date();$('rFrom').value=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10);$('rTo').value=todayIso();loadReport();};
+  $('rYear').onclick=()=>{$('rFrom').value=CUR_YEAR+'-01-01';$('rTo').value=todayIso();loadReport();};
+  $('rPdf').onclick=()=>window.print(); $('oPdf').onclick=()=>window.print();
+  $('oSearch').oninput=renderOrder; $('oOnly').onclick=()=>{ordOnly=!ordOnly;$('oOnly').classList.toggle('pri',ordOnly);renderOrder();};
+  $('oClear').onclick=async()=>{try{const b=writeBatch(db);INV.forEach(it=>b.update(doc(db,'reagents',it.id),{reqQty:{}}));await b.commit();await loadAll();renderOrder();toast('Required quantities cleared','ok');}catch(e){toast(e.message,'bad');}};
+  $('xSearch').oninput=renderExpiryOverview;
+  $('userBtn').style.display=me.role==='admin'?'':'none';
+  populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');
+  loadAll().then(()=>{buildChips();renderList();setKind('OUT');applyPanes();}).catch(e=>toast('Loading failed: '+e.message,'bad'));
+  document.addEventListener('keydown',e=>{
+    if(e.altKey && e.key.toLowerCase()==='u'){setKind('OUT');return;}
+    if(e.altKey && e.key.toLowerCase()==='r'){setKind('IN');return;}
+    if(e.altKey && e.key.toLowerCase()==='p'){showView('rep');loadReport();return;}
+    if(e.altKey && e.key.toLowerCase()==='o'){showView('ord');renderOrder();return;}
+    if(e.key==='Escape' && VIEW!=='entry'){backToEntry();return;}
+    if(e.key==='Enter' && document.activeElement===$('fQty')){saveEntry();}
+  });
+}
+function populateDeptSelect(id){const el=$(id);if(!el)return;el.innerHTML='';DEPARTMENT_LIST.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;o.disabled=me.role!=='admin'&&d!==me.department;o.selected=d===me.department;el.appendChild(o);});}
+function showView(id){VIEW=id==='rep'?'report':id==='ord'?'order':id==='expv'?'expiry':'entry';['leftPane','right','rep','ord','expv'].forEach(x=>$(x).style.display='none');$(id).style.display='flex';$('topBack').style.display='';}
+function backToEntry(){VIEW='entry';['rep','ord','expv'].forEach(x=>$(x).style.display='none');$('leftPane').style.display='flex';$('right').style.display='block';$('topBack').style.display='none';}
+async function loadReport(){
+  try{const from=$('rFrom').value,to=$('rTo').value;let q=query(collection(db,'entries'),where('department','==',me.department));const snap=await getDocs(q);REP_ENTRIES=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>!x.deleted&&x.kind===repKind&&(!from||x.date>=from)&&(!to||x.date<=to));renderReportTable();}
+  catch(e){$('rSum').textContent='Report error: '+e.message;}
+}
+function renderReportTable(){const term=$('rSearch').value.trim().toLowerCase();const rows=REP_ENTRIES.filter(x=>(x.reagentName+' '+(x.remark||'')).toLowerCase().includes(term));$('rSum').textContent=rows.length+' records · Total quantity: '+fmt(rows.reduce((a,x)=>a+Number(x.qty||0),0));$('rTable').innerHTML='<tr><th>Date</th><th>Reagent</th><th>Qty</th><th>Month</th><th>Remark</th><th>By</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.date||'')+'</td><td class="l">'+esc(x.reagentName||'')+'</td><td>'+fmt(x.qty)+'</td><td>'+esc(MONTHS[(x.month||1)-1]||'')+' '+esc(x.year||'')+'</td><td>'+esc(x.remark||'')+'</td><td>'+esc(x.createdBy||'')+'</td></tr>').join('');}
+function renderOrder(){const term=$('oSearch').value.trim().toLowerCase();const rows=INV.filter(x=>(x.name+' '+x.category+' '+x.vendor).toLowerCase().includes(term));$('oSum').textContent=rows.length+' reagents';$('oTable').innerHTML='<tr><th>Reagent</th><th>Category</th><th>Balance</th><th>Vendor</th><th>Required Qty</th></tr>'+rows.map(x=>'<tr><td class="l">'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+fmt(balOf(x,CUR_YEAR))+'</td><td>'+esc(x.vendor)+'</td><td><input class="oq" type="number" min="0" step="any" data-id="'+esc(x.id)+'" value="'+Number((x.reqQty||{})[String(CUR_YEAR)]||0)+'"></td></tr>').join('');$('oTable').querySelectorAll('input[data-id]').forEach(inp=>inp.onchange=async()=>{const it=INV.find(x=>x.id===inp.dataset.id);if(!it)return;try{const qv={...(it.reqQty||{}),[String(CUR_YEAR)]:Number(inp.value)||0};await updateDoc(doc(db,'reagents',it.id),{reqQty:qv});it.reqQty=qv;inp.classList.add('saved');}catch(e){toast('Could not save quantity: '+e.message,'bad');}});}
+function renderExpiryOverview(){const term=$('xSearch').value.trim().toLowerCase();const rows=INV.filter(x=>(x.name+' '+x.category).toLowerCase().includes(term));$('xSum').textContent=rows.length+' reagents';$('xTable').innerHTML='<tr><th>Reagent</th><th>Lot No</th><th>Expiry</th><th>Remaining</th><th>Status</th></tr>'+rows.flatMap(x=>{const ls=lotsOf(x);return ls.length?ls.map(l=>'<tr><td class="l">'+esc(x.name)+'</td><td>'+esc(l.lotNo||'—')+'</td><td>'+expFmt(l.expiry)+'</td><td>'+fmt(l.remaining)+'</td><td>'+expWord(expDays(l.expiry))+'</td></tr>'):[ '<tr><td class="l">'+esc(x.name)+'</td><td>—</td><td>—</td><td>—</td><td>No expiry data</td></tr>' ];}).join('');}
 
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -469,7 +539,8 @@ $('loginForm').addEventListener('submit', async e => {
   try{
     await signInWithEmailAndPassword(auth, emailOf(u), p);
   }catch(e2){
-    err.textContent = 'Login failed. Please check Username/Password.';
+    const messages = { 'auth/invalid-credential':'Incorrect username or password.', 'auth/user-not-found':'Username not found.', 'auth/wrong-password':'Incorrect password.', 'auth/too-many-requests':'Too many attempts. Try again later.', 'auth/network-request-failed':'Network error. Check your internet connection.' };
+    err.textContent = messages[e2.code] || ('Login failed: '+(e2.message||e2));
     $('loginBtn').disabled = false; $('loginBtn').textContent = 'Login';
   }
 });
@@ -479,7 +550,7 @@ onAuthStateChanged(auth, async user => {
   if(!user){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; return; }
   try{
     const snap = await getDoc(doc(db,'Users',user.uid));
-    if(!snap.exists()){ $('loginErr').textContent='Profile not found.'; await signOut(auth); return; }
+    if(!snap.exists()){ $('loginErr').textContent='Profile not found. This Firebase Auth user has no matching Users/'+user.uid+' document.'; $('loginBtn').disabled=false; $('loginBtn').textContent='Login'; await signOut(auth); return; }
     const d = snap.data();
     me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
     $('loginScreen').style.display='none';
@@ -488,25 +559,6 @@ onAuthStateChanged(auth, async user => {
     $('whoami').textContent = me.username + ' (' + me.role + ')';
 
     if($('userBtn')) $('userBtn').style.display = me.role === 'admin' ? '' : 'none';
-
-    function populateDeptSelect(selectId) {
-      const select = $(selectId);
-      if(!select) return;
-      select.innerHTML = '';
-      DEPARTMENT_LIST.forEach(dpt => {
-        const opt = document.createElement('option');
-        opt.value = dpt; opt.textContent = dpt;
-        if(me.role !== 'admin') {
-          if(dpt === me.department) { opt.selected = true; opt.disabled = true; }
-          else opt.disabled = true;
-        } else {
-          if(dpt === me.department) opt.selected = true;
-        }
-        select.appendChild(opt);
-      });
-    }
-    populateDeptSelect('nDept');
-    populateDeptSelect('nDeptBottom');
 
     init();
   }catch(e2){
@@ -525,7 +577,7 @@ $('nuAdd').onclick = async () => {
   if(pass.length < 6){ hint.textContent='Password must be at least 6 characters.'; hint.className='expHint bad'; return; }
   hint.textContent='Creating…'; hint.className='expHint';
   try{
-    const sec = initializeApp(firebaseConfig, 'secondary');
+    const sec = getApps().find(a=>a.name==='secondary') || initializeApp(firebaseConfig, 'secondary');
     const secAuth = getAuth(sec);
     const cred = await createUserWithEmailAndPassword(secAuth, emailOf(name), pass);
     await setDoc(doc(db,'Users',cred.user.uid), { username:name, role:role, department:dept });
@@ -624,7 +676,7 @@ function renderMonths(){
   let h='<tr><th></th>'; for(let i=0;i<12;i++) h+='<th'+(i+1===m?' class="cm"':'')+'>'+MONTHS[i]+'</th>'; h+='</tr>';
   [['IN','?? Received',inArr(it)],['OUT','?? Used',outArr(it)]].forEach(r=>{
     h+='<tr><td class="rl">'+r[1]+'</td>';
-    for(let i=0;i<12;i++){ const v=r[2][i];
+    for(let i=0;i<12;i++){ const v=r[2][String(i+1)]||r[2][i]||0;
       h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
     h+='</tr>'; });
   $('mTable').innerHTML=h;
@@ -674,7 +726,7 @@ function setKind(k){
 function calcPreview(it,qty,m){
   const y=Number($('fYear').value)||CUR_YEAR;
   const arr = kind==='IN'? inArr(it): outArr(it);
-  const cur = arr[m-1]||0, next = Math.round((cur+qty)*10000)/10000;
+  const cur = arr[String(m)]||arr[m-1]||0, next = Math.round((cur+qty)*10000)/10000;
   const bal = balOf(it,y) + (kind==='IN'? qty : -qty);
   return {cur,next,bal};
 }
@@ -759,69 +811,35 @@ async function saveEntry(){
   }finally{ busy=false; setSaving(false); }
 }
 
-$('nAdd').onclick = async () => {
-  const name=$('nName').value.trim(); if(!name){ toast('Reagent name is required','bad'); return; }
-  let dept = '';
-  if(me.role === 'admin') {
-    const select = $('nDept');
-    dept = select ? select.value : '';
-    if(!dept){ toast('Please select a department','bad'); return; }
-  } else {
-    dept = me.department;
-    if(!dept){ toast('Department not found','bad'); return; }
-  }
-  const y=CUR_YEAR;
-  try{
-    const ref = await addDoc(collection(db,'reagents'),{
-      department: dept,
-      category: $('nTab').value.trim()||'General',
-      name, pack:$('nPack').value.trim(), unit:$('nUnit').value.trim(),
-      vendor:$('nVendor').value.trim(), catLog:'', price:'',
-      openingByYear:{ [String(y)]: Number($('nOpening').value)||0 },
-      inM:{}, outM:{}, months:{}, reqQty:'',
-      createdBy: me.username, createdAt: Timestamp.now()
-    });
-    toast('Reagent added: '+name,'ok');
-    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
-    await loadAll(); buildChips(); renderList(false);
-    const idx = INV.findIndex(x=>x.id===ref.id);
-    if(idx>=0){ sel = idx; select(idx); }
-  }catch(e2){
-    toast('Could not add: '+(e2.message||e2),'bad');
-  }
-};
+$('nAdd').onclick = async () => addReagentFrom('');
 
-$('nAddBottom').onclick = async () => {
-  const name=$('nName').value.trim(); if(!name){ toast('Reagent name is required','bad'); return; }
-  let dept = '';
-  if(me.role === 'admin') {
-    const select = $('nDeptBottom');
-    dept = select ? select.value : '';
-    if(!dept){ toast('Please select a department','bad'); return; }
-  } else {
-    dept = me.department;
-    if(!dept){ toast('Department not found','bad'); return; }
-  }
-  const y=CUR_YEAR;
+
+$('nAddBottom').onclick = async () => addReagentFrom('Bottom');
+
+async function addReagentFrom(which){
+  const suffix = which === 'Bottom' ? 'Bottom' : '';
+  const val = id => $(id + suffix).value;
+  const name=val('nName').trim();
+  if(!name){ toast('Reagent name is required','bad'); return; }
+  const dept = me.role === 'admin' ? val('nDept') : me.department;
+  if(!dept){ toast('Please select a department','bad'); return; }
   try{
-    const ref = await addDoc(collection(db,'reagents'),{
-      department: dept,
-      category: $('nTab').value.trim()||'General',
-      name, pack:$('nPack').value.trim(), unit:$('nUnit').value.trim(),
-      vendor:$('nVendor').value.trim(), catLog:'', price:'',
-      openingByYear:{ [String(y)]: Number($('nOpening').value)||0 },
-      inM:{}, outM:{}, months:{}, reqQty:'',
-      createdBy: me.username, createdAt: Timestamp.now()
+    const y=CUR_YEAR;
+    const ref=await addDoc(collection(db,'reagents'),{
+      department:dept, category:val('nTab').trim()||'General', name,
+      pack:val('nPack').trim(), unit:val('nUnit').trim(), vendor:val('nVendor').trim(),
+      catLog:'', price:'', openingByYear:{[String(y)]:Number(val('nOpening'))||0},
+      inM:{}, outM:{}, months:{}, reqQty:'', createdBy:me.username, createdAt:Timestamp.now()
     });
-    toast('Reagent added: '+name,'ok');
-    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
+    ['nName','nTab','nPack','nUnit','nVendor'].forEach(id=>$(id+suffix).value='');
+    $( 'nOpening'+suffix ).value='0';
     await loadAll(); buildChips(); renderList(false);
-    const idx = INV.findIndex(x=>x.id===ref.id);
-    if(idx>=0){ sel = idx; select(idx); }
-  }catch(e2){
-    toast('Could not add: '+(e2.message||e2),'bad');
-  }
-};
+    const idx=INV.findIndex(x=>x.id===ref.id);
+    if(idx>=0) select(idx);
+    toast('Reagent added: '+name,'ok');
+  }catch(e){ toast('Could not add: '+(e.message||e),'bad'); }
+}
+
 </script>
 </body>
 </html>
