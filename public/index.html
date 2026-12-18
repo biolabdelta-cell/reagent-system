@@ -99,6 +99,19 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .hints b{color:#fff;background:#3a4f68;border-radius:.2rem;padding:0 .3rem;margin-right:.2rem;font-weight:600}
 .toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:#1f2d3d;color:#fff;padding:.45rem 1rem;border-radius:.5rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:85%;z-index:60;font-size:.9rem}
 .toast.show{opacity:1}.toast.bad{background:var(--bad)}.toast.ok{background:var(--ok)}
+
+/* Modern login experience */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 15% 15%,#dbeafe 0,transparent 35%),radial-gradient(circle at 85% 85%,#d1fae5 0,transparent 32%),linear-gradient(135deg,#0f172a,#1e3a5f 55%,#1d4ed8)}
+.loginCard{width:min(440px,100%);padding:34px;border:1px solid rgba(255,255,255,.55);border-radius:24px;background:rgba(255,255,255,.96);box-shadow:0 28px 80px rgba(2,8,23,.3);backdrop-filter:blur(16px)}
+.loginCard:before{content:'LAB INVENTORY';display:inline-flex;letter-spacing:.18em;font-size:.68rem;font-weight:800;color:#2563eb;background:#eff6ff;border-radius:999px;padding:7px 12px;margin-bottom:12px}
+.loginCard h2{font-size:2rem;letter-spacing:-.04em;margin:0 0 6px;color:#0f172a}.loginCard>p{color:#64748b;margin:0 0 24px}
+.loginCard label{font-size:.82rem;color:#334155;margin:14px 0}.loginCard input{padding:13px 14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem;background:#f8fafc}
+.loginBtn{width:100%;border:0;border-radius:12px;padding:13px;background:linear-gradient(110deg,#2563eb,#0f766e);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 10px 22px rgba(37,99,235,.22)}
+.loginBtn:disabled{opacity:.65}.loginCard .errTxt{min-height:1.2rem;color:#dc2626;font-size:.85rem;margin-top:10px}
+.bar .adminOnly{border-color:#64748b;background:#334155}
+.adminReagentActions{display:flex;gap:6px;flex-wrap:wrap;margin:.35rem 0}.adminReagentActions button{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;color:var(--ink);font-weight:700;cursor:pointer}.adminReagentActions .danger{color:var(--bad);border-color:#f1b8b8}
+@media print{.noPrint{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -129,6 +142,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <span id="sync"></span>
     <button id="addReagentBtn" title="Add new Reagent">+ Reagent</button>
     <button id="userBtn" title="Create new User (admin only)">+ User</button>
+    <button id="deptBtn" class="adminOnly" title="Manage departments" style="display:none">Departments</button>
     <button id="stockBtn" title="Stock PDF (Print dialog)">Stock PDF<small>Alt+K</small></button>
     <button id="ordBtn" title="Order / requisition">Order<small>Alt+O</small></button>
     <button id="repBtn" title="Received / Used stock report">Report<small>Alt+P</small></button>
@@ -148,20 +162,23 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 
   <div class="right" id="right">
     <div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
-      <div id="emptyMsg">Search for a new reagent, press ? and Enter</div>
-      <div id="emptyAddBox" style="background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem;width:min(30rem,100%);text-align:left;">
+      <div id="emptyMsg">Select a reagent from the list. Use ? / ? to move between reagents.</div>
+      <div id="emptyAddBox" style="display:none;background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem;width:min(30rem,100%);text-align:left;">
         <div style="font-weight:700;font-size:.95rem;color:var(--pri);margin-bottom:.5rem">Add new Reagent</div>
         <div class="row2">
-          <label>Name *<input id="nName" type="text" autocomplete="off"></label>
-          <label>Category / Tab<input id="nTab" type="text" placeholder="e.g. Cobas C311" autocomplete="off"></label>
+          <label>Reagent Name *<input id="nName" type="text" autocomplete="off"></label>
+          <label>Instrument Name<input id="nTab" type="text" placeholder="e.g. Cobas C311" autocomplete="off"></label>
         </div>
         <div class="row2">
-          <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
+          <label>Pack size<input id="nPack" type="text" autocomplete="off"></label>
+          <label>Pack Price<input id="nPackPrice" type="number" min="0" step="any" placeholder="0.00"></label>
+        </div>
+        <div class="row2">
           <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
+          <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
         </div>
         <div class="row2">
           <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
-          <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
         </div>
         <div class="row2" id="deptRow">
           <label>Department *<select id="nDept"></select></label>
@@ -174,6 +191,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
         <div class="heroL">
           <span id="dTab" class="tag"></span>
           <h1 id="dName"></h1>
+          <div id="adminReagentActions" class="adminReagentActions" style="display:none"><button id="editReagentBtn" type="button">Edit Reagent</button><button id="deleteReagentBtn" class="danger" type="button">Delete Reagent</button></div>
           <div id="dMeta" class="meta"></div>
           <div id="dExp" class="expLine"></div>
         </div>
@@ -222,12 +240,15 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
               <label>Category / Tab<input id="nTabBottom" type="text" placeholder="e.g. Cobas C311" autocomplete="off"></label>
             </div>
             <div class="row2">
-              <label>Pack<input id="nPackBottom" type="text" autocomplete="off"></label>
+              <label>Pack size<input id="nPackBottom" type="text" autocomplete="off"></label>
+              <label>Pack Price<input id="nPackPriceBottom" type="number" min="0" step="any" placeholder="0.00"></label>
+            </div>
+            <div class="row2">
               <label>Unit<input id="nUnitBottom" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
+              <label>Vendor<input id="nVendorBottom" type="text" autocomplete="off"></label>
             </div>
             <div class="row2">
               <label>Opening (1 Jan)<input id="nOpeningBottom" type="number" step="any" min="0" value="0"></label>
-              <label>Vendor<input id="nVendorBottom" type="text" autocomplete="off"></label>
             </div>
             <div class="row2" id="deptRowBottom">
               <label>Department *<select id="nDeptBottom"></select></label>
@@ -305,7 +326,25 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  
+<div id="deptModal" class="modal" style="display:none">
+  <div class="mbox"><div class="mh"><h3>Department Management</h3><button class="rb" id="deptClose">Close</button></div>
+    <div class="row2"><label>New Department Name<input id="deptNewName" placeholder="e.g. Clinical Pathology"></label><button class="rb pri" id="deptAdd" type="button">Add Department</button></div>
+    <div id="deptList" style="margin-top:12px"></div><div id="deptHint" class="expHint"></div>
+  </div>
+</div>
+<div id="reagentModal" class="modal" style="display:none">
+  <div class="mbox"><div class="mh"><h3 id="reagentModalTitle">Edit Reagent</h3><button class="rb" id="reagentClose">Close</button></div>
+    <div class="mgrid">
+      <label>Reagent Name *<input id="erName"></label><label>Instrument Name<input id="erInstrument"></label>
+      <label>Pack size<input id="erPack"></label><label>Pack Price<input id="erPackPrice" type="number" min="0" step="any"></label>
+      <label>Unit<input id="erUnit"></label><label>Vendor<input id="erVendor"></label>
+      <label>Department<select id="erDept"></select></label><label>Opening Stock (current year)<input id="erOpening" type="number" step="any"></label>
+    </div><div id="erHint" class="expHint"></div><div class="mf"><button class="rb pri" id="erSave" type="button">Save Changes</button><button class="rb" id="erCancel" type="button">Cancel</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
 
 <script type="module">
 const firebaseConfig = {
@@ -326,7 +365,8 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const DEPARTMENT_LIST = ['Hematology', 'Biochemistry', 'Microbiology', 'Serology', 'Histopathology', 'Blood Bank', 'General'];
+let DEPARTMENT_LIST = ['Hematology', 'Biochemistry', 'Microbiology', 'Serology', 'Histopathology', 'Blood Bank', 'General'];
+let DEPT_DOCS = [];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -473,7 +513,7 @@ function balOf(it,y){
 
 // ---------- Application initialization and screen controls ----------
 function tile(label,value){ return '<div class="tile"><div class="tl">'+esc(label)+'</div><div class="tv">'+esc(value)+'</div></div>'; }
-function init(){
+async function init(){
   const month=$('fMonth'); month.innerHTML=MONTHS.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
   month.value=String(new Date().getMonth()+1);
   $('fYear').value=CUR_YEAR; $('fDate').value=todayIso();
@@ -489,13 +529,13 @@ function init(){
   $('tabs').onclick=e=>{const c=e.target.closest('[data-t]');if(!c)return;curTab=c.dataset.t;buildChips();renderList();};
   $('list').onclick=e=>{const el=e.target.closest('[data-i]');if(el)select(Number(el.dataset.i));};
   $('mTable').onclick=e=>{const el=e.target.closest('[data-k]');if(!el)return;setKind(el.dataset.k);$('fMonth').value=el.dataset.m;renderMonths();updatePreview();};
-  $('addReagentBtn').onclick=()=>{ $('empty').style.display='flex';$('detail').style.display='none';$('emptyAddBox').scrollIntoView({behavior:'smooth',block:'center'});$('nName').focus(); };
+  $('addReagentBtn').onclick=()=>{ $('empty').style.display='flex';$('detail').style.display='none';$('emptyAddBox').style.display='block';$('emptyAddBox').scrollIntoView({behavior:'smooth',block:'center'});$('nName').focus(); };
   $('topBack').onclick=()=>{mDetail=false;applyPanes();focusSearch();};
   $('refresh').onclick=async()=>{try{await loadAll();buildChips();renderList();if(sel>=0)renderDetail();toast('Data refreshed','ok');}catch(e){toast('Refresh failed: '+e.message,'bad');}};
   $('expBtn').onclick=()=>{showView('expv');renderExpiryOverview();}; $('xBack').onclick=backToEntry;
   $('repBtn').onclick=()=>{showView('rep');loadReport();}; $('rBack').onclick=backToEntry;
   $('ordBtn').onclick=()=>{showView('ord');renderOrder();}; $('oBack').onclick=backToEntry;
-  $('stockBtn').onclick=()=>window.print();
+  $('stockBtn').onclick=printStockPdf;
   $('rShow').onclick=loadReport; $('rSearch').oninput=renderReportTable;
   $('rkOUT').onclick=()=>{repKind='OUT';$('rkOUT').className='on out';$('rkIN').className='';$('rTitle').textContent='Used Stock Report';loadReport();};
   $('rkIN').onclick=()=>{repKind='IN';$('rkIN').className='on in';$('rkOUT').className='';$('rTitle').textContent='Received Stock Report';loadReport();};
@@ -508,19 +548,32 @@ function init(){
   $('oClear').onclick=async()=>{try{const b=writeBatch(db);INV.forEach(it=>b.update(doc(db,'reagents',it.id),{reqQty:{}}));await b.commit();await loadAll();renderOrder();toast('Required quantities cleared','ok');}catch(e){toast(e.message,'bad');}};
   $('xSearch').oninput=renderExpiryOverview;
   $('userBtn').style.display=me.role==='admin'?'':'none';
-  populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');
-  loadAll().then(()=>{buildChips();renderList();setKind('OUT');applyPanes();}).catch(e=>toast('Loading failed: '+e.message,'bad'));
+  $('deptBtn').style.display=me.role==='admin'?'':'none';
+  await loadDepartments();
+  populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');
+  loadAll().then(()=>{buildChips();renderList();setKind('OUT');$('emptyAddBox').style.display='none';if(INV.length)select(0);else{$('empty').style.display='flex';$('detail').style.display='none';}applyPanes();}).catch(e=>toast('Loading failed: '+e.message,'bad'));
   document.addEventListener('keydown',e=>{
     if(e.altKey && e.key.toLowerCase()==='u'){setKind('OUT');return;}
     if(e.altKey && e.key.toLowerCase()==='r'){setKind('IN');return;}
     if(e.altKey && e.key.toLowerCase()==='p'){showView('rep');loadReport();return;}
     if(e.altKey && e.key.toLowerCase()==='o'){showView('ord');renderOrder();return;}
-    if(e.altKey && e.key.toLowerCase()==='k'){window.print();return;}
+    if(e.altKey && e.key.toLowerCase()==='k'){printStockPdf();return;}
     if(e.altKey && e.key.toLowerCase()==='g'){window.print();return;}
     if(e.key==='Escape' && VIEW!=='entry'){backToEntry();return;}
     if(e.key==='Enter' && document.activeElement===$('fQty')){saveEntry();}
   });
 }
+// Arrow keys navigate the reagent list instead of changing the quantity field.
+document.addEventListener('keydown',e=>{
+  if(VIEW!=='entry'||!['ArrowUp','ArrowDown'].includes(e.key))return;
+  const a=document.activeElement, allowed=(a===$('q')||a===$('fQty')||a===document.body||a===$('list')||a.classList?.contains('li'));
+  if(!allowed)return;
+  const ids=visibleIdx();if(!ids.length)return;
+  e.preventDefault();
+  let p=ids.indexOf(sel);if(p<0)p=0;else p=Math.max(0,Math.min(ids.length-1,p+(e.key==='ArrowDown'?1:-1)));
+  select(ids[p]);
+});
+
 function populateDeptSelect(id){const el=$(id);if(!el)return;el.innerHTML='';DEPARTMENT_LIST.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;o.disabled=me.role!=='admin'&&d!==me.department;o.selected=d===me.department;el.appendChild(o);});}
 function showView(id){VIEW=id==='rep'?'report':id==='ord'?'order':id==='expv'?'expiry':'entry';['leftPane','right','rep','ord','expv'].forEach(x=>$(x).style.display='none');$(id).style.display='flex';$('topBack').style.display='';}
 function backToEntry(){VIEW='entry';['rep','ord','expv'].forEach(x=>$(x).style.display='none');$('leftPane').style.display='flex';$('right').style.display='block';$('topBack').style.display='none';}
@@ -531,6 +584,38 @@ async function loadReport(){
 function renderReportTable(){const term=$('rSearch').value.trim().toLowerCase();const rows=REP_ENTRIES.filter(x=>(x.reagentName+' '+(x.remark||'')).toLowerCase().includes(term));$('rSum').textContent=rows.length+' records · Total quantity: '+fmt(rows.reduce((a,x)=>a+Number(x.qty||0),0));$('rTable').innerHTML='<tr><th>Date</th><th>Reagent</th><th>Qty</th><th>Month</th><th>Remark</th><th>By</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.date||'')+'</td><td class="l">'+esc(x.reagentName||'')+'</td><td>'+fmt(x.qty)+'</td><td>'+esc(MONTHS[(x.month||1)-1]||'')+' '+esc(x.year||'')+'</td><td>'+esc(x.remark||'')+'</td><td>'+esc(x.createdBy||'')+'</td></tr>').join('');}
 function renderOrder(){const term=$('oSearch').value.trim().toLowerCase();const rows=INV.filter(x=>(x.name+' '+x.category+' '+x.vendor).toLowerCase().includes(term));$('oSum').textContent=rows.length+' reagents';$('oTable').innerHTML='<tr><th>Reagent</th><th>Category</th><th>Balance</th><th>Vendor</th><th>Required Qty</th></tr>'+rows.map(x=>'<tr><td class="l">'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+fmt(balOf(x,CUR_YEAR))+'</td><td>'+esc(x.vendor)+'</td><td><input class="oq" type="number" min="0" step="any" data-id="'+esc(x.id)+'" value="'+Number((x.reqQty||{})[String(CUR_YEAR)]||0)+'"></td></tr>').join('');$('oTable').querySelectorAll('input[data-id]').forEach(inp=>inp.onchange=async()=>{const it=INV.find(x=>x.id===inp.dataset.id);if(!it)return;try{const qv={...(it.reqQty||{}),[String(CUR_YEAR)]:Number(inp.value)||0};await updateDoc(doc(db,'reagents',it.id),{reqQty:qv});it.reqQty=qv;inp.classList.add('saved');}catch(e){toast('Could not save quantity: '+e.message,'bad');}});}
 function renderExpiryOverview(){const term=$('xSearch').value.trim().toLowerCase();const rows=INV.filter(x=>(x.name+' '+x.category).toLowerCase().includes(term));$('xSum').textContent=rows.length+' reagents';$('xTable').innerHTML='<tr><th>Reagent</th><th>Lot No</th><th>Expiry</th><th>Remaining</th><th>Status</th></tr>'+rows.flatMap(x=>{const ls=lotsOf(x);return ls.length?ls.map(l=>'<tr><td class="l">'+esc(x.name)+'</td><td>'+esc(l.lotNo||'—')+'</td><td>'+expFmt(l.expiry)+'</td><td>'+fmt(l.remaining)+'</td><td>'+expWord(expDays(l.expiry))+'</td></tr>'):[ '<tr><td class="l">'+esc(x.name)+'</td><td>—</td><td>—</td><td>—</td><td>No expiry data</td></tr>' ];}).join('');}
+
+async function loadDepartments(){
+  try{
+    let snap=await getDocs(collection(db,'departments'));
+    if(snap.empty){
+      for(const name of DEPARTMENT_LIST){const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-');await setDoc(doc(db,'departments',id),{name});}
+      snap=await getDocs(collection(db,'departments'));
+    }
+    DEPT_DOCS=snap.docs.map(d=>({id:d.id,name:d.data().name||d.id})).sort((a,b)=>a.name.localeCompare(b.name));
+    DEPARTMENT_LIST=DEPT_DOCS.map(x=>x.name);
+  }catch(e){ console.warn('Department collection unavailable; using built-in departments.',e); DEPT_DOCS=DEPARTMENT_LIST.map(name=>({id:'',name})); }
+}
+function renderDeptManager(){
+  $('deptList').innerHTML=DEPT_DOCS.map(d=>'<div class="exrow"><span class="grow">'+esc(d.name)+'</span><button class="del deptDelete" data-id="'+esc(d.id)+'" data-name="'+esc(d.name)+'" '+(!d.id?'disabled title="Reload after department setup"':'')+'>Delete</button></div>').join('')||'<div class="none">No departments</div>';
+}
+$('deptBtn').onclick=async()=>{await loadDepartments();populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');renderDeptManager();$('deptHint').textContent='';$('deptModal').style.display='flex';};
+$('deptClose').onclick=()=>$('deptModal').style.display='none';
+$('deptAdd').onclick=async()=>{const name=$('deptNewName').value.trim();if(name.length<2){$('deptHint').textContent='Enter a valid department name.';return;}if(DEPARTMENT_LIST.some(x=>x.toLowerCase()===name.toLowerCase())){$('deptHint').textContent='Department already exists.';return;}try{const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString(36);await setDoc(doc(db,'departments',id),{name,createdAt:Timestamp.now(),createdBy:me.username});$('deptNewName').value='';await loadDepartments();populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');renderDeptManager();$('deptHint').textContent='Department added.';toast('Department added','ok');}catch(e){$('deptHint').textContent='Could not add: '+e.message;}};
+$('deptList').addEventListener('click',async e=>{const b=e.target.closest('.deptDelete');if(!b)return;const id=b.dataset.id,name=b.dataset.name;if(!id){toast('This department is not yet stored in Firestore. Refresh and try again.','bad');return;}if(!confirm('Delete department "'+name+'"?'))return;try{const rq=await getDocs(query(collection(db,'reagents'),where('department','==',name)));const uq=await getDocs(query(collection(db,'Users'),where('department','==',name)));if(!rq.empty||!uq.empty){$('deptHint').textContent='Cannot delete: this department is assigned to '+rq.size+' reagent(s) and '+uq.size+' user(s).';return;}await deleteDoc(doc(db,'departments',id));await loadDepartments();populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');renderDeptManager();$('deptHint').textContent='Department deleted.';toast('Department deleted','ok');}catch(err){$('deptHint').textContent='Delete failed: '+err.message;}});
+
+$('editReagentBtn').onclick=()=>{const it=INV[sel];if(!it||me.role!=='admin')return;$('erName').value=it.name||'';$('erInstrument').value=it.category||'';$('erPack').value=it.pack||'';$('erPackPrice').value=it.packPrice||'';$('erUnit').value=it.unit||'';$('erVendor').value=it.vendor||'';$('erDept').value=it.department||'';$('erOpening').value=openingOf(it,CUR_YEAR);$('erHint').textContent='';$('reagentModalTitle').textContent='Edit Reagent';$('reagentModal').style.display='flex';};
+$('reagentClose').onclick=$('erCancel').onclick=()=>$('reagentModal').style.display='none';
+$('erSave').onclick=async()=>{const it=INV[sel];if(!it||me.role!=='admin')return;const name=$('erName').value.trim();if(!name){$('erHint').textContent='Reagent name is required.';return;}const opening=Number($('erOpening').value)||0;try{const openingByYear={...(it.openingByYear||it.opening||{}),[String(CUR_YEAR)]:opening};await updateDoc(doc(db,'reagents',it.id),{name,category:$('erInstrument').value.trim()||'General',pack:$('erPack').value.trim(),packPrice:$('erPackPrice').value.trim(),unit:$('erUnit').value.trim(),vendor:$('erVendor').value.trim(),department:$('erDept').value,openingByYear});$('reagentModal').style.display='none';await loadAll();buildChips();sel=INV.findIndex(x=>x.id===it.id);renderList(false);if(sel>=0)select(sel);toast('Reagent updated','ok');}catch(e){$('erHint').textContent='Save failed: '+e.message;}};
+$('deleteReagentBtn').onclick=async()=>{const it=INV[sel];if(!it||me.role!=='admin')return;if(!confirm('Delete reagent "'+it.name+'"? Its stock and lot records will be removed. Historical entry records will remain for reports.'))return;try{const ls=await getDocs(query(collection(db,'expiryLots'),where('reagentId','==',it.id)));const batch=writeBatch(db);ls.docs.forEach(d=>batch.delete(d.ref));batch.delete(doc(db,'reagents',it.id));await batch.commit();await loadAll();buildChips();sel=-1;selId=null;$('detail').style.display='none';$('empty').style.display='flex';renderList();if(INV.length)select(0);toast('Reagent deleted','ok');}catch(e){toast('Delete failed: '+e.message,'bad');}};
+
+function printStockPdf(){
+  const rows=INV.slice().sort((a,b)=>(a.department+' '+a.category+' '+a.name).localeCompare(b.department+' '+b.category+' '+b.name));
+  if(!rows.length){toast('No stock data to print','bad');return;}
+  const w=window.open('','_blank');if(!w){toast('Allow pop-ups to create Stock PDF','bad');return;}
+  const body=rows.map((it,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(it.name)+'</td><td>'+esc(it.category||'')+'</td><td>'+esc(it.pack||'')+'</td><td>'+esc(it.packPrice||'')+'</td><td>'+esc(it.vendor||'')+'</td><td>'+fmt(balOf(it,CUR_YEAR))+'</td><td>'+esc(it.unit||'')+'</td><td>'+esc(it.department||'')+'</td></tr>').join('');
+  w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Stock List</title><style>body{font:12px Arial,sans-serif;color:#172033;padding:22px}h2{margin:0 0 4px}p{margin:0 0 14px;color:#64748b}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#eaf0f8}td:first-child{text-align:center}@page{size:A4 landscape;margin:12mm}@media print{button{display:none}}</style></head><body><h2>Reagent Stock Report</h2><p>Department: '+esc(me.department)+' | Year: '+CUR_YEAR+' | Generated: '+new Date().toLocaleString()+'</p><table><thead><tr><th>SL</th><th>Reagent Name</th><th>Instrument</th><th>Pack Size</th><th>Pack Price</th><th>Vendor</th><th>Balance</th><th>Unit</th><th>Department</th></tr></thead><tbody>'+body+'</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>');w.document.close();
+}
 
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -605,7 +690,7 @@ async function loadAll(){
   const [rs, ls] = await Promise.all([ getDocs(q), loadLots() ]);
   INV = rs.docs.map(d => { const x=d.data(); return {
     id:d.id, department:x.department||'', category:x.category||'', name:x.name||'', pack:x.pack||'',
-    unit:x.unit||'', vendor:x.vendor||'', catLog:x.catLog||'', price:x.price||'', sl:x.sl||'',
+    unit:x.unit||'', vendor:x.vendor||'', packPrice:x.packPrice||'', catLog:x.catLog||'', price:x.price||'', sl:x.sl||'',
     opening:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{}, months:x.months||{}
   };});
   LOTS = ls;
@@ -654,14 +739,14 @@ function renderDetail(){
   const it=INV[sel]; if(!it) return;
   const st=statusOf(it), y=yearOf(it);
   $('dTab').textContent = it.category||'General';
-  $('dName').textContent = it.name; $('dName').title = it.name;
+  $('dName').textContent = it.name; $('dName').title = it.name; $('adminReagentActions').style.display=me&&me.role==='admin'?'flex':'none';
   let meta='';
   if(it.pack) meta+='<span>Pack: '+esc(it.pack)+'</span>';
   if(it.unit) meta+='<span>Unit: '+esc(it.unit)+'</span>';
   if(it.catLog) meta+='<span>Cat Log: '+esc(it.catLog)+'</span>';
   if(it.vendor) meta+='<span>Vendor: '+esc(it.vendor)+'</span>';
   meta+='<span style="color:var(--pri);font-weight:700">Dept: '+esc(it.department)+'</span>';
-  if(it.price!=='') meta+='<span>Unit Price: '+esc(it.price)+'</span>';
+  if(it.packPrice!=='') meta+='<span>Pack Price: '+esc(it.packPrice)+'</span>'; if(it.price!=='') meta+='<span>Unit Price: '+esc(it.price)+'</span>';
   $('dMeta').innerHTML=meta;
   const b=balOf(it,y);
   $('dBal').textContent=fmt(b); $('dBal').className='balNum '+st.cls;
@@ -829,11 +914,11 @@ async function addReagentFrom(which){
     const y=CUR_YEAR;
     const ref=await addDoc(collection(db,'reagents'),{
       department:dept, category:val('nTab').trim()||'General', name,
-      pack:val('nPack').trim(), unit:val('nUnit').trim(), vendor:val('nVendor').trim(),
+      pack:val('nPack').trim(), packPrice:val('nPackPrice').trim(), unit:val('nUnit').trim(), vendor:val('nVendor').trim(),
       catLog:'', price:'', openingByYear:{[String(y)]:Number(val('nOpening'))||0},
       inM:{}, outM:{}, months:{}, reqQty:'', createdBy:me.username, createdAt:Timestamp.now()
     });
-    ['nName','nTab','nPack','nUnit','nVendor'].forEach(id=>$(id+suffix).value='');
+    ['nName','nTab','nPack','nPackPrice','nUnit','nVendor'].forEach(id=>$(id+suffix).value='');
     $( 'nOpening'+suffix ).value='0';
     await loadAll(); buildChips(); renderList(false);
     const idx=INV.findIndex(x=>x.id===ref.id);
