@@ -7,14 +7,13 @@
 <style>
 :root{--ink:#1b2735;--mut:#5f6f82;--line:#dfe5ee;--pri:#2c5fd1;--ok:#17894f;--warn:#d9731a;--bad:#d03a3a;--bg:#f3f5f9}
 *{box-sizing:border-box}
-html{font-size:16px}html,body{height:100%;margin:0}
+html,body{height:100%;margin:0}
 body{font:1rem/1.3 "Segoe UI","Nirmala UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
 .app{display:grid;grid-template-columns:minmax(13rem,19rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh}
 .bar{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;background:#1f2d3d;color:#fff;padding:.4rem 1rem}
 .bar h2{margin:0;font-size:1.05rem;flex:1}
 .bar button{border:1px solid #4b5d73;background:#2b3c50;color:#fff;border-radius:.4rem;padding:.15rem .7rem;font:inherit;font-size:.8rem;cursor:pointer}
-.bar button:hover{background:#3a4f68}.bar button:disabled{opacity:.6;cursor:wait}
-.bar button small{font-size:.6rem;opacity:.8;margin-left:.25rem}
+.bar button:hover{background:#3a4f68}
 #sync{font-size:.75rem;color:#b9c6d6}#whoami{font-size:.8rem;color:#b9c6d6}
 .left{grid-row:2;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .lhead{padding:.5rem;border-bottom:1px solid var(--line)}
@@ -41,7 +40,7 @@ h1{font-size:1.7rem;margin:.35rem 0;line-height:1.2;overflow-wrap:anywhere}
 .bal{text-align:center;min-width:12rem}.balLabel{font-size:.9rem;letter-spacing:.16em;color:var(--mut);font-weight:700}
 .balNum{font-size:4.4rem;font-weight:800;line-height:1}.balNum.ok{color:var(--ok)}.balNum.warn{color:var(--warn)}.balNum.bad{color:var(--bad)}
 .balUnit{color:var(--mut);font-size:1.05rem;min-height:1.2rem}
-.status{display:inline-block;margin-top:.15rem;padding:.05rem .85rem;border-radius:999px;font-size:1.05rem;font-weight:700}
+.status{display:inline-block;margin-top:.15rem;padding:.05rem .85rem;border-radius:99rem;font-size:1.05rem;font-weight:700}
 .status.ok{background:#e3f6ec;color:var(--ok)}.status.warn{background:#fdf0dc;color:var(--warn)}.status.bad{background:#fde6e6;color:var(--bad)}
 .lasts{margin-top:.25rem;font-weight:700;font-size:1.15rem}.lasts.ok{color:var(--ok)}.lasts.warn{color:var(--warn)}.lasts.bad{color:var(--bad)}
 .grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.45fr);gap:.6rem}
@@ -70,14 +69,12 @@ input.err{border-color:var(--bad);background:#fff0f0}
 th{color:var(--mut);font-weight:600;padding:.15rem .05rem}th.cm{color:var(--pri)}
 td{text-align:center;padding:.3rem .05rem;border-top:1px solid #f0f2f6}
 td.rl{text-align:left;white-space:nowrap;color:var(--mut);font-weight:600;padding-right:.4rem}
-td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}
-td.mc.act{background:var(--pri);color:#fff;border-radius:.3rem}
+td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td.mc.act{background:var(--pri);color:#fff;border-radius:.3rem}
 .expLine{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem;align-items:center}
 .ex{border-radius:.4rem;padding:.1rem .55rem;font-size:.85rem;font-weight:700;background:#f1f4f9;color:#40506a}
 .ex.ok{background:#e3f6ec;color:var(--ok)}.ex.warn{background:#fdf0dc;color:var(--warn)}.ex.bad{background:#fde6e6;color:var(--bad)}.ex.none{background:#eef1f6;color:var(--mut);font-weight:600}
 .expHint{font-size:.8rem;min-height:1.1rem;margin:-.1rem 0 .4rem}
 .expHint.ok{color:var(--ok)}.expHint.warn{color:var(--warn)}.expHint.bad{color:var(--bad)}
-.eb.bad{color:var(--bad);font-weight:700}.eb.warn{color:var(--warn);font-weight:700}.eb.ok{color:var(--ok)}.eb.none{color:#9aa7b8}
 .rep,.ord{grid-column:1/-1;grid-row:2;flex-direction:column;min-height:0;padding:.7rem .9rem;gap:.5rem}
 .repHead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem;background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.55rem .8rem}
 .repHead h3{margin:0 .6rem 0 0;font-size:1.05rem;align-self:center}
@@ -106,7 +103,6 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
 <div id="loginScreen">
   <div class="loginCard">
     <h2>Reagent System</h2>
@@ -125,7 +121,6 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
   </div>
 </div>
 
-<!-- ============ APP ============ -->
 <div class="app" id="appShell" style="display:none">
   <div class="bar">
     <button id="topBack" style="display:none">&larr; Back<small>Esc</small></button>
@@ -137,7 +132,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <button id="stockBtn" title="Stock PDF (print)">&#128230; Stock PDF<small>Alt+K</small></button>
     <button id="ordBtn" title="Order / requisition">&#129534; Order<small>Alt+O</small></button>
     <button id="repBtn" title="Received / Used stock report">&#128196; Report<small>Alt+P</small></button>
-    <button id="expBtn" title="Expiry dates">&#9203; Expiry</button>
+    <button id="expBtn" title="Expiry dates">&#10003; Expiry</button>
     <button id="refresh" title="Reload">&#8635; Refresh</button>
     <button id="logoutBtn" title="Logout">Logout</button>
   </div>
@@ -153,7 +148,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 
   <div class="right" id="right">
     <div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
-      <div id="emptyMsg">Type a reagent name, press ? and Enter</div>
+      <div id="emptyMsg">???? ?????????? ??????, ? ????? ??? Enter ?????</div>
       <div id="emptyAddBox" style="background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem;width:min(30rem,100%);text-align:left;">
         <div style="font-weight:700;font-size:.95rem;color:var(--pri);margin-bottom:.5rem">???? Reagent ??? ????</div>
         <div class="row2">
@@ -191,7 +186,6 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
           <div id="dNear" class="lasts"></div>
         </div>
       </div>
-
       <div class="grid2">
         <div class="card form" id="formCard">
           <div class="seg">
@@ -218,7 +212,6 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
           <div id="preview" class="preview"></div>
           <button id="save" class="save">Save <small>Enter</small></button>
         </div>
-
         <div class="card">
           <div id="dStats" class="stats"></div>
           <div class="tw"><table id="mTable"></table></div>
@@ -298,21 +291,21 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b> Back</span>
   </div>
 
-<!-- ???? User ??????? modal -->
-<div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
-  <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">???? User ??????</h3><button class="rb" id="userClose">&#10005;</button></div>
-    <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">username ? password ????</div>
-    <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
-    <div class="row2">
-      <label>Department *<input id="nuDept" type="text" placeholder="????: Hematology" autocomplete="off"></label>
-      <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
+  <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
+    <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">???? User ??????</h3><button class="rb" id="userClose">&#10005;</button></div>
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">username ? password ????</div>
+      <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
+      <div class="row2">
+        <label>Department *<input id="nuDept" type="text" placeholder="????: Hematology" autocomplete="off"></label>
+        <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
+      </div>
+      <div class="expHint" id="nuHint"></div>
+      <button class="rb ok" id="nuAdd" style="width:100%">User ???? ????</button>
     </div>
-    <div class="expHint" id="nuHint"></div>
-    <button class="rb ok" id="nuAdd" style="width:100%">User ???? ????</button>
   </div>
 
-<div id="toast" class="toast"></div>
+  <div id="toast" class="toast"></div>
 
 <script type="module">
 const firebaseConfig = {
@@ -334,7 +327,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/[\\&<>\\\\"']/,c=>({&:'&',<:'<',>:'>',":':'"'}[c]));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({&:'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -362,11 +355,11 @@ function parseExp(v){
     if(!(d>=1&&d<=expDim(y,m))) return '';
     return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d; };
   let r;
-  if((r=/^(\\d{4})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{1,2})$/.test(s)))return make(r[1],r[2],r[3]);
-  if((r=/^(\\d{1,2})[\\/\\-.](\\d{1,2})[\\/\\-.](\\d{4})$/.test(s)))return make(r[3],r[2],r[1]);
-  if((r=/^(\\d{4})[\\/\\-.](\\d{1,2})$/.test(s)))return make(r[1],r[2],null);
-  if((r=/^(\\d{1,2})[ \\-\\/.]([A-Za-z]{3,9})[ \\-\\/.,]*(\\d{4})$/.test(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
-  if((r=/^([A-Za-z]{3,9})[ \\-\\/.,]*(\\d{4})$/.test(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()};return b?make(r[2],b,null):'';}
+  if((r=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.test(s)))return make(r[1],r[2],r[3]);
+  if((r=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.test(s)))return make(r[3],r[2],r[1]);
+  if((r=/^(\d{4})[\/\-.](\d{1,2})$/.test(s)))return make(r[1],r[2],null);
+  if((r=/^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.test(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
+  if((r=/^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.test(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()];return b?make(r[2],b,null):'';}
   return '';
 }
 function expDays(iso){ const a=todayIso().split('-'),b=String(iso).split('-'); return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000); }
@@ -379,7 +372,6 @@ function expHintFor(inp,hint){ const v=inp.value.trim(); if(!v){hint.textContent
 
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
 
-/* ---------- Login ---------- */
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const u = $('loginUser').value.trim(), p = $('loginPass').value;
@@ -407,11 +399,9 @@ onAuthStateChanged(auth, async user => {
     $('deptName').textContent = me.department || '--';
     $('whoami').textContent = me.username + ' (' + me.role + ')';
 
-    // Add User ???? ???? admin ????
     if($('userBtn')) $('userBtn').style.display = me.role === 'admin' ? '' : 'none';
 
-    // Populate department dropdowns for both add reagent locations
-    function populateDeptSelect(selectId, inputId) {
+    function populateDeptSelect(selectId) {
       const select = $(selectId);
       if(!select) return;
       select.innerHTML = '';
@@ -419,27 +409,24 @@ onAuthStateChanged(auth, async user => {
         const opt = document.createElement('option');
         opt.value = dpt; opt.textContent = dpt;
         if(me.role !== 'admin') {
-          // Non-admin: only their own department, selected and disabled
           if(dpt === me.department) { opt.selected = true; opt.disabled = true; }
           else opt.disabled = true;
         } else {
-          // Admin: all departments enabled
           if(dpt === me.department) opt.selected = true;
         }
         select.appendChild(opt);
       });
     }
-    populateDeptSelect('nDept', 'nDept');
-    populateDeptSelect('nDeptBottom', 'nDeptBottom');
+    populateDeptSelect('nDept');
+    populateDeptSelect('nDeptBottom');
 
     init();
   }catch(e2){
-    $('loginScreen').style.display='flex'; $('appShell'.style.display='none';
+    $('loginScreen').style.display='flex'; $('appShell').style.display='none';
     $('loginErr').textContent = '???????? ????? ??????: ' + (e2.message||e2);
   }
 });
 
-/* ---------- User ?????? (??? ???? ?????) ---------- */
 $('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
 $('userClose').onclick = () => $('userModal').style.display='none';
 $('nuAdd').onclick = async () => {
@@ -456,7 +443,7 @@ $('nuAdd').onclick = async () => {
     const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js");
     await setDoc(doc(db,'Users',cred.user.uid), { username:name, role:role, department:dept });
     await signOut(secAuth);
-    hint.textContent='???? ????: '+name; hint.className='expHint ok';
+    hint.textContent='?oyle ????: '+name; hint.className='expHint ok';
     toast('User ???? ???? ????: '+name,'ok');
     $('nuName').value=''; $('nuPass').value=''; $('nuDept').value='';
     setTimeout(()=>$('userModal').style.display='none', 700);
@@ -466,9 +453,6 @@ $('nuAdd').onclick = async () => {
   }
 };
 
-/* =====================================================================
-   DATA LOAD
-   ===================================================================== */
 async function loadAll(){
   $('sync').textContent = 'Loading…';
   let q;
@@ -494,9 +478,6 @@ async function loadLots(){
   return s.docs.map(d => ({ id:d.id, ...d.data() }));
 }
 
-/* =====================================================================
-   UI — list / detail
-   ===================================================================== */
 function categories(){ const s=new Set(); INV.forEach(it=>s.add(it.category||'General')); return [...s].sort(); }
 function pillHtml(it){ const st=statusOf(it); return '<div class="pill '+st.cls+'">'+fmt(balOf(it,yearOf(it)))+'</div>'; }
 function buildChips(){
@@ -557,7 +538,7 @@ function renderMonths(){
   [['IN','?? Received',inArr(it)],['OUT','?? Used',outArr(it)]].forEach(r=>{
     h+='<tr><td class="rl">'+r[1]+'</td>';
     for(let i=0;i<12;i++){ const v=r[2][i];
-      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'\" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
+      h+='<td data-k="'+r[0]+'" data-m="'+(i+1)+'" class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'·')+'</td>'; }
     h+='</tr>'; });
   $('mTable').innerHTML=h;
 }
@@ -568,7 +549,7 @@ function renderExpiry(it){
   else if(e.unassigned>0) h+='<span class="ex none">'+fmt(e.unassigned)+' ??? ?????? ?????</span>';
   $('dExp').innerHTML=h;
   const n=e.nearest;
-  if(n){ $('dNear').textContent='??????: '+expWord(n.days); $('dNear').className='lasts '+expCls(n.days); }
+  if(n){ $('dNear').textContent='?????: '+expWord(n.days); $('dNear').className='lasts '+expCls(n.days); }
   else { $('dNear').textContent=''; $('dNear').className='lasts'; }
 }
 function select(i){
@@ -684,7 +665,6 @@ async function saveEntry(){
   }finally{ busy=false; setSaving(false); }
 }
 
-/* ---------- ???? reagent (??? ???? ?????) ---------- */
 $('nAdd').onclick = async () => {
   const name=$('nName').value.trim(); if(!name){ toast('Reagent ??? ?????','bad'); return; }
   let dept = '';
@@ -694,7 +674,7 @@ $('nAdd').onclick = async () => {
     if(!dept){ toast('Department ???????? ????','bad'); return; }
   } else {
     dept = me.department;
-    if(!dept){ toast('Department ????? ?????','bad'); return; }
+    if(!dept){ toast('Department ?????? ??????','bad'); return; }
   }
   const y=CUR_YEAR;
   try{
@@ -708,12 +688,7 @@ $('nAdd').onclick = async () => {
       createdBy: me.username, createdAt: Timestamp.now()
     });
     toast('Reagent ??? ??????: '+name,'ok');
-    $('nName').value='';$('nPack').value='';$('nUnit'].value='';$('nVendor'].value='';$('nOpening').value='0;
-    if(me.role === 'admin') {
-      // keep selected department
-    } else {
-      // keep fixed department
-    }
+    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
     await loadAll(); buildChips(); renderList(false);
     const idx = INV.findIndex(x=>x.id===ref.id);
     if(idx>=0){ sel = idx; select(idx); }
@@ -722,7 +697,6 @@ $('nAdd').onclick = async () => {
   }
 };
 
-// Bottom add box button (in detail view)
 $('nAddBottom').onclick = async () => {
   const name=$('nName').value.trim(); if(!name){ toast('Reagent ??? ?????','bad'); return; }
   let dept = '';
@@ -732,7 +706,7 @@ $('nAddBottom').onclick = async () => {
     if(!dept){ toast('Department ???????? ????','bad'); return; }
   } else {
     dept = me.department;
-    if(!dept){ toast('Department ????? ?????','bad'); return; }
+    if(!dept){ toast('Department ?????? ??????','bad'); return; }
   }
   const y=CUR_YEAR;
   try{
@@ -746,7 +720,7 @@ $('nAddBottom').onclick = async () => {
       createdBy: me.username, createdAt: Timestamp.now()
     });
     toast('Reagent ??? ??????: '+name,'ok');
-    $('nName').value='';$('nPack'].value='';$('nUnit'].value='';$('nVendor'].value='';$('nOpening'].value='0;
+    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
     await loadAll(); buildChips(); renderList(false);
     const idx = INV.findIndex(x=>x.id===ref.id);
     if(idx>=0){ sel = idx; select(idx); }
@@ -754,9 +728,6 @@ $('nAddBottom').onclick = async () => {
     toast('??? ??? ??????: '+(e2.message||e2),'bad');
   }
 };
-
-// ... rest of the code ...
-
 </script>
 </body>
 </html>
