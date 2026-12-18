@@ -176,6 +176,10 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
         <div class="row2">
           <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
           <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
+          <label>GMMI / Item Code<input id="nGmmi" type="text" autocomplete="off"></label>
+          <label>Consumption (last year)<input id="nConsPrev" type="number" min="0" step="any"></label>
+          <label>Projected consumption (this year)<input id="nProjCurr" type="number" min="0" step="any"></label>
+          <label>Order period note<input id="nOrderPeriod" type="text" placeholder="e.g. Jan-Dec 2027"></label>
         </div>
         <div class="row2">
           <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
@@ -248,6 +252,14 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
               <label>Vendor<input id="nVendorBottom" type="text" autocomplete="off"></label>
             </div>
             <div class="row2">
+              <label>GMMI / Item Code<input id="nGmmiBottom" type="text" autocomplete="off"></label>
+              <label>Consumption (last year)<input id="nConsPrevBottom" type="number" min="0" step="any"></label>
+            </div>
+            <div class="row2">
+              <label>Projected consumption (this year)<input id="nProjCurrBottom" type="number" min="0" step="any"></label>
+              <label>Order period note<input id="nOrderPeriodBottom" type="text" placeholder="e.g. Jan-Dec 2027"></label>
+            </div>
+            <div class="row2">
               <label>Opening (1 Jan)<input id="nOpeningBottom" type="number" step="any" min="0" value="0"></label>
             </div>
             <div class="row2" id="deptRowBottom">
@@ -286,9 +298,12 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <div class="repHead">
       <h3>Order / Requisition</h3>
       <label class="srch">Search reagent<input id="oSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <label style="width:10rem">Order period<input id="oPeriod" type="text" placeholder="e.g. Dec26-Jan27"></label>
       <button class="rb" id="oOnly" title="Only with required qty">Only with qty</button>
+      <button class="rb" id="oRefresh">Refresh</button>
+      <button class="rb" id="oHistory">History</button>
       <button class="rb" id="oClear" title="Empty required quantities">Clear qty</button>
-      <button class="rb ok" id="oPdf">Print / PDF<small>Alt+G</small></button>
+      <button class="rb ok" id="oPdf">Download Requisition CSV</button>
       <button class="rb" id="oBack">Back<small>Esc</small></button>
     </div>
     <div class="vch" id="oVendors"></div>
@@ -300,6 +315,9 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <div class="repHead">
       <h3>Expiry overview</h3>
       <label class="srch">Search reagent<input id="xSearch" type="text" placeholder="e.g. glucose" autocomplete="off" spellcheck="false"></label>
+      <label style="width:9rem">Period<select id="xPeriod"><option value="all">All expiry</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="custom">Custom date range</option></select></label>
+      <label>From<input id="xFrom" type="date"></label><label>To<input id="xTo" type="date"></label>
+      <button class="rb" id="xShow">Show</button><button class="rb ok" id="xExport">Export CSV</button>
       <button class="rb" id="xBack">Back<small>Esc</small></button>
     </div>
     <div class="vch" id="xFilters"></div>
@@ -340,10 +358,13 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
       <label>Pack size<input id="erPack"></label><label>Pack Price<input id="erPackPrice" type="number" min="0" step="any"></label>
       <label>Unit<input id="erUnit"></label><label>Vendor<input id="erVendor"></label>
       <label>Department<select id="erDept"></select></label><label>Opening Stock (current year)<input id="erOpening" type="number" step="any"></label>
+      <label>GMMI / Item Code<input id="erGmmi"></label><label>Consumption (last year)<input id="erConsPrev" type="number" min="0" step="any"></label>
+      <label>Projected consumption (this year)<input id="erProjCurr" type="number" min="0" step="any"></label><label>Order period note<input id="erOrderPeriod"></label>
     </div><div id="erHint" class="expHint"></div><div class="mf"><button class="rb pri" id="erSave" type="button">Save Changes</button><button class="rb" id="erCancel" type="button">Cancel</button></div>
   </div>
 </div>
 
+<div id="orderHistoryModal" class="modal" style="display:none"><div class="mbox"><div class="mh"><h3>Requisition History</h3><button class="rb" id="oHistoryClose">Close</button></div><div id="orderHistoryList"></div></div></div>
 <div id="toast" class="toast"></div>
 
 <script type="module">
@@ -582,8 +603,9 @@ async function loadReport(){
   catch(e){$('rSum').textContent='Report error: '+e.message;}
 }
 function renderReportTable(){const term=$('rSearch').value.trim().toLowerCase();const rows=REP_ENTRIES.filter(x=>(x.reagentName+' '+(x.remark||'')).toLowerCase().includes(term));$('rSum').textContent=rows.length+' records · Total quantity: '+fmt(rows.reduce((a,x)=>a+Number(x.qty||0),0));$('rTable').innerHTML='<tr><th>Date</th><th>Reagent</th><th>Qty</th><th>Month</th><th>Remark</th><th>By</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.date||'')+'</td><td class="l">'+esc(x.reagentName||'')+'</td><td>'+fmt(x.qty)+'</td><td>'+esc(MONTHS[(x.month||1)-1]||'')+' '+esc(x.year||'')+'</td><td>'+esc(x.remark||'')+'</td><td>'+esc(x.createdBy||'')+'</td></tr>').join('');}
-function renderOrder(){const term=$('oSearch').value.trim().toLowerCase();const rows=INV.filter(x=>(x.name+' '+x.category+' '+x.vendor).toLowerCase().includes(term));$('oSum').textContent=rows.length+' reagents';$('oTable').innerHTML='<tr><th>Reagent</th><th>Category</th><th>Balance</th><th>Vendor</th><th>Required Qty</th></tr>'+rows.map(x=>'<tr><td class="l">'+esc(x.name)+'</td><td>'+esc(x.category)+'</td><td>'+fmt(balOf(x,CUR_YEAR))+'</td><td>'+esc(x.vendor)+'</td><td><input class="oq" type="number" min="0" step="any" data-id="'+esc(x.id)+'" value="'+Number((x.reqQty||{})[String(CUR_YEAR)]||0)+'"></td></tr>').join('');$('oTable').querySelectorAll('input[data-id]').forEach(inp=>inp.onchange=async()=>{const it=INV.find(x=>x.id===inp.dataset.id);if(!it)return;try{const qv={...(it.reqQty||{}),[String(CUR_YEAR)]:Number(inp.value)||0};await updateDoc(doc(db,'reagents',it.id),{reqQty:qv});it.reqQty=qv;inp.classList.add('saved');}catch(e){toast('Could not save quantity: '+e.message,'bad');}});}
-function renderExpiryOverview(){const term=$('xSearch').value.trim().toLowerCase();const rows=INV.filter(x=>(x.name+' '+x.category).toLowerCase().includes(term));$('xSum').textContent=rows.length+' reagents';$('xTable').innerHTML='<tr><th>Reagent</th><th>Lot No</th><th>Expiry</th><th>Remaining</th><th>Status</th></tr>'+rows.flatMap(x=>{const ls=lotsOf(x);return ls.length?ls.map(l=>'<tr><td class="l">'+esc(x.name)+'</td><td>'+esc(l.lotNo||'—')+'</td><td>'+expFmt(l.expiry)+'</td><td>'+fmt(l.remaining)+'</td><td>'+expWord(expDays(l.expiry))+'</td></tr>'):[ '<tr><td class="l">'+esc(x.name)+'</td><td>—</td><td>—</td><td>—</td><td>No expiry data</td></tr>' ];}).join('');}
+function renderOrder(){ if(typeof renderOrderEnhanced==='function') return renderOrderEnhanced(); }
+function renderExpiryOverview(){ if(typeof renderExpiryEnhanced==='function') return renderExpiryEnhanced(); }
+
 
 async function loadDepartments(){
   try{
@@ -604,9 +626,9 @@ $('deptClose').onclick=()=>$('deptModal').style.display='none';
 $('deptAdd').onclick=async()=>{const name=$('deptNewName').value.trim();if(name.length<2){$('deptHint').textContent='Enter a valid department name.';return;}if(DEPARTMENT_LIST.some(x=>x.toLowerCase()===name.toLowerCase())){$('deptHint').textContent='Department already exists.';return;}try{const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString(36);await setDoc(doc(db,'departments',id),{name,createdAt:Timestamp.now(),createdBy:me.username});$('deptNewName').value='';await loadDepartments();populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');renderDeptManager();$('deptHint').textContent='Department added.';toast('Department added','ok');}catch(e){$('deptHint').textContent='Could not add: '+e.message;}};
 $('deptList').addEventListener('click',async e=>{const b=e.target.closest('.deptDelete');if(!b)return;const id=b.dataset.id,name=b.dataset.name;if(!id){toast('This department is not yet stored in Firestore. Refresh and try again.','bad');return;}if(!confirm('Delete department "'+name+'"?'))return;try{const rq=await getDocs(query(collection(db,'reagents'),where('department','==',name)));const uq=await getDocs(query(collection(db,'Users'),where('department','==',name)));if(!rq.empty||!uq.empty){$('deptHint').textContent='Cannot delete: this department is assigned to '+rq.size+' reagent(s) and '+uq.size+' user(s).';return;}await deleteDoc(doc(db,'departments',id));await loadDepartments();populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');renderDeptManager();$('deptHint').textContent='Department deleted.';toast('Department deleted','ok');}catch(err){$('deptHint').textContent='Delete failed: '+err.message;}});
 
-$('editReagentBtn').onclick=()=>{const it=INV[sel];if(!it||me.role!=='admin')return;$('erName').value=it.name||'';$('erInstrument').value=it.category||'';$('erPack').value=it.pack||'';$('erPackPrice').value=it.packPrice||'';$('erUnit').value=it.unit||'';$('erVendor').value=it.vendor||'';$('erDept').value=it.department||'';$('erOpening').value=openingOf(it,CUR_YEAR);$('erHint').textContent='';$('reagentModalTitle').textContent='Edit Reagent';$('reagentModal').style.display='flex';};
+$('editReagentBtn').onclick=()=>{const it=INV[sel];if(!it||me.role!=='admin')return;$('erName').value=it.name||'';$('erInstrument').value=it.category||'';$('erPack').value=it.pack||'';$('erPackPrice').value=it.packPrice||'';$('erUnit').value=it.unit||'';$('erVendor').value=it.vendor||'';$('erDept').value=it.department||'';$('erOpening').value=openingOf(it,CUR_YEAR);$('erGmmi').value=it.gmmi||'';$('erConsPrev').value=it.lastYearConsumption||0;$('erProjCurr').value=it.projectedConsumption||0;$('erOrderPeriod').value=it.orderPeriod||'';$('erHint').textContent='';$('reagentModalTitle').textContent='Edit Reagent';$('reagentModal').style.display='flex';};
 $('reagentClose').onclick=$('erCancel').onclick=()=>$('reagentModal').style.display='none';
-$('erSave').onclick=async()=>{const it=INV[sel];if(!it||me.role!=='admin')return;const name=$('erName').value.trim();if(!name){$('erHint').textContent='Reagent name is required.';return;}const opening=Number($('erOpening').value)||0;try{const openingByYear={...(it.openingByYear||it.opening||{}),[String(CUR_YEAR)]:opening};await updateDoc(doc(db,'reagents',it.id),{name,category:$('erInstrument').value.trim()||'General',pack:$('erPack').value.trim(),packPrice:$('erPackPrice').value.trim(),unit:$('erUnit').value.trim(),vendor:$('erVendor').value.trim(),department:$('erDept').value,openingByYear});$('reagentModal').style.display='none';await loadAll();buildChips();sel=INV.findIndex(x=>x.id===it.id);renderList(false);if(sel>=0)select(sel);toast('Reagent updated','ok');}catch(e){$('erHint').textContent='Save failed: '+e.message;}};
+$('erSave').onclick=async()=>{const it=INV[sel];if(!it||me.role!=='admin')return;const name=$('erName').value.trim();if(!name){$('erHint').textContent='Reagent name is required.';return;}const opening=Number($('erOpening').value)||0;try{const openingByYear={...(it.openingByYear||it.opening||{}),[String(CUR_YEAR)]:opening};await updateDoc(doc(db,'reagents',it.id),{name,category:$('erInstrument').value.trim()||'General',pack:$('erPack').value.trim(),packPrice:$('erPackPrice').value.trim(),unit:$('erUnit').value.trim(),vendor:$('erVendor').value.trim(),department:$('erDept').value,gmmi:$('erGmmi').value.trim(),lastYearConsumption:Number($('erConsPrev').value)||0,projectedConsumption:Number($('erProjCurr').value)||0,orderPeriod:$('erOrderPeriod').value.trim(),openingByYear});$('reagentModal').style.display='none';await loadAll();buildChips();sel=INV.findIndex(x=>x.id===it.id);renderList(false);if(sel>=0)select(sel);toast('Reagent updated','ok');}catch(e){$('erHint').textContent='Save failed: '+e.message;}};
 $('deleteReagentBtn').onclick=async()=>{const it=INV[sel];if(!it||me.role!=='admin')return;if(!confirm('Delete reagent "'+it.name+'"? Its stock and lot records will be removed. Historical entry records will remain for reports.'))return;try{const ls=await getDocs(query(collection(db,'expiryLots'),where('reagentId','==',it.id)));const batch=writeBatch(db);ls.docs.forEach(d=>batch.delete(d.ref));batch.delete(doc(db,'reagents',it.id));await batch.commit();await loadAll();buildChips();sel=-1;selId=null;$('detail').style.display='none';$('empty').style.display='flex';renderList();if(INV.length)select(0);toast('Reagent deleted','ok');}catch(e){toast('Delete failed: '+e.message,'bad');}};
 
 function printStockPdf(){
@@ -647,7 +669,7 @@ onAuthStateChanged(auth, async user => {
 
     if($('userBtn')) $('userBtn').style.display = me.role === 'admin' ? '' : 'none';
 
-    init();
+    init().then(()=>initOrderExpiryEnhancements()).catch(err=>toast('Initialization failed: '+err.message,'bad'));
   }catch(e2){
     $('loginScreen').style.display='flex'; $('appShell').style.display='none';
     $('loginErr').textContent = 'Error reading profile: ' + (e2.message||e2);
@@ -690,7 +712,7 @@ async function loadAll(){
   const [rs, ls] = await Promise.all([ getDocs(q), loadLots() ]);
   INV = rs.docs.map(d => { const x=d.data(); return {
     id:d.id, department:x.department||'', category:x.category||'', name:x.name||'', pack:x.pack||'',
-    unit:x.unit||'', vendor:x.vendor||'', packPrice:x.packPrice||'', catLog:x.catLog||'', price:x.price||'', sl:x.sl||'',
+    unit:x.unit||'', vendor:x.vendor||'', packPrice:x.packPrice||'', catLog:x.catLog||'', price:x.price||'', sl:x.sl||'', gmmi:x.gmmi||'', lastYearConsumption:x.lastYearConsumption||0, projectedConsumption:x.projectedConsumption||0, orderPeriod:x.orderPeriod||'', lastPurchaseDate:x.lastPurchaseDate||'',
     opening:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{}, months:x.months||{}
   };});
   LOTS = ls;
@@ -854,7 +876,9 @@ async function saveEntry(){
     months[key][field] = months[key][field] || {};
     months[key][field][String(m)] = Math.round(((months[key][field][String(m)]||0)+q)*10000)/10000;
     const ref = doc(db,'reagents',it.id);
-    await updateDoc(ref,{ months });
+    const reagentPatch={ months };
+    if(kind==='IN') reagentPatch.lastPurchaseDate=dateVal;
+    await updateDoc(ref,reagentPatch);
 
     await addDoc(collection(db,'entries'),{
       department: it.department, reagentId: it.id, reagentName: it.name, category: it.category||'',
@@ -915,16 +939,98 @@ async function addReagentFrom(which){
     const ref=await addDoc(collection(db,'reagents'),{
       department:dept, category:val('nTab').trim()||'General', name,
       pack:val('nPack').trim(), packPrice:val('nPackPrice').trim(), unit:val('nUnit').trim(), vendor:val('nVendor').trim(),
+      gmmi:val('nGmmi').trim(), lastYearConsumption:Number(val('nConsPrev'))||0, projectedConsumption:Number(val('nProjCurr'))||0, orderPeriod:val('nOrderPeriod').trim(),
       catLog:'', price:'', openingByYear:{[String(y)]:Number(val('nOpening'))||0},
       inM:{}, outM:{}, months:{}, reqQty:'', createdBy:me.username, createdAt:Timestamp.now()
     });
-    ['nName','nTab','nPack','nPackPrice','nUnit','nVendor'].forEach(id=>$(id+suffix).value='');
+    ['nName','nTab','nPack','nPackPrice','nUnit','nVendor','nGmmi','nConsPrev','nProjCurr','nOrderPeriod'].forEach(id=>{const el=$(id+suffix);if(el)el.value='';});
     $( 'nOpening'+suffix ).value='0';
     await loadAll(); buildChips(); renderList(false);
     const idx=INV.findIndex(x=>x.id===ref.id);
     if(idx>=0) select(idx);
     toast('Reagent added: '+name,'ok');
   }catch(e){ toast('Could not add: '+(e.message||e),'bad'); }
+}
+
+
+// ---------- Enhanced requisition + expiry filters ----------
+let ORDER_ENTRIES=[];
+let orderHistoryCache=[];
+function orderYearTotals(it,year,kind){
+  const yr=(it.months||{})[String(year)]||{};
+  const obj=(kind==='IN'?yr.in:yr.out)||{};
+  return Object.values(obj).reduce((a,v)=>a+(Number(v)||0),0);
+}
+function orderVendorKeys(){return [...new Set(INV.map(x=>String(x.vendor||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));}
+function orderReq(it){const q=it.reqQty||{};return Number(q[String(CUR_YEAR)]||0);}
+function renderOrderEnhanced(){
+  const term=($('oSearch').value||'').trim().toLowerCase();
+  const vendor=window.__orderVendor||'ALL';
+  let rows=INV.filter(it=>{
+    const hay=[it.name,it.category,it.vendor,it.gmmi].join(' ').toLowerCase();
+    return (!term||hay.includes(term))&&(vendor==='ALL'||(vendor==='__NONE__'?!it.vendor:it.vendor===vendor))&&(!$('oOnly').classList.contains('pri')||orderReq(it)>0);
+  });
+  const vendors=orderVendorKeys();
+  $('oVendors').innerHTML='<span class="chip '+(vendor==='ALL'?'on':'')+'" data-v="ALL">All · '+INV.length+'</span>'+vendors.map(v=>'<span class="chip '+(vendor===v?'on':'')+'" data-v="'+esc(v)+'">'+esc(v)+' · '+INV.filter(x=>x.vendor===v).length+'</span>').join('')+ (INV.some(x=>!x.vendor)?'<span class="chip '+(vendor==='__NONE__'?'on':'')+'" data-v="__NONE__">(no vendor)</span>':'');
+  const prevYear=CUR_YEAR-1;
+  let totalReq=0;
+  const html=rows.map((it,i)=>{
+    const req=orderReq(it);totalReq+=req;
+    const cons=Number(it.lastYearConsumption)||orderYearTotals(it,prevYear,'OUT');
+    const proj=Number(it.projectedConsumption)||0;
+    const purchased=orderYearTotals(it,CUR_YEAR,'IN');
+    const consumed=orderYearTotals(it,CUR_YEAR,'OUT');
+    const open=Number(openingOf(it,CUR_YEAR))||0;
+    const balance=balOf(it,CUR_YEAR);
+    return '<tr class="'+(req>0?'hasq':'')+'"><td>'+(i+1)+'</td><td class="l">'+esc(it.name)+'<div class="sub">'+esc(it.category||'')+(it.gmmi?' · '+esc(it.gmmi):'')+'</div></td><td class="l">'+esc(it.vendor||'—')+'</td><td>'+fmt(cons)+'</td><td>'+fmt(proj)+'</td><td>'+fmt(open)+'</td><td>'+fmt(purchased)+'</td><td>'+fmt(consumed)+'</td><td>'+esc(it.lastPurchaseDate||'—')+'</td><td class="'+(balance<=0?'bad':'')+'">'+fmt(balance)+'</td><td><input class="oq" type="number" min="0" step="any" data-id="'+esc(it.id)+'" value="'+req+'"></td></tr>';
+  }).join('');
+  $('oTable').innerHTML='<tr><th>SL</th><th>Reagent</th><th>Vendor</th><th>Cons. '+prevYear+'</th><th>Proj. '+CUR_YEAR+'</th><th>Stock 1 Jan</th><th>Purchased</th><th>Consumed</th><th>Last purchase</th><th>Present stock</th><th>Required qty</th></tr>'+(html||'<tr><td colspan="11" class="none">No matching reagent</td></tr>');
+  $('oSum').textContent=rows.length+' reagents · '+rows.filter(x=>orderReq(x)>0).length+' with required qty · Total required: '+fmt(totalReq)+( $('oPeriod').value?' · Period: '+$('oPeriod').value:'');
+  $('oTable').querySelectorAll('input.oq').forEach(inp=>inp.onchange=async()=>{const it=INV.find(x=>x.id===inp.dataset.id);if(!it)return;const v=Math.max(0,Number(inp.value)||0);const qv={...(it.reqQty||{}),[String(CUR_YEAR)]:v};inp.classList.add('saving');try{await updateDoc(doc(db,'reagents',it.id),{reqQty:qv});it.reqQty=qv;inp.classList.remove('saving');inp.classList.add('saved');}catch(e){inp.classList.remove('saving');toast('Required quantity save failed: '+e.message,'bad');}});
+}
+function exportOrderCsv(){
+  const rows=[['SL','Reagent','Instrument','Vendor','GMMI','Consumption '+(CUR_YEAR-1),'Projected '+CUR_YEAR,'Stock 1 Jan','Purchased','Consumed','Last purchase','Present stock','Required qty']];
+  INV.filter(it=>{const t=($('oSearch').value||'').trim().toLowerCase();const v=window.__orderVendor||'ALL';const okText=!t||[it.name,it.category,it.vendor,it.gmmi].join(' ').toLowerCase().includes(t);return okText&&(v==='ALL'||(v==='__NONE__'?!it.vendor:it.vendor===v))&&(!$('oOnly').classList.contains('pri')||orderReq(it)>0);}).forEach((it,i)=>rows.push([i+1,it.name,it.category,it.vendor,it.gmmi,Number(it.lastYearConsumption)||orderYearTotals(it,CUR_YEAR-1,'OUT'),it.projectedConsumption,openingOf(it,CUR_YEAR),orderYearTotals(it,CUR_YEAR,'IN'),orderYearTotals(it,CUR_YEAR,'OUT'),it.lastPurchaseDate,balOf(it,CUR_YEAR),orderReq(it)]));
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Requisition_'+CUR_YEAR+'.csv';a.click();URL.revokeObjectURL(a.href);
+}
+async function saveOrderHistory(){
+  const items=INV.filter(it=>orderReq(it)>0).map(it=>({reagentId:it.id,name:it.name,vendor:it.vendor||'',qty:orderReq(it),balance:balOf(it,CUR_YEAR)}));
+  if(!items.length){toast('No required quantities to save in history','bad');return;}
+  try{await addDoc(collection(db,'requisitionHistory'),{department:me.department,createdBy:me.username,createdAt:Timestamp.now(),period:$('oPeriod').value||'',items,total:items.reduce((a,x)=>a+x.qty,0)});toast('Requisition history saved','ok');await showOrderHistory();}catch(e){toast('History save failed: '+e.message,'bad');}
+}
+async function showOrderHistory(){
+  try{let q=me.role==='admin'&&me.department==='super-admin'?collection(db,'requisitionHistory'):query(collection(db,'requisitionHistory'),where('department','==',me.department));const snap=await getDocs(q);orderHistoryCache=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    $('orderHistoryList').innerHTML=orderHistoryCache.length?orderHistoryCache.map(h=>'<div class="rq"><div class="rqh"><b>'+new Date((h.createdAt?.seconds||0)*1000).toLocaleString()+'</b> · '+esc(h.period||'')+' · '+esc(h.createdBy||'')+' · '+(h.items||[]).length+' items · Total '+fmt(h.total)+'</div><div class="rqb" style="display:block"><table><tr><th>Reagent</th><th>Vendor</th><th>Required</th><th>Stock</th></tr>'+(h.items||[]).map(i=>'<tr><td class="l">'+esc(i.name)+'</td><td>'+esc(i.vendor)+'</td><td>'+fmt(i.qty)+'</td><td>'+fmt(i.balance)+'</td></tr>').join('')+'</table></div></div>').join(''):'<div class="none">No requisition history found.</div>';
+    $('orderHistoryModal').style.display='flex';
+  }catch(e){toast('Could not load history: '+e.message,'bad');}
+}
+function dateRangeForExpiry(mode){const d=new Date();const from=todayIso();const toDate=new Date(d);if(mode==='daily'){}else if(mode==='weekly'){toDate.setDate(toDate.getDate()+7);}else if(mode==='monthly'){toDate.setDate(toDate.getDate()+30);}else return {from:'',to:''};return {from,to:toDate.toISOString().slice(0,10)};}
+function renderExpiryEnhanced(){
+  const term=($('xSearch').value||'').trim().toLowerCase();const mode=$('xPeriod').value||'all';let from=$('xFrom').value,to=$('xTo').value;
+  if(mode==='daily'||mode==='weekly'||mode==='monthly'){const r=dateRangeForExpiry(mode);from=r.from;to=r.to;$('xFrom').value=from;$('xTo').value=to;}
+  let rows=[];INV.forEach(it=>{if(term&&!(it.name+' '+it.category+' '+it.vendor).toLowerCase().includes(term))return;lotsOf(it).forEach(l=>{const d=String(l.expiry||'');if(from&&d<from)return;if(to&&d>to)return;rows.push({it,l,days:expDays(d)});});});
+  rows.sort((a,b)=>String(a.l.expiry).localeCompare(String(b.l.expiry)));
+  $('xSum').textContent=rows.length+' expiry lots · '+rows.filter(x=>x.days<0).length+' expired · '+rows.filter(x=>x.days>=0&&x.days<=30).length+' expiring within 30 days';
+  $('xTable').innerHTML='<tr><th>SL</th><th>Reagent</th><th>Instrument</th><th>Vendor</th><th>Lot No</th><th>Expiry</th><th>Remaining</th><th>Status</th><th>Days</th></tr>'+(rows.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="l">'+esc(x.it.name)+'</td><td>'+esc(x.it.category)+'</td><td>'+esc(x.it.vendor)+'</td><td>'+esc(x.l.lotNo||'—')+'</td><td>'+expFmt(x.l.expiry)+'</td><td>'+fmt(x.l.remaining)+'</td><td>'+expWord(x.days)+'</td><td>'+x.days+'</td></tr>').join('')||'<tr><td colspan="9" class="none">No expiry lots match this period.</td></tr>');
+}
+function exportExpiryCsv(){const rows=[['Reagent','Instrument','Vendor','Lot No','Expiry','Remaining','Days left']];INV.forEach(it=>lotsOf(it).forEach(l=>{const d=expDays(l.expiry);rows.push([it.name,it.category,it.vendor,l.lotNo,l.expiry,l.remaining,d]);}));const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Expiry_Report.csv';a.click();URL.revokeObjectURL(a.href);}
+function initOrderExpiryEnhancements(){
+  $('oPeriod').value='Dec'+String(CUR_YEAR).slice(-2)+'-Jan'+String(CUR_YEAR+1).slice(-2);
+  $('oVendors').addEventListener('click',e=>{const c=e.target.closest('[data-v]');if(!c)return;window.__orderVendor=c.dataset.v;renderOrderEnhanced();});
+  $('oSearch').addEventListener('input',renderOrderEnhanced);
+  $('oOnly').onclick=()=>{$('oOnly').classList.toggle('pri');renderOrderEnhanced();};
+  $('oRefresh').onclick=async()=>{try{await loadAll();renderOrderEnhanced();toast('Order data refreshed','ok');}catch(e){toast('Refresh failed: '+e.message,'bad');}};
+  $('oClear').onclick=async()=>{if(!confirm('Clear all required quantities for this department?'))return;try{const batch=writeBatch(db);INV.forEach(it=>batch.update(doc(db,'reagents',it.id),{reqQty:{}}));await batch.commit();INV.forEach(it=>it.reqQty={});renderOrderEnhanced();toast('Required quantities cleared','ok');}catch(e){toast('Clear failed: '+e.message,'bad');}};
+  $('oPdf').onclick=exportOrderCsv;
+  $('oHistory').onclick=saveOrderHistory;
+  $('oHistoryClose').onclick=()=>$('orderHistoryModal').style.display='none';
+  $('xSearch').addEventListener('input',renderExpiryEnhanced);
+  $('xPeriod').onchange=()=>{const mode=$('xPeriod').value;if(mode==='custom'){$('xFrom').focus();return;}renderExpiryEnhanced();};
+  $('xShow').onclick=renderExpiryEnhanced;$('xExport').onclick=exportExpiryCsv;
+  $('xFrom').onchange=()=>{$('xPeriod').value='custom';};$('xTo').onchange=()=>{$('xPeriod').value='custom';};
+  $('xFrom').value=todayIso();$('xTo').value=todayIso();
+  renderOrderEnhanced();renderExpiryEnhanced();
 }
 
 </script>
