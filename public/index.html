@@ -112,6 +112,49 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .adminReagentActions{display:flex;gap:6px;flex-wrap:wrap;margin:.35rem 0}.adminReagentActions button{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;color:var(--ink);font-weight:700;cursor:pointer}.adminReagentActions .danger{color:var(--bad);border-color:#f1b8b8}
 @media print{.noPrint{display:none!important}}
 
+
+/* Polished department management dialog */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,18,38,.58);backdrop-filter:blur(7px)}
+.mbox{width:min(560px,100%);max-height:min(82vh,760px);overflow:auto;background:#fff;border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:22px;box-shadow:0 28px 90px rgba(2,8,23,.32)}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e8edf5}
+.mh h3{margin:0;font-size:1.18rem;letter-spacing:-.02em;color:#17243a}
+#deptModal .mbox{background:linear-gradient(180deg,#f8fbff 0,#fff 170px);}
+#deptModal .deptIntro{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:14px;border-radius:15px;background:linear-gradient(120deg,#eaf2ff,#effaf5);color:#36516f;font-size:.86rem}
+#deptModal .deptMark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#2457c5;color:white;font-size:1.15rem;font-weight:800;flex:none}
+#deptModal .deptAddRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;padding:14px;background:#fff;border:1px solid #e5ebf4;border-radius:16px;box-shadow:0 5px 18px rgba(20,45,90,.05)}
+#deptModal .deptAddRow label{font-size:.76rem;color:#52647c}
+#deptModal input{height:42px;border:1.5px solid #d7e0ed;border-radius:11px;padding:8px 12px;font-size:.92rem}
+#deptAdd{height:42px;padding:0 18px;border-radius:11px;white-space:nowrap;box-shadow:0 5px 12px rgba(44,95,209,.2)}
+#deptList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px!important}
+#deptList .deptCard{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 12px;background:#fff;border:1px solid #e7edf5;border-radius:13px;transition:.18s}
+#deptList .deptCard:hover{border-color:#b9cafa;box-shadow:0 5px 15px rgba(35,75,150,.07);transform:translateY(-1px)}
+#deptList .deptIcon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#edf3ff;color:#315fc0;font-weight:800;flex:none}
+#deptList .deptName{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:.84rem;color:#26364e}
+#deptList .deptDelete{border:1px solid #f1d1d1;background:#fff7f7;color:#b83232;border-radius:9px;padding:6px 9px;font-size:.73rem;font-weight:700;cursor:pointer}
+#deptList .deptDelete:hover{background:#feecec}
+#deptList .deptDelete:disabled{opacity:.45;cursor:not-allowed}
+#deptHint{margin:12px 2px 0;min-height:20px;padding:0 2px;font-size:.8rem}
+.bar button#deptBtn{background:linear-gradient(135deg,#315fc0,#24478e);border:1px solid #7899dc;box-shadow:0 3px 10px rgba(0,0,0,.12);font-weight:700;padding:7px 12px;border-radius:9px}
+.bar button#deptBtn:hover{filter:brightness(1.12)}
+@media(max-width:600px){#deptList{grid-template-columns:1fr}#deptModal .deptAddRow{grid-template-columns:1fr}#deptAdd{width:100%}.mbox{padding:16px;border-radius:17px}}
+
+
+/* Modern user creation form and required department selector */
+#userModal{backdrop-filter:blur(7px);background:rgba(13,25,45,.62)!important}
+#userModal>.userBox{width:min(480px,100%);padding:0!important;border:1px solid #e4eaf3;box-shadow:0 24px 80px rgba(8,25,55,.28);overflow:hidden}
+#userModal .userHead{padding:19px 22px;background:linear-gradient(125deg,#1e3a65,#315fc0);color:#fff}
+#userModal .userHead h3{font-size:1.12rem}
+#userModal .userHead p{margin:5px 0 0;color:#d9e6ff;font-size:.8rem}
+#userModal .userBody{padding:20px 22px}
+#userModal .userBody label{display:flex;flex-direction:column;gap:7px;font-size:.8rem;font-weight:650;color:#43536a}
+#userModal .userBody input,#userModal .userBody select{width:100%;height:43px;padding:9px 11px;border:1.5px solid #d8e1ee;border-radius:11px;background:#fff;color:#1b2735;font:inherit}
+#userModal .userBody input:focus,#userModal .userBody select:focus{outline:0;border-color:#376bd0;box-shadow:0 0 0 3px rgba(55,107,208,.12)}
+#nuDept{font-weight:650;background:#f8fbff!important}
+#nuDept:invalid{border-color:#e4a1a1}
+#userModal .userFoot{padding:0 22px 20px}
+#nuAdd{min-height:44px;border-radius:11px;font-weight:750}
+@media(max-width:520px){#userModal .userBody .row2{grid-template-columns:1fr!important}}
+
 </style>
 </head>
 <body>
@@ -330,25 +373,27 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b> Back</span>
   </div>
 
-  <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
-    <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">Create new User</h3><button class="rb" id="userClose">×</button></div>
-      <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">Enter username and password.</div>
-      <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
-      <div class="row2">
-        <label>Department *<input id="nuDept" type="text" placeholder="e.g. Hematology" autocomplete="off"></label>
-        <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
+  <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;padding:.8rem">
+    <div class="userBox" style="background:#fff;border-radius:18px;width:min(480px,100%)">
+      <div class="userHead" style="display:flex;justify-content:space-between;align-items:center"><div><h3 style="margin:0">Create New User</h3><p>Create an account and assign a department.</p></div><button class="rb" id="userClose" type="button" aria-label="Close">×</button></div>
+      <div class="userBody">
+        <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off" placeholder="Enter username"></label><label>Password *<input id="nuPass" type="password" autocomplete="new-password" placeholder="Minimum 6 characters"></label></div>
+        <div class="row2" style="margin-top:13px">
+          <label>Department *<select id="nuDept" required><option value="">Loading departments…</option></select></label>
+          <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">Admin</option></select></label>
+        </div>
+        <div class="expHint" id="nuHint" role="status" aria-live="polite" style="margin-top:12px"></div>
       </div>
-      <div class="expHint" id="nuHint"></div>
-      <button class="rb ok" id="nuAdd" style="width:100%">Create User</button>
+      <div class="userFoot"><button class="rb ok" id="nuAdd" style="width:100%" type="button">Create User</button></div>
     </div>
   </div>
 
   
 <div id="deptModal" class="modal" style="display:none">
-  <div class="mbox"><div class="mh"><h3>Department Management</h3><button class="rb" id="deptClose">Close</button></div>
-    <div class="row2"><label>New Department Name<input id="deptNewName" placeholder="e.g. Clinical Pathology"></label><button class="rb pri" id="deptAdd" type="button">Add Department</button></div>
-    <div id="deptList" style="margin-top:12px"></div><div id="deptHint" class="expHint"></div>
+  <div class="mbox"><div class="mh"><h3>Department Management</h3><button class="rb" id="deptClose" type="button">Close</button></div>
+    <div class="deptIntro"><div class="deptMark">D</div><div><b>Manage laboratory departments</b><br><span>Departments are shared across reagent and user records.</span></div></div>
+    <div class="deptAddRow"><label>New Department Name<input id="deptNewName" placeholder="e.g. Clinical Pathology" autocomplete="off"></label><button class="rb pri" id="deptAdd" type="button">+ Add Department</button></div>
+    <div id="deptList"></div><div id="deptHint" class="expHint" role="status" aria-live="polite"></div>
   </div>
 </div>
 <div id="reagentModal" class="modal" style="display:none">
@@ -570,8 +615,7 @@ async function init(){
   $('xSearch').oninput=renderExpiryOverview;
   $('userBtn').style.display=me.role==='admin'?'':'none';
   $('deptBtn').style.display=me.role==='admin'?'':'none';
-  await loadDepartments();
-  populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');
+  await refreshDepartmentControls();
   loadAll().then(()=>{buildChips();renderList();setKind('OUT');$('emptyAddBox').style.display='none';if(INV.length)select(0);else{$('empty').style.display='flex';$('detail').style.display='none';}applyPanes();}).catch(e=>toast('Loading failed: '+e.message,'bad'));
   document.addEventListener('keydown',e=>{
     if(e.altKey && e.key.toLowerCase()==='u'){setKind('OUT');return;}
@@ -609,22 +653,98 @@ function renderExpiryOverview(){ if(typeof renderExpiryEnhanced==='function') re
 
 async function loadDepartments(){
   try{
-    let snap=await getDocs(collection(db,'departments'));
+    const snap=await getDocs(collection(db,'departments'));
     if(snap.empty){
-      for(const name of DEPARTMENT_LIST){const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-');await setDoc(doc(db,'departments',id),{name});}
-      snap=await getDocs(collection(db,'departments'));
+      // Seed the standard list once, so built-in departments are also manageable.
+      const batch=writeBatch(db);
+      for(const name of DEPARTMENT_LIST){
+        const id='dept-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+        batch.set(doc(db,'departments',id),{name,createdAt:Timestamp.now(),createdBy:'system'});
+      }
+      await batch.commit();
+      const seeded=await getDocs(collection(db,'departments'));
+      DEPT_DOCS=seeded.docs.map(d=>({id:d.id,name:d.data().name||d.id}));
+    }else{
+      DEPT_DOCS=snap.docs.map(d=>({id:d.id,name:d.data().name||d.id}));
     }
-    DEPT_DOCS=snap.docs.map(d=>({id:d.id,name:d.data().name||d.id})).sort((a,b)=>a.name.localeCompare(b.name));
+    DEPT_DOCS.sort((a,b)=>a.name.localeCompare(b.name));
     DEPARTMENT_LIST=DEPT_DOCS.map(x=>x.name);
-  }catch(e){ console.warn('Department collection unavailable; using built-in departments.',e); DEPT_DOCS=DEPARTMENT_LIST.map(name=>({id:'',name})); }
+    return true;
+  }catch(e){
+    console.error('Department load failed:',e);
+    DEPT_DOCS=DEPARTMENT_LIST.map(name=>({id:'',name}));
+    $('deptHint') && ($('deptHint').textContent='Department database access failed: '+(e.code||e.message||e)+'. Check Firestore Rules.');
+    return false;
+  }
 }
 function renderDeptManager(){
-  $('deptList').innerHTML=DEPT_DOCS.map(d=>'<div class="exrow"><span class="grow">'+esc(d.name)+'</span><button class="del deptDelete" data-id="'+esc(d.id)+'" data-name="'+esc(d.name)+'" '+(!d.id?'disabled title="Reload after department setup"':'')+'>Delete</button></div>').join('')||'<div class="none">No departments</div>';
+  $('deptList').innerHTML=DEPT_DOCS.map(d=>'<div class="deptCard"><div class="deptIcon">'+esc(d.name.trim().charAt(0).toUpperCase())+'</div><span class="deptName">'+esc(d.name)+'</span><button type="button" class="deptDelete" data-id="'+esc(d.id)+'" data-name="'+esc(d.name)+'" '+(!d.id?'disabled title="Department is not saved in Firestore"':'')+'>Delete</button></div>').join('')||'<div class="none">No departments have been added.</div>';
 }
-$('deptBtn').onclick=async()=>{await loadDepartments();populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');renderDeptManager();$('deptHint').textContent='';$('deptModal').style.display='flex';};
+async function refreshDepartmentControls(){
+  const loaded=await loadDepartments();
+  populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');
+  // Always populate user assignment from the live Firestore department master.
+  const userDept=$('nuDept');
+  if(userDept && userDept.tagName==='SELECT'){
+    const previous=userDept.value;
+    userDept.innerHTML='<option value="">-- Select a department --</option>'+DEPT_DOCS.filter(d=>d.id).map(d=>'<option value="'+esc(d.name)+'">'+esc(d.name)+'</option>').join('');
+    if(DEPARTMENT_LIST.includes(previous))userDept.value=previous;
+    userDept.disabled=!loaded || !DEPT_DOCS.some(d=>d.id);
+    if(!loaded) userDept.innerHTML='<option value="">Could not load departments — check Firebase Rules</option>';
+    else if(!DEPT_DOCS.some(d=>d.id)) userDept.innerHTML='<option value="">No saved departments — add one first</option>';
+  }
+  return loaded;
+}
+$('deptBtn').onclick=async()=>{
+  if(!me || String(me.role).toLowerCase()!=='admin'){toast('Only admin can manage departments.','bad');return;}
+  $('deptModal').style.display='flex';$('deptHint').className='expHint';$('deptHint').textContent='Loading departments…';
+  const ok=await refreshDepartmentControls();renderDeptManager();
+  if(ok){$('deptHint').textContent=DEPT_DOCS.length+' departments available.';$('deptHint').className='expHint ok';}
+  $('deptNewName').focus();
+};
 $('deptClose').onclick=()=>$('deptModal').style.display='none';
-$('deptAdd').onclick=async()=>{const name=$('deptNewName').value.trim();if(name.length<2){$('deptHint').textContent='Enter a valid department name.';return;}if(DEPARTMENT_LIST.some(x=>x.toLowerCase()===name.toLowerCase())){$('deptHint').textContent='Department already exists.';return;}try{const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString(36);await setDoc(doc(db,'departments',id),{name,createdAt:Timestamp.now(),createdBy:me.username});$('deptNewName').value='';await loadDepartments();populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');renderDeptManager();$('deptHint').textContent='Department added.';toast('Department added','ok');}catch(e){$('deptHint').textContent='Could not add: '+e.message;}};
-$('deptList').addEventListener('click',async e=>{const b=e.target.closest('.deptDelete');if(!b)return;const id=b.dataset.id,name=b.dataset.name;if(!id){toast('This department is not yet stored in Firestore. Refresh and try again.','bad');return;}if(!confirm('Delete department "'+name+'"?'))return;try{const rq=await getDocs(query(collection(db,'reagents'),where('department','==',name)));const uq=await getDocs(query(collection(db,'Users'),where('department','==',name)));if(!rq.empty||!uq.empty){$('deptHint').textContent='Cannot delete: this department is assigned to '+rq.size+' reagent(s) and '+uq.size+' user(s).';return;}await deleteDoc(doc(db,'departments',id));await loadDepartments();populateDeptSelect('nDept');populateDeptSelect('nDeptBottom');populateDeptSelect('erDept');renderDeptManager();$('deptHint').textContent='Department deleted.';toast('Department deleted','ok');}catch(err){$('deptHint').textContent='Delete failed: '+err.message;}});
+$('deptNewName').addEventListener('keydown',e=>{if(e.key==='Enter')$('deptAdd').click();});
+$('deptAdd').onclick=async()=>{
+  if(!me || String(me.role).toLowerCase()!=='admin'){ $('deptHint').textContent='Admin permission is required.';return; }
+  const name=$('deptNewName').value.trim().replace(/\s+/g,' ');
+  if(name.length<2){$('deptHint').textContent='Please enter a department name with at least 2 characters.';$('deptHint').className='expHint bad';return;}
+  if(DEPARTMENT_LIST.some(x=>x.toLowerCase()===name.toLowerCase())){$('deptHint').textContent='This department already exists.';$('deptHint').className='expHint warn';return;}
+  const btn=$('deptAdd');btn.disabled=true;btn.textContent='Adding…';$('deptHint').textContent='Saving department to Firebase…';$('deptHint').className='expHint';
+  try{
+    const slug=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'department';
+    const id='dept-'+slug+'-'+Date.now().toString(36);
+    await setDoc(doc(db,'departments',id),{name,createdAt:Timestamp.now(),createdBy:me.username||'admin'});
+    $('deptNewName').value='';
+    await refreshDepartmentControls();renderDeptManager();
+    $('deptHint').textContent='“'+name+'” added successfully.';$('deptHint').className='expHint ok';
+    toast('Department added successfully','ok');
+  }catch(e){
+    console.error('Add department failed:',e);
+    const msg=e.code==='permission-denied'?'Firebase permission denied. Add the departments rule for admin users.':(e.code||e.message||String(e));
+    $('deptHint').textContent='Could not add department: '+msg;$('deptHint').className='expHint bad';
+    toast('Department could not be saved','bad');
+  }finally{btn.disabled=false;btn.textContent='+ Add Department';}
+};
+$('deptList').addEventListener('click',async e=>{
+  const b=e.target.closest('.deptDelete');if(!b)return;
+  const id=b.dataset.id,name=b.dataset.name;
+  if(!id){$('deptHint').textContent='This is a built-in fallback entry, not saved in Firestore. Fix Firestore access and reopen this panel.';$('deptHint').className='expHint bad';return;}
+  if(!confirm('Delete department “'+name+'”?'))return;
+  b.disabled=true;b.textContent='…';
+  try{
+    const [rq,uq]=await Promise.all([
+      getDocs(query(collection(db,'reagents'),where('department','==',name))),
+      getDocs(query(collection(db,'Users'),where('department','==',name)))
+    ]);
+    if(!rq.empty||!uq.empty){$('deptHint').textContent='Cannot delete: used by '+rq.size+' reagent(s) and '+uq.size+' user(s). Reassign them first.';$('deptHint').className='expHint warn';return;}
+    await deleteDoc(doc(db,'departments',id));
+    await refreshDepartmentControls();renderDeptManager();
+    $('deptHint').textContent='“'+name+'” deleted.';$('deptHint').className='expHint ok';toast('Department deleted','ok');
+  }catch(err){
+    console.error('Delete department failed:',err);
+    $('deptHint').textContent='Delete failed: '+(err.code==='permission-denied'?'Firebase permission denied. Check departments/reagents/Users rules.':(err.code||err.message||err));$('deptHint').className='expHint bad';
+  }finally{if(b.isConnected){b.disabled=false;b.textContent='Delete';}}
+});
 
 $('editReagentBtn').onclick=()=>{const it=INV[sel];if(!it||me.role!=='admin')return;$('erName').value=it.name||'';$('erInstrument').value=it.category||'';$('erPack').value=it.pack||'';$('erPackPrice').value=it.packPrice||'';$('erUnit').value=it.unit||'';$('erVendor').value=it.vendor||'';$('erDept').value=it.department||'';$('erOpening').value=openingOf(it,CUR_YEAR);$('erGmmi').value=it.gmmi||'';$('erConsPrev').value=it.lastYearConsumption||0;$('erProjCurr').value=it.projectedConsumption||0;$('erOrderPeriod').value=it.orderPeriod||'';$('erHint').textContent='';$('reagentModalTitle').textContent='Edit Reagent';$('reagentModal').style.display='flex';};
 $('reagentClose').onclick=$('erCancel').onclick=()=>$('reagentModal').style.display='none';
@@ -676,29 +796,44 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
-$('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
+$('userBtn').onclick = async () => {
+  if(!me || String(me.role).toLowerCase()!=='admin'){toast('Only admin can create users.','bad');return;}
+  $('userModal').style.display='flex';$('nuHint').textContent='Loading departments…';$('nuHint').className='expHint';$('nuAdd').disabled=true;
+  const loaded=await refreshDepartmentControls();
+  const hasDepartments=loaded && DEPT_DOCS.some(d=>d.id);
+  $('nuHint').textContent=hasDepartments?'Select the department this user belongs to.':'Department list unavailable. Add departments or check Firestore Rules.';
+  $('nuHint').className=hasDepartments?'expHint ok':'expHint bad';
+  $('nuAdd').disabled=!hasDepartments;
+  $('nuName').focus();
+};
 $('userClose').onclick = () => $('userModal').style.display='none';
 $('nuAdd').onclick = async () => {
-  const name = $('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
-  const pass = $('nuPass').value, dept = $('nuDept').value.trim(), role = $('nuRole').value;
-  const hint = $('nuHint');
-  if(!name || !pass || !dept){ hint.textContent='Username, Password and Department are all required.'; hint.className='expHint bad'; return; }
-  if(pass.length < 6){ hint.textContent='Password must be at least 6 characters.'; hint.className='expHint bad'; return; }
-  hint.textContent='Creating…'; hint.className='expHint';
+  if(!me || String(me.role).toLowerCase()!=='admin'){toast('Only admin can create users.','bad');return;}
+  const name=$('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
+  const pass=$('nuPass').value, dept=$('nuDept').value.trim(), role=$('nuRole').value;
+  const hint=$('nuHint'), btn=$('nuAdd');
+  const selectedDept=DEPT_DOCS.find(d=>d.id && d.name===dept);
+  if(!name || !pass || !dept){hint.textContent='Username, password and department are required.';hint.className='expHint bad';return;}
+  if(!selectedDept){hint.textContent='Please select a valid department from the current department list.';hint.className='expHint bad';return;}
+  if(pass.length<6){hint.textContent='Password must be at least 6 characters.';hint.className='expHint bad';return;}
+  btn.disabled=true;btn.textContent='Creating…';hint.textContent='Creating user account…';hint.className='expHint';
+  let secAuth=null;
   try{
-    const sec = getApps().find(a=>a.name==='secondary') || initializeApp(firebaseConfig, 'secondary');
-    const secAuth = getAuth(sec);
-    const cred = await createUserWithEmailAndPassword(secAuth, emailOf(name), pass);
-    await setDoc(doc(db,'Users',cred.user.uid), { username:name, role:role, department:dept });
+    const sec=getApps().find(a=>a.name==='secondary') || initializeApp(firebaseConfig,'secondary');
+    secAuth=getAuth(sec);
+    const cred=await createUserWithEmailAndPassword(secAuth,emailOf(name),pass);
+    await setDoc(doc(db,'Users',cred.user.uid),{username:name,role:role,department:selectedDept.name,departmentId:selectedDept.id,createdAt:Timestamp.now(),createdBy:me.username||'admin'});
     await signOut(secAuth);
-    hint.textContent='Created: '+name; hint.className='expHint ok';
+    hint.textContent='User created successfully and assigned to '+selectedDept.name+'.';hint.className='expHint ok';
     toast('User created: '+name,'ok');
-    $('nuName').value=''; $('nuPass').value=''; $('nuDept').value='';
-    setTimeout(()=>$('userModal').style.display='none', 700);
+    $('nuName').value='';$('nuPass').value='';$('nuDept').value='';
+    setTimeout(()=>$('userModal').style.display='none',900);
   }catch(e2){
-    hint.textContent='Failed: '+(e2.code==='auth/email-already-in-use'?'This username already exists':(e2.message||e2));
-    hint.className='expHint bad';
-  }
+    if(secAuth){try{await signOut(secAuth);}catch(_){}}
+    console.error('Create user failed:',e2);
+    const msg=e2.code==='auth/email-already-in-use'?'This username already exists':e2.code==='permission-denied'?'Firestore permission denied while saving Users profile. Check the Users collection rules.':(e2.code||e2.message||String(e2));
+    hint.textContent='Could not create user: '+msg;hint.className='expHint bad';
+  }finally{btn.disabled=false;btn.textContent='Create User';}
 };
 
 async function loadAll(){
