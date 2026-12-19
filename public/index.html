@@ -112,6 +112,15 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .loginBtn:hover{filter:brightness(1.05)}
 .errTxt{color:var(--bad);font-size:.8rem;margin-top:.5rem;min-height:1rem}
 
+/* ---------- MODAL FOR NEW REAGENT ---------- */
+#reagentModal{display:none;position:fixed;inset:0;z-index:70;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:1rem}
+.reagentModalCard{background:#fff;border-radius:.8rem;width:min(680px,100%);max-height:92vh;overflow-y:auto;padding:1.2rem 1.4rem;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.reagentModalCard h3{margin:0;font-size:1.15rem;color:#0f172a}
+.modalHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem}
+.secTitle{font-size:.85rem;font-weight:800;color:var(--pri);margin:.6rem 0 .4rem;letter-spacing:.02em}
+.chkRow{display:flex;align-items:center;gap:.5rem;margin:.6rem 0 .8rem;font-size:.85rem;color:var(--ink);font-weight:600;cursor:pointer}
+.chkRow input[type="checkbox"]{width:18px;height:18px;margin:0;cursor:pointer}
+
 /* ---------- AI MESSENGER WIDGET ---------- */
 #aiFab{position:fixed;right:22px;bottom:22px;z-index:90;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,#2c5fd1,#138a7a);color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 8px 24px rgba(44,95,209,.45);display:flex;align-items:center;justify-content:center;transition:transform .2s}
 #aiFab:hover{transform:scale(1.06)}
@@ -196,25 +205,6 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
   <div class="right" id="right">
     <div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
       <div id="emptyMsg">Search for a new reagent, press Down arrow and Enter</div>
-      <div id="emptyAddBox" style="background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem;width:min(30rem,100%);text-align:left;">
-        <div style="font-weight:700;font-size:.95rem;color:var(--pri);margin-bottom:.5rem">Add new Reagent</div>
-        <div class="row2">
-          <label>Name *<input id="nName" type="text" autocomplete="off"></label>
-          <label>Category / Tab<input id="nTab" type="text" placeholder="e.g. Cobas C311" autocomplete="off"></label>
-        </div>
-        <div class="row2">
-          <label>Pack<input id="nPack" type="text" autocomplete="off"></label>
-          <label>Unit<input id="nUnit" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
-        </div>
-        <div class="row2">
-          <label>Opening (1 Jan)<input id="nOpening" type="number" step="any" min="0" value="0"></label>
-          <label>Vendor<input id="nVendor" type="text" autocomplete="off"></label>
-        </div>
-        <div class="row2" id="deptRow">
-          <label>Department *<select id="nDept"></select></label>
-        </div>
-        <button class="rb ok" id="nAdd" style="width:100%;margin-top:.5rem">Add reagent</button>
-      </div>
     </div>
     <div id="detail" style="display:none">
       <div class="hero">
@@ -262,25 +252,6 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
         <div class="card">
           <div id="dStats" class="stats"></div>
           <div class="tw"><table id="mTable"></table></div>
-          <div id="addReagentBox" style="margin-top:.6rem;border-top:1px solid var(--line);padding-top:.6rem">
-            <div style="font-weight:700;font-size:.85rem;color:var(--pri);margin-bottom:.4rem">Add new Reagent</div>
-            <div class="row2">
-              <label>Name *<input id="nNameBottom" type="text" autocomplete="off"></label>
-              <label>Category / Tab<input id="nTabBottom" type="text" placeholder="e.g. Cobas C311" autocomplete="off"></label>
-            </div>
-            <div class="row2">
-              <label>Pack<input id="nPackBottom" type="text" autocomplete="off"></label>
-              <label>Unit<input id="nUnitBottom" type="text" placeholder="Kit / Cassette" autocomplete="off"></label>
-            </div>
-            <div class="row2">
-              <label>Opening (1 Jan)<input id="nOpeningBottom" type="number" step="any" min="0" value="0"></label>
-              <label>Vendor<input id="nVendorBottom" type="text" autocomplete="off"></label>
-            </div>
-            <div class="row2" id="deptRowBottom">
-              <label>Department *<select id="nDeptBottom"></select></label>
-            </div>
-            <button class="rb ok" id="nAddBottom" style="width:100%;margin-top:.5rem">Add reagent</button>
-          </div>
         </div>
       </div>
     </div>
@@ -338,14 +309,83 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b> Back</span>
   </div>
 
+  <!-- NEW REAGENT MODAL (1st Picture's Full Options) -->
+  <div id="reagentModal">
+    <div class="reagentModalCard">
+      <div class="modalHead">
+        <h3>New reagent</h3>
+        <button class="rb" id="reagentClose">x</button>
+      </div>
+      <div class="secTitle">Inventory</div>
+      <div class="row2">
+        <label>Tab (instrument / group) *
+          <select id="rTabSelect"></select>
+        </label>
+        <label>Department *
+          <select id="rDept"></select>
+        </label>
+      </div>
+      <div class="row1" style="margin-bottom:.45rem">
+        <label>Reagent name (Description) *
+          <input id="rName" type="text" placeholder="e.g. GLUC (GLUCOSE HK), 800T" autocomplete="off">
+        </label>
+      </div>
+      <div class="row2">
+        <label>Pack<input id="rPack" type="text" autocomplete="off"></label>
+        <label>Unit<input id="rUnit" type="text" placeholder="e.g. Cassette" autocomplete="off"></label>
+      </div>
+      <div class="row2">
+        <label>Cat Log<input id="rCatLog" type="text" autocomplete="off"></label>
+        <label>Unit price<input id="rPrice" type="number" step="any" min="0" placeholder="0.00"></label>
+      </div>
+      <div class="row2">
+        <label>Opening stock (1st Jan)<input id="rOpening" type="number" step="any" min="0" value="0"></label>
+      </div>
+
+      <div class="secTitle">Order list</div>
+      <div class="row2">
+        <label>Vendor<input id="rVendor" type="text" autocomplete="off"></label>
+        <label>GMMI<input id="rGmmi" type="text" autocomplete="off"></label>
+      </div>
+      <div class="row2">
+        <label>Consumption (last year)<input id="rLastYear" type="number" step="any" min="0" value="0"></label>
+        <label>Projected consumption (this year)<input id="rProjYear" type="number" step="any" min="0" value="0"></label>
+      </div>
+
+      <label class="chkRow">
+        <input type="checkbox" id="rAddOrder" checked>
+        Add to the Order list
+      </label>
+
+      <div class="expHint" id="rHint"></div>
+      <button class="rb ok" id="rSaveBtn" style="width:100%;padding:.55rem">Add reagent</button>
+    </div>
+  </div>
+
+  <!-- USER MODAL -->
   <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
     <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">Create new User</h3><button class="rb" id="userClose">x</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+        <h3 style="margin:0">Create new User</h3>
+        <button class="rb" id="userClose">x</button>
+      </div>
       <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">Enter username and password.</div>
-      <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
       <div class="row2">
-        <label>Department *<input id="nuDept" type="text" placeholder="e.g. Hematology" autocomplete="off"></label>
-        <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
+        <label>Username *<input id="nuName" type="text" autocomplete="off"></label>
+        <label>Password *<input id="nuPass" type="password"></label>
+      </div>
+      <div class="row2">
+        <label>Department *
+          <select id="nuDept">
+            <option value="">-- Select Department --</option>
+          </select>
+        </label>
+        <label>Role
+          <select id="nuRole">
+            <option value="User">User</option>
+            <option value="admin">admin</option>
+          </select>
+        </label>
       </div>
       <div class="expHint" id="nuHint"></div>
       <button class="rb ok" id="nuAdd" style="width:100%">Create User</button>
@@ -401,15 +441,20 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const DEPARTMENT_LIST = ['Hematology', 'Biochemistry', 'Microbiology', 'Serology', 'Histopathology', 'Blood Bank', 'General'];
+const DEFAULT_TABS = ['Cobas C311', 'Cobas C501', 'Hematology Analyzer', 'Microbiology', 'General'];
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;'
-}[c]));
+
+// Safe esc function without &amp; syntax pitfalls
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -560,9 +605,9 @@ onAuthStateChanged(auth, async user => {
         select.appendChild(opt);
       });
     }
-    populateDeptSelect('nDept');
-    populateDeptSelect('nDeptBottom');
+    populateDeptSelect('rDept');
 
+    await loadAll();
     init();
   }catch(e2){
     $('loginScreen').style.display='flex'; $('appShell').style.display='none';
@@ -570,15 +615,44 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
-$('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
+$('userBtn').onclick = () => {
+  const selDept = $('nuDept');
+  if (selDept.options.length <= 1) {
+    DEPARTMENT_LIST.forEach(dpt => {
+      const opt = document.createElement('option');
+      opt.value = dpt;
+      opt.textContent = dpt;
+      selDept.appendChild(opt);
+    });
+  }
+  if (me && me.department && DEPARTMENT_LIST.includes(me.department)) {
+    selDept.value = me.department;
+  }
+  $('userModal').style.display = 'flex';
+  $('nuName').focus();
+};
 $('userClose').onclick = () => $('userModal').style.display='none';
+
 $('nuAdd').onclick = async () => {
   const name = $('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
-  const pass = $('nuPass').value, dept = $('nuDept').value.trim(), role = $('nuRole').value;
+  const pass = $('nuPass').value;
+  const dept = $('nuDept').value.trim();
+  const role = $('nuRole').value;
   const hint = $('nuHint');
-  if(!name || !pass || !dept){ hint.textContent='Username, Password and Department are all required.'; hint.className='expHint bad'; return; }
-  if(pass.length < 6){ hint.textContent='Password must be at least 6 characters.'; hint.className='expHint bad'; return; }
-  hint.textContent='Creating...'; hint.className='expHint';
+
+  if(!name || !pass || !dept){
+    hint.textContent = 'Username, Password and Department are all required.';
+    hint.className = 'expHint bad';
+    return;
+  }
+  if(pass.length < 6){
+    hint.textContent = 'Password must be at least 6 characters.';
+    hint.className = 'expHint bad';
+    return;
+  }
+  hint.textContent = 'Creating...';
+  hint.className = 'expHint';
+
   try{
     const sec = initializeApp(firebaseConfig, 'secondary');
     const secAuth = getAuth(sec);
@@ -604,6 +678,7 @@ async function loadAll(){
   INV = rs.docs.map(d => { const x=d.data(); return {
     id:d.id, department:x.department||'', category:x.category||'', name:x.name||'', pack:x.pack||'',
     unit:x.unit||'', vendor:x.vendor||'', catLog:x.catLog||'', price:x.price||'', sl:x.sl||'',
+    gmmi:x.gmmi||'', lastYear:x.lastYear||0, projYear:x.projYear||0, addOrder:x.addOrder !== false,
     opening:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{}, months:x.months||{}
   };});
   LOTS = ls;
@@ -630,7 +705,7 @@ function visibleIdx(){
   const out=[];
   INV.forEach((it,i)=>{
     if(curTab!=='ALL' && (it.category||'General')!==curTab) return;
-    const hay=(it.name+' '+(it.category||'')+' '+it.pack+' '+it.vendor).toLowerCase();
+    const hay=(it.name+' '+(it.category||'')+' '+it.pack+' '+it.vendor+' '+it.catLog).toLowerCase();
     if(words.every(w=>hay.includes(w))) out.push(i);
   });
   return out;
@@ -658,6 +733,7 @@ function renderDetail(){
   if(it.unit) meta+='<span>Unit: '+esc(it.unit)+'</span>';
   if(it.catLog) meta+='<span>Cat Log: '+esc(it.catLog)+'</span>';
   if(it.vendor) meta+='<span>Vendor: '+esc(it.vendor)+'</span>';
+  if(it.gmmi) meta+='<span>GMMI: '+esc(it.gmmi)+'</span>';
   meta+='<span style="color:var(--pri);font-weight:700">Dept: '+esc(it.department)+'</span>';
   if(it.price!=='') meta+='<span>Unit Price: '+esc(it.price)+'</span>';
   $('dMeta').innerHTML=meta;
@@ -670,6 +746,7 @@ function renderDetail(){
   $('dStats').innerHTML = tile('Opening (1st Jan)',fmt(openingOf(it,y))) + tile('Total Entry',fmt(sumObj(inA))) + tile('Total Used',fmt(sumObj(outA))) + tile('Avg use / month',fmt(perDay(it)*30.4)) + tile('Last received',lastOf(inA)) + tile('Last used',lastOf(outA));
   renderMonths(); renderExpiry(it);
 }
+function tile(label,val){ return '<div class="tile"><div class="tl">'+esc(label)+'</div><div class="tv">'+esc(val)+'</div></div>'; }
 function renderMonths(){
   if(sel<0) return;
   const it=INV[sel], m=Number($('fMonth').value)||CUR_YEAR;
@@ -811,67 +888,100 @@ async function saveEntry(){
   }finally{ busy=false; setSaving(false); }
 }
 
-$('nAdd').onclick = async () => {
-  const name=$('nName').value.trim(); if(!name){ toast('Reagent name is required','bad'); return; }
-  let dept = '';
-  if(me.role === 'admin') {
-    const select = $('nDept');
-    dept = select ? select.value : '';
-    if(!dept){ toast('Please select a department','bad'); return; }
-  } else {
-    dept = me.department;
-    if(!dept){ toast('Department not found','bad'); return; }
-  }
-  const y=CUR_YEAR;
-  try{
-    const ref = await addDoc(collection(db,'reagents'),{
-      department: dept,
-      category: $('nTab').value.trim()||'General',
-      name, pack:$('nPack').value.trim(), unit:$('nUnit').value.trim(),
-      vendor:$('nVendor').value.trim(), catLog:'', price:'',
-      openingByYear:{ [String(y)]: Number($('nOpening').value)||0 },
-      inM:{}, outM:{}, months:{}, reqQty:'',
-      createdBy: me.username, createdAt: Timestamp.now()
-    });
-    toast('Reagent added: '+name,'ok');
-    $('nName').value='';$('nPack').value='';$('nUnit').value='';$('nVendor').value='';$('nOpening').value='0';
-    await loadAll(); buildChips(); renderList(false);
-    const idx = INV.findIndex(x=>x.id===ref.id);
-    if(idx>=0){ sel = idx; select(idx); }
-  }catch(e2){
-    toast('Could not add: '+(e2.message||e2),'bad');
-  }
-};
+// ============================================================
+// NEW REAGENT MODAL LOGIC (With all 1st picture options)
+// ============================================================
+function populateTabSelect(){
+  const sel = $('rTabSelect');
+  if(!sel) return;
+  const existingCats = [...new Set(INV.map(x=>x.category).filter(Boolean))];
+  const tabs = [...new Set([...DEFAULT_TABS, ...existingCats])].sort();
+  sel.innerHTML = '';
+  tabs.forEach(t=>{
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t;
+    sel.appendChild(o);
+  });
+  // Allow custom tab
+  const customOpt = document.createElement('option');
+  customOpt.value = '__custom__'; customOpt.textContent = '+ Custom Tab...';
+  sel.appendChild(customOpt);
+}
 
-$('nAddBottom').onclick = async () => {
-  const name=$('nNameBottom').value.trim(); if(!name){ toast('Reagent name is required','bad'); return; }
-  let dept = '';
-  if(me.role === 'admin') {
-    const select = $('nDeptBottom');
-    dept = select ? select.value : '';
-    if(!dept){ toast('Please select a department','bad'); return; }
-  } else {
-    dept = me.department;
-    if(!dept){ toast('Department not found','bad'); return; }
+$('rTabSelect').addEventListener('change', () => {
+  if($('rTabSelect').value === '__custom__'){
+    const c = prompt('Enter new Tab / Instrument name:');
+    if(c && c.trim()){
+      const o = document.createElement('option');
+      o.value = c.trim(); o.textContent = c.trim();
+      $('rTabSelect').insertBefore(o, $('rTabSelect').lastChild);
+      $('rTabSelect').value = c.trim();
+    } else {
+      $('rTabSelect').selectedIndex = 0;
+    }
   }
-  const y=CUR_YEAR;
+});
+
+$('addReagentBtn').onclick = () => {
+  populateTabSelect();
+  $('rName').value = '';
+  $('rPack').value = '';
+  $('rUnit').value = '';
+  $('rCatLog').value = '';
+  $('rPrice').value = '';
+  $('rOpening').value = '0';
+  $('rVendor').value = '';
+  $('rGmmi').value = '';
+  $('rLastYear').value = '0';
+  $('rProjYear').value = '0';
+  $('rAddOrder').checked = true;
+  $('rHint').textContent = '';
+  $('reagentModal').style.display = 'flex';
+  $('rName').focus();
+};
+$('reagentClose').onclick = () => $('reagentModal').style.display='none';
+
+$('rSaveBtn').onclick = async () => {
+  const name = $('rName').value.trim();
+  const tab = $('rTabSelect').value;
+  const dept = $('rDept').value;
+  const hint = $('rHint');
+  if(!name){ hint.textContent = 'Reagent name is required.'; hint.className='expHint bad'; $('rName').focus(); return; }
+  if(!tab || tab === '__custom__'){ hint.textContent = 'Tab / Instrument is required.'; hint.className='expHint bad'; return; }
+  if(!dept){ hint.textContent = 'Department is required.'; hint.className='expHint bad'; return; }
+
+  const y = CUR_YEAR;
+  hint.textContent = 'Saving...'; hint.className='expHint';
   try{
     const ref = await addDoc(collection(db,'reagents'),{
       department: dept,
-      category: $('nTabBottom').value.trim()||'General',
-      name, pack:$('nPackBottom').value.trim(), unit:$('nUnitBottom').value.trim(),
-      vendor:$('nVendorBottom').value.trim(), catLog:'', price:'',
-      openingByYear:{ [String(y)]: Number($('nOpeningBottom').value)||0 },
+      category: tab,
+      name: name,
+      pack: $('rPack').value.trim(),
+      unit: $('rUnit').value.trim(),
+      catLog: $('rCatLog').value.trim(),
+      price: $('rPrice').value.trim(),
+      vendor: $('rVendor').value.trim(),
+      gmmi: $('rGmmi').value.trim(),
+      lastYear: Number($('rLastYear').value)||0,
+      projYear: Number($('rProjYear').value)||0,
+      addOrder: $('rAddOrder').checked,
+      openingByYear: { [String(y)]: Number($('rOpening').value)||0 },
       inM:{}, outM:{}, months:{}, reqQty:'',
       createdBy: me.username, createdAt: Timestamp.now()
     });
-    toast('Reagent added: '+name,'ok');
-    $('nNameBottom').value='';$('nPackBottom').value='';$('nUnitBottom').value='';$('nVendorBottom').value='';$('nOpeningBottom').value='0';
-    await loadAll(); buildChips(); renderList(false);
+    toast('Reagent added: '+name, 'ok');
+    hint.textContent = 'Added successfully!';
+    hint.className = 'expHint ok';
+    await loadAll();
+    buildChips();
+    renderList(false);
     const idx = INV.findIndex(x=>x.id===ref.id);
     if(idx>=0){ sel = idx; select(idx); }
+    setTimeout(()=>{ $('reagentModal').style.display='none'; }, 500);
   }catch(e2){
-    toast('Could not add: '+(e2.message||e2),'bad');
+    hint.textContent = 'Could not add: ' + (e2.message||e2);
+    hint.className = 'expHint bad';
   }
 };
 
@@ -975,7 +1085,6 @@ aiInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefau
 // 3. INIT & MISC
 // ============================================================
 function init(){
-  // populate month & date/year
   const mSel = $('fMonth'); mSel.innerHTML = '';
   MONTHS.forEach((m,i)=>{ const o=document.createElement('option'); o.value=i+1; o.textContent=m; mSel.appendChild(o); });
   mSel.value = new Date().getMonth()+1;
@@ -986,7 +1095,6 @@ function init(){
   renderList();
   applyPanes();
 
-  // basic events
   $('q').addEventListener('input', ()=>renderList());
   $('tabs').addEventListener('click', e=>{
     const c = e.target.closest('.chip'); if(!c) return;
