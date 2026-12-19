@@ -354,7 +354,7 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
     </div>
   </div>
 
-  <!-- USER MODAL (Multi-Department) -->
+  <!-- USER MODAL -->
   <div class="modalWrap" id="userModal">
     <div class="modalCard" style="width:min(460px,100%)">
       <div class="modalHead"><h3>Create new User</h3><button class="rb" id="userClose">x</button></div>
@@ -400,7 +400,7 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
     <button class="aiClose" id="aiClose">x</button>
   </div>
   <div class="aiBody" id="aiBody">
-    <div class="aiMsg bot">Hi! I am SK. Ask me anything about your reagents, stock, or expiry.</div>
+    <div class="aiMsg bot">Hi! I am SK. Ask me anything about your reagents, stock, expiry, or general lab/medical science questions.</div>
   </div>
   <div class="aiInputRow">
     <input id="aiInput" type="text" placeholder="Type a message..." autocomplete="off">
@@ -534,7 +534,6 @@ function statusOf(it){
 function lastOf(obj){ if(!obj||!Object.keys(obj).length) return ''; const ks=Object.keys(obj).map(Number).sort((a,b)=>a-b); const l=ks[ks.length-1]; return MONTHS[l-1]+': '+fmt(obj[String(l)]); }
 function lastsText(it){ const li=lastOf(inArr(it)[String(yearOf())]), lo=lastOf(outArr(it)[String(yearOf())]); return [li?'Last IN: '+li:'',lo?'Last OUT: '+lo:''].filter(Boolean).join('  ')||'-'; }
 
-// FULL ACCESS CHECK (admin or super-admin)
 function isFullAccess(){
   if(!me) return false;
   return me.role==='super-admin' || me.role==='admin' || me.department==='super-admin';
@@ -1126,14 +1125,17 @@ document.addEventListener('keydown', e=>{
   if(e.altKey&&e.key.toLowerCase()==='p'){ e.preventDefault(); $('repBtn').click(); }
 });
 
-// AI
+// ============================================================
+// AI (General Medical + Inventory Assistant)
+// ============================================================
 const aiWin=$('aiWin'), aiBody=$('aiBody'), aiInput=$('aiInput'), aiSend=$('aiSend');
 let aiOpen=false, aiBusy=false;
 function toggleAI(f){ aiOpen=(f!==undefined)?f:!aiOpen; aiWin.classList.toggle('open',aiOpen); if(aiOpen) setTimeout(()=>aiInput.focus(),250); }
 $('aiFab').onclick=()=>toggleAI(); $('aiClose').onclick=()=>toggleAI(false); $('askSkBtn').onclick=()=>toggleAI(true);
 function aiAddMsg(text,who,cls){ const d=document.createElement('div'); d.className='aiMsg '+who+(cls?' '+cls:''); d.textContent=text; aiBody.appendChild(d); aiBody.scrollTop=aiBody.scrollHeight; return d; }
+
 function buildAIContext(){
-  if(!INV.length) return 'No reagent data loaded.';
+  if(!INV.length) return 'No reagent inventory data loaded.';
   const y = yearOf();
   let lines = ['Current Reagent Inventory (Year '+y+'):'];
   const limit = 60;
@@ -1169,23 +1171,33 @@ function buildAIContext(){
   }
   return lines.join('\n');
 }
+
 async function askGroq(text){
   if(!GROQ_API_KEY||!GROQ_API_KEY.trim()) return 'Groq API Key missing. Set GROQ_API_KEY in code.';
   const ctx = buildAIContext();
-  const sysPrompt = "You are SK, a smart lab reagent inventory assistant. Use ONLY the provided inventory data to answer accurately. If expiry date or lot exists in the data, state it clearly with days left or expired status. If not recorded, say it is not recorded. You may answer in Bangla or English matching user's language. Keep answers short, clear, plain text.\n\n"+ctx;
+  const sysPrompt =
+    "You are SK, a knowledgeable medical laboratory and reagent inventory assistant. " +
+    "You can answer BOTH: (1) questions about the provided reagent inventory/stock/expiry data, and " +
+    "(2) general medical laboratory science, clinical biochemistry, hematology, microbiology, reagent usage, test principles, reference ranges, sample handling, and lab safety questions. " +
+    "If the question is about inventory/stock/expiry, use the provided data accurately. " +
+    "If the question is general medical/lab knowledge, answer helpfully and clearly. " +
+    "Do NOT provide a definitive diagnosis or prescribe medicine; always advise consulting a qualified doctor for clinical decisions. " +
+    "Answer in the user's language (Bangla or English) in short, clear, plain text without emojis.\n\n" +
+    "INVENTORY DATA:\n" + ctx;
   const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_API_KEY},
     body:JSON.stringify({
       model:'openai/gpt-oss-120b',
       messages:[{role:'system',content:sysPrompt},{role:'user',content:text}],
-      temperature:0.3, max_tokens:800
+      temperature:0.4, max_tokens:900
     })
   });
   if(!res.ok) throw new Error('Groq '+res.status+': '+(await res.text()).slice(0,150));
   const d=await res.json();
   return d.choices?.[0]?.message?.content?.trim()||'No response';
 }
+
 async function sendAI(){
   const t=aiInput.value.trim(); if(!t||aiBusy) return;
   aiBusy=true; aiSend.disabled=true; aiInput.value=''; aiAddMsg(t,'user');
