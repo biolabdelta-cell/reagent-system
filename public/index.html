@@ -393,7 +393,7 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
 </div>
 
 <script type="module">
-const GROQ_API_KEY = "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"; // <-- ????? Groq API Key ????? ???
+const GROQ_API_KEY = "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"; // <-- আপনার Groq API Key এখানে দিন
 
 const firebaseConfig = {
     apiKey: "AIzaSyAW77KD4Ci3f37US31hGM852csgMeafTw0",
@@ -440,7 +440,6 @@ let editId = null;
 const EXP_MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const expDim = (y,m)=> new Date(Date.UTC(y,m,0)).getUTCDate();
 
-// Strong parseExp: handles DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, YYYY-MM-DD, MM/YYYY, DDMMYYYY
 function parseExp(v){
   const raw = String(v == null ? '' : v).trim();
   if(!raw) return '';
@@ -483,7 +482,6 @@ function expHintFor(inp,hint){
 
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
 
-// Normalize any date string to YYYY-MM-DD for reliable report filtering
 function toIsoDate(v){
   if(!v) return '';
   const s = String(v).trim();
@@ -603,16 +601,23 @@ function visibleIdx(){
   const words=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), out=[];
   INV.forEach((it,i)=>{
     if(curTab!=='ALL' && (it.category||'General')!==curTab) return;
-    const hay=(it.name+' '+(it.category||'')+' '+it.pack+' '+it.vendor+' '+it.catLog).toLowerCase();
+    const hay=(it.name+' '+(it.category||'')+' '+it.department+' '+it.pack+' '+it.vendor+' '+it.catLog).toLowerCase();
     if(words.every(w=>hay.includes(w))) out.push(i);
   });
   return out;
 }
 function expBadge(it){ const n=expFor(it).nearest; if(n&&n.days<=0) return ' <span class="pill bad">EXPIRED</span>'; if(n&&n.days<=30) return ' <span class="pill warn">SOON</span>'; return ''; }
+
+// UPDATED: 2nd picture style -> Name bold, Department below (no analyzer in sub)
 function renderList(){
   const vis=visibleIdx(); let h='';
-  vis.forEach(j=>{ const x=INV[j], st=statusOf(x);
-    h+='<div class="li'+(sel===j?' sel':'')+'" data-i="'+j+'"><div class="liMain"><div class="liName">'+esc(x.name)+'</div><div class="liSub">'+esc(x.category||'')+(x.pack?' - '+esc(x.pack):'')+(me.role==='admin'?' - '+esc(x.department):'')+expBadge(x)+'</div></div><div class="pill '+st.cls+'">'+fmt(balOf(x,yearOf()))+'</div></div>';
+  vis.forEach(j=>{
+    const x=INV[j], st=statusOf(x);
+    const sub = [x.department||'', x.unit||'', x.pack||''].filter(Boolean).map(esc).join(' - ');
+    h+='<div class="li'+(sel===j?' sel':'')+'" data-i="'+j+'">'
+      +'<div class="liMain"><div class="liName">'+esc(x.name)+'</div>'
+      +'<div class="liSub">'+sub+expBadge(x)+'</div></div>'
+      +'<div class="pill '+st.cls+'">'+fmt(balOf(x,yearOf()))+'</div></div>';
   });
   $('list').innerHTML=h||'<div class="none">No matching reagent</div>';
   $('count').textContent=vis.length+' items';
@@ -620,9 +625,11 @@ function renderList(){
 function tile(label,val){ return '<div class="tile"><div class="tl">'+esc(label)+'</div><div class="tv">'+esc(val)+'</div></div>'; }
 function renderDetail(){
   const it=INV[sel]; if(!it) return; const st=statusOf(it), y=yearOf();
-  $('dTab').textContent=it.category||'General'; $('dName').textContent=it.name;
+  $('dTab').textContent=it.department||'General'; // show department in tag
+  $('dName').textContent=it.name;
   $('heroBtns').style.display=me.role==='admin'?'flex':'none';
   let meta='';
+  if(it.category) meta+='<span>Tab: '+esc(it.category)+'</span>';
   if(it.pack) meta+='<span>Pack: '+esc(it.pack)+'</span>'; if(it.unit) meta+='<span>Unit: '+esc(it.unit)+'</span>';
   if(it.catLog) meta+='<span>Cat Log: '+esc(it.catLog)+'</span>'; if(it.vendor) meta+='<span>Vendor: '+esc(it.vendor)+'</span>';
   if(it.gmmi) meta+='<span>GMMI: '+esc(it.gmmi)+'</span>'; meta+='<span style="color:var(--pri);font-weight:700">Dept: '+esc(it.department)+'</span>';
@@ -825,7 +832,7 @@ function renderExpiry(){
     let expCell=r.unknown?'<span class="ex none">Expiry unknown</span>':'<span class="ex '+expCls(r.days)+'">'+expFmt(r.expiry)+' x '+fmt(r.qty)+'</span>';
     let nearCell=r.unknown?'':'<span class="ex '+expCls(r.days)+'">'+expWord(r.days)+'</span>';
     let addCell=r.unknown?'<input class="expInp" type="text" placeholder="15/08/2027" data-it="'+r.it.id+'"> <input class="expQty" type="number" step="any" min="1" value="'+fmt(r.qty)+'" data-it="'+r.it.id+'"> <button class="btnAddExp" data-add="'+r.it.id+'">Add</button>':'';
-    return '<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(r.it.name)+'</b><span class="sub">'+esc(r.it.category||'')+'</span></td><td>'+fmt(balOf(r.it,yearOf()))+'</td><td>'+expCell+'</td><td>'+nearCell+'</td><td>'+addCell+'</td></tr>';
+    return '<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(r.it.name)+'</b><span class="sub">'+esc(r.it.department||'')+'</span></td><td>'+fmt(balOf(r.it,yearOf()))+'</td><td>'+expCell+'</td><td>'+nearCell+'</td><td>'+addCell+'</td></tr>';
   }).join('');
   $('xTable').innerHTML='<tr><th>SL</th><th>Reagent</th><th>Balance</th><th>Expiry</th><th>Nearest</th><th>Add expiry (stock on hand)</th></tr>'+html;
   $('xSum').textContent=rows.length+' reagents';
@@ -844,30 +851,24 @@ $('xTable').addEventListener('click', async e=>{
   }
 });
 
-// REPORT FIXED: Normalized date comparison + Super-admin sees all departments
+// REPORT
 async function loadReport(){
   $('rSum').textContent='Loading...';
   try{
-    let q;
-    if(me.role==='admin' && me.department==='super-admin') q = collection(db,'entries');
-    else q = query(collection(db,'entries'), where('department','==',me.department));
+    let q=(me.role==='admin'&&me.department==='super-admin')?collection(db,'entries'):query(collection(db,'entries'),where('department','==',me.department));
     const s=await getDocs(q);
     REP_ENTRIES=s.docs.map(d=>({id:d.id,...d.data()}));
     renderReport();
-  }catch(e2){
-    $('rSum').textContent='Error loading report: '+e2.message;
-    $('rTable').innerHTML='';
-  }
+  }catch(e2){ $('rSum').textContent='Error: '+e2.message; $('rTable').innerHTML=''; }
 }
 function renderReport(){
   const from=$('rFrom').value||'2000-01-01', to=$('rTo').value||'2100-12-31';
   const words=$('rSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const rows=REP_ENTRIES.filter(e=>{
-    const eKind=String(e.kind||'OUT').toUpperCase();
-    if(eKind!==repKind) return false;
+    if(String(e.kind||'OUT').toUpperCase()!==repKind) return false;
     if(e.deleted) return false;
     const eDate=toIsoDate(e.date);
-    if(eDate && (eDate<from || eDate>to)) return false;
+    if(eDate&&(eDate<from||eDate>to)) return false;
     const hay=((e.reagentName||'')+' '+(e.remark||'')).toLowerCase();
     return words.every(w=>hay.includes(w));
   }).sort((a,b)=>String(toIsoDate(b.date)).localeCompare(String(toIsoDate(a.date))));
@@ -875,7 +876,7 @@ function renderReport(){
   const html=rows.map((e,i)=>{
     sum+=Number(e.qty||0);
     const dt=toIsoDate(e.date)?expFmt(toIsoDate(e.date)):'';
-    const tab=INV.find(x=>x.id===e.reagentId)?.category||e.category||'';
+    const tab=INV.find(x=>x.id===e.reagentId)?.department||e.category||'';
     return '<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l"><b>'+esc(e.reagentName||'')+'</b><span class="sub">'+esc(tab)+'</span></td><td class="q">'+fmt(e.qty)+'</td><td class="l">'+esc(e.remark||'')+'<span class="sub">by '+esc(e.createdByEmail||e.createdBy||'')+'</span></td><td><button class="delBtn" data-del="'+e.id+'">Delete</button></td></tr>';
   }).join('');
   $('rTable').innerHTML='<tr><th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark</th><th></th></tr>'+html;
@@ -907,30 +908,76 @@ document.addEventListener('keydown', e=>{
   if(e.altKey&&e.key.toLowerCase()==='p'){ e.preventDefault(); $('repBtn').click(); }
 });
 
-// AI
+// AI (FIXED CONTEXT WITH EXPIRY LOTS & FULL DETAILS)
 const aiWin=$('aiWin'), aiBody=$('aiBody'), aiInput=$('aiInput'), aiSend=$('aiSend');
 let aiOpen=false, aiBusy=false;
 function toggleAI(f){ aiOpen=(f!==undefined)?f:!aiOpen; aiWin.classList.toggle('open',aiOpen); if(aiOpen) setTimeout(()=>aiInput.focus(),250); }
 $('aiFab').onclick=()=>toggleAI(); $('aiClose').onclick=()=>toggleAI(false); $('askSkBtn').onclick=()=>toggleAI(true);
 function aiAddMsg(text,who,cls){ const d=document.createElement('div'); d.className='aiMsg '+who+(cls?' '+cls:''); d.textContent=text; aiBody.appendChild(d); aiBody.scrollTop=aiBody.scrollHeight; return d; }
+
 function buildAIContext(){
-  if(!INV.length) return 'No reagent data.';
-  return INV.slice(0,40).map(it=>'- '+it.name+' ['+it.department+'/'+it.category+'] Bal:'+fmt(balOf(it,yearOf()))+' '+(it.unit||'')+' Status:'+statusOf(it).txt).join('\n');
+  if(!INV.length) return 'No reagent data loaded.';
+  const y = yearOf();
+  let lines = ['Current Reagent Inventory (Year '+y+'):'];
+  const limit = 60;
+  INV.slice(0, limit).forEach(it => {
+    const b = balOf(it, y);
+    const st = statusOf(it);
+    const lots = lotsOf(it);
+    let expTxt = 'none';
+    if(lots.length){
+      expTxt = lots.map(l => {
+        const d = expDays(l.expiry);
+        return expFmt(l.expiry)+' (rem '+fmt(l.remaining)+', '+expWord(d)+')';
+      }).join('; ');
+    } else if(b > 0){
+      expTxt = 'no expiry recorded';
+    }
+    lines.push('- '+it.name+' | Dept: '+it.department+' | Tab: '+(it.category||'')+' | Balance: '+fmt(b)+' '+(it.unit||'')+' | Status: '+st.txt+' | Expiry: '+expTxt);
+  });
+  if(INV.length > limit) lines.push('... and '+(INV.length-limit)+' more items.');
+
+  if(sel >= 0 && INV[sel]){
+    const it = INV[sel], y = yearOf(), b = balOf(it, y);
+    lines.push('\nSELECTED REAGENT DETAIL:');
+    lines.push('Name: '+it.name);
+    lines.push('Department: '+it.department+' | Tab: '+(it.category||''));
+    lines.push('Pack: '+(it.pack||'-')+' | Unit: '+(it.unit||'-')+' | Vendor: '+(it.vendor||'-')+' | CatLog: '+(it.catLog||'-'));
+    lines.push('Opening: '+fmt(openingOf(it,y))+' | Total IN: '+fmt(sumObj(inArr(it)[String(y)]||{}))+' | Total OUT: '+fmt(sumObj(outArr(it)[String(y)]||{}))+' | Balance: '+fmt(b));
+    const e = expFor(it);
+    if(e.lots.length){
+      lines.push('Expiry lots: '+e.lots.map(l=>expFmt(l.expiry)+' x '+fmt(l.remaining)+' ('+expWord(l.days)+')').join(' ; '));
+    } else {
+      lines.push('Expiry lots: None recorded'+(b>0?' (stock present without expiry)':''));
+    }
+  }
+  return lines.join('\n');
 }
+
 async function askGroq(text){
   if(!GROQ_API_KEY||!GROQ_API_KEY.trim()) return 'Groq API Key missing. Set GROQ_API_KEY in code.';
+  const ctx = buildAIContext();
+  const sysPrompt = "You are SK, a smart lab reagent inventory assistant. Use ONLY the provided inventory data to answer accurately. If expiry date or lot exists in the data, state it clearly with days left or expired status. If not recorded, say it is not recorded. You may answer in Bangla or English matching user's language. Keep answers short, clear, plain text.\n\n"+ctx;
   const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
-    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_API_KEY},
-    body:JSON.stringify({ model:'openai/gpt-oss-120b', messages:[{role:'system',content:'You are SK, a lab reagent assistant. Answer briefly.\n\n'+buildAIContext()},{role:'user',content:text}], temperature:0.4, max_tokens:700 })
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_API_KEY},
+    body:JSON.stringify({
+      model:'openai/gpt-oss-120b',
+      messages:[{role:'system',content:sysPrompt},{role:'user',content:text}],
+      temperature:0.3, max_tokens:800
+    })
   });
   if(!res.ok) throw new Error('Groq '+res.status+': '+(await res.text()).slice(0,150));
-  const d=await res.json(); return d.choices?.[0]?.message?.content?.trim()||'No response';
+  const d=await res.json();
+  return d.choices?.[0]?.message?.content?.trim()||'No response';
 }
 async function sendAI(){
   const t=aiInput.value.trim(); if(!t||aiBusy) return;
   aiBusy=true; aiSend.disabled=true; aiInput.value=''; aiAddMsg(t,'user');
   const ty=aiAddMsg('SK is typing...','bot','typing');
-  try{ const r=await askGroq(t); ty.remove(); aiAddMsg(r,'bot'); } catch(e){ ty.remove(); aiAddMsg('Error: '+e.message,'bot'); } finally{ aiBusy=false; aiSend.disabled=false; aiInput.focus(); }
+  try{ const r=await askGroq(t); ty.remove(); aiAddMsg(r,'bot'); }
+  catch(e){ ty.remove(); aiAddMsg('Error: '+e.message,'bot'); }
+  finally{ aiBusy=false; aiSend.disabled=false; aiInput.focus(); }
 }
 aiSend.onclick=sendAI;
 aiInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); sendAI(); } });
