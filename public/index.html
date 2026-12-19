@@ -95,14 +95,16 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
 .rb.dark{background:#2c3e50;border-color:#2c3e50;color:#fff}
 .rsum{font-size:.85rem;color:var(--mut);font-weight:600;padding-left:.2rem}
 .rtw{background:#fff;border:1px solid var(--line);border-radius:.75rem;overflow:auto}
-.rtw table{font-size:.86rem;border-collapse:collapse;width:100%}
-.rtw th{position:sticky;top:0;background:#243447;color:#fff;padding:.45rem .5rem;font-weight:700;text-align:center;z-index:2}
-.rtw td{padding:.4rem .5rem;border-top:1px solid #eef1f6;text-align:center;vertical-align:middle}
+.rtw table{font-size:.82rem;border-collapse:collapse;width:100%}
+.rtw th{position:sticky;top:0;background:#243447;color:#fff;padding:.45rem .4rem;font-weight:700;text-align:center;z-index:2;font-size:.75rem}
+.rtw td{padding:.35rem .4rem;border-top:1px solid #eef1f6;text-align:center;vertical-align:middle}
 .rtw td.l{text-align:left}.rtw td.q{font-weight:700}
 .rtw tr.rowHi{background:#fff7e6}
-.rtw .sub{font-size:.72rem;color:var(--mut);display:block;margin-top:2px}
-.reqInp{width:5.2rem;text-align:center;font-weight:800;font-size:.92rem;padding:.22rem .3rem;border:2px solid #cfd7e3;border-radius:.35rem}
+.rtw .sub{font-size:.7rem;color:var(--mut);display:block;margin-top:2px}
+.reqInp{width:5rem;text-align:center;font-weight:800;font-size:.88rem;padding:.2rem .25rem;border:2px solid #cfd7e3;border-radius:.35rem}
 .reqInp.saved{border-color:var(--ok);background:#e3f6ec}
+.ordInp{width:4.6rem;text-align:center;font-size:.8rem;padding:.18rem .2rem;border:1.5px solid #cfd7e3;border-radius:.3rem}
+.ordInp.saved{border-color:var(--ok);background:#e3f6ec}
 .delBtn{border:1px solid #f0c2c2;background:#fff;color:var(--bad);border-radius:.4rem;padding:.15rem .45rem;cursor:pointer;font-size:.85rem;font-weight:700}
 .vch{display:flex;flex-wrap:wrap;gap:.35rem}
 .vch .chip{font-size:.78rem;padding:.18rem .7rem}
@@ -255,7 +257,7 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
     </div>
   </div>
 
-  <!-- ORDER -->
+  <!-- ORDER / REQUISITION (1st Screenshot & Excel style) -->
   <div class="ord" id="ord">
     <div class="repHead">
       <h3>Order / Requisition</h3>
@@ -581,7 +583,9 @@ async function loadAll(){
     id:d.id, department:x.department||'', category:x.category||'General', name:x.name||'', pack:x.pack||'',
     unit:x.unit||'', vendor:x.vendor||'', catLog:x.catLog||'', price:x.price||'',
     gmmi:x.gmmi||'', lastYear:x.lastYear||0, projYear:x.projYear||0, addOrder:x.addOrder!==false,
-    openingByYear:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{}
+    openingByYear:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{},
+    // extra requisition manual fields
+    reqConsLast:x.reqConsLast, reqProj:x.reqProj, reqStockJan:x.reqStockJan, reqPurchased:x.reqPurchased, reqConsumed:x.reqConsumed, reqLastPurchase:x.reqLastPurchase
   };});
   LOTS=ls; $('sync').textContent='';
 }
@@ -768,7 +772,9 @@ $('stockBtn').onclick = ()=>{
   const w=window.open('','_blank'); w.document.write('<h2>Stock PDF</h2><table border="1" cellpadding="5" style="border-collapse:collapse;width:100%"><tr><th>Name</th><th>Dept</th><th>Tab</th><th>Balance</th></tr>'+rows+'</table>'); w.document.close(); w.print();
 };
 
-// ORDER
+// ============================================================
+// ORDER / REQUISITION (With Excel Format + Editable Manual Fields)
+// ============================================================
 function renderOrder(){
   const words=$('oSearch').value.trim().toLowerCase();
   const vendors=[...new Set(INV.map(it=>it.vendor||'(no vendor)'))].sort();
@@ -776,6 +782,7 @@ function renderOrder(){
     const cnt=INV.filter(it=>(it.vendor||'(no vendor)')===v).length;
     return '<span class="chip'+(ordVendor===v?' on':'')+'" data-v="'+esc(v)+'">'+esc(v)+' - '+cnt+'</span>';
   }).join('');
+
   const rows=INV.filter(it=>{
     const v=it.vendor||'(no vendor)';
     if(ordVendor!=='ALL'&&v!==ordVendor) return false;
@@ -783,13 +790,33 @@ function renderOrder(){
     if(words&&!(it.name+' '+v).toLowerCase().includes(words)) return false;
     return it.addOrder!==false;
   });
+
   let sumReq=0, reqCount=0;
+  const y = CUR_YEAR;
   const html=rows.map((it,i)=>{
-    const y=yearOf(), op=openingOf(it,y), inS=sumObj(inArr(it)[String(y)]||{}), outS=sumObj(outArr(it)[String(y)]||{}), pres=balOf(it,y);
-    const req=Number(it.reqQty||0); sumReq+=req; if(req>0) reqCount++;
-    return '<tr class="'+(req>0?'rowHi':'')+'"><td>'+(i+1)+'</td><td class="l"><b>'+esc(it.name)+'</b><span class="sub">'+esc(it.department||'')+' - '+esc(it.category||'')+'</span></td><td>'+esc(it.vendor||'-')+'</td><td>'+fmt(it.lastYear||0)+'</td><td>'+fmt(it.projYear||0)+'</td><td>'+fmt(op)+'</td><td>'+fmt(inS)+'</td><td>'+fmt(outS)+'</td><td>'+esc(lastOf(inArr(it)[String(y)]||{})||'-')+'</td><td'+(pres<=0?' style="color:var(--bad);font-weight:700"':'')+'>'+fmt(pres)+'</td><td><input class="reqInp" type="number" step="any" min="0" value="'+(req||'')+'" data-id="'+it.id+'"></td></tr>';
+    const inS = it.reqPurchased !== undefined ? Number(it.reqPurchased) : sumObj(inArr(it)[String(y)]||{});
+    const outS = it.reqConsumed !== undefined ? Number(it.reqConsumed) : sumObj(outArr(it)[String(y)]||{});
+    const op = it.reqStockJan !== undefined ? Number(it.reqStockJan) : openingOf(it,y);
+    const consLast = it.reqConsLast !== undefined ? Number(it.reqConsLast) : Number(it.lastYear||0);
+    const proj = it.reqProj !== undefined ? Number(it.reqProj) : Number(it.projYear||0);
+    const lastPur = it.reqLastPurchase || lastOf(inArr(it)[String(y)]||{}) || '-';
+    const pres = balOf(it,y);
+    const req = Number(it.reqQty||0);
+    sumReq+=req; if(req>0) reqCount++;
+    return '<tr class="'+(req>0?'rowHi':'')+'"><td>'+(i+1)+'</td>'
+      +'<td class="l"><b>'+esc(it.name)+'</b><span class="sub">'+esc(it.department||'')+' - '+esc(it.category||'')+'</span></td>'
+      +'<td><input class="ordInp" type="text" value="'+esc(it.gmmi||'')+'" data-id="'+it.id+'" data-f="gmmi"></td>'
+      +'<td><input class="ordInp" type="text" value="'+esc(it.vendor||'')+'" data-id="'+it.id+'" data-f="vendor"></td>'
+      +'<td><input class="ordInp" type="number" step="any" min="0" value="'+fmt(consLast)+'" data-id="'+it.id+'" data-f="lastYear"></td>'
+      +'<td><input class="ordInp" type="number" step="any" min="0" value="'+fmt(proj)+'" data-id="'+it.id+'" data-f="projYear"></td>'
+      +'<td><input class="ordInp" type="number" step="any" min="0" value="'+fmt(op)+'" data-id="'+it.id+'" data-f="opening"></td>'
+      +'<td><input class="ordInp" type="number" step="any" min="0" value="'+fmt(inS)+'" data-id="'+it.id+'" data-f="reqPurchased"></td>'
+      +'<td><input class="ordInp" type="number" step="any" min="0" value="'+fmt(outS)+'" data-id="'+it.id+'" data-f="reqConsumed"></td>'
+      +'<td><input class="ordInp" type="text" value="'+esc(lastPur)+'" data-id="'+it.id+'" data-f="reqLastPurchase" placeholder="dd.mm.yyyy"></td>'
+      +'<td'+(pres<=0?' style="color:var(--bad);font-weight:700"':'')+'>'+fmt(pres)+'</td>'
+      +'<td><input class="reqInp" type="number" step="any" min="0" value="'+(req||'')+'" data-id="'+it.id+'" data-f="reqQty"></td></tr>';
   }).join('');
-  $('oTable').innerHTML='<tr><th>SL</th><th>Reagent</th><th>Vendor</th><th>Cons. '+(CUR_YEAR-1)+'</th><th>Proj. '+CUR_YEAR+'</th><th>Stock 1 Jan</th><th>Purchased</th><th>Consumed</th><th>Last purchase</th><th>Present stock</th><th>Required qty</th></tr>'+html;
+  $('oTable').innerHTML='<tr><th>SL</th><th>Item, Pack size</th><th>GMMI</th><th>Source/Local Vendor</th><th>Cons. '+(CUR_YEAR-1)+'</th><th>Proj. '+CUR_YEAR+'</th><th>Stock 1 Jan</th><th>Purchased</th><th>Consumed</th><th>Last purchase</th><th>Present stock</th><th>Required qty</th></tr>'+html;
   $('oSum').textContent=rows.length+' reagents - '+reqCount+' with required qty (Total req: '+fmt(sumReq)+')';
 }
 $('oSearch').addEventListener('input', renderOrder);
@@ -797,16 +824,128 @@ $('oOnly').onclick = ()=>{ ordOnly=!ordOnly; $('oOnly').classList.toggle('pri',o
 $('oRefresh').onclick = async ()=>{ await loadAll(); renderOrder(); toast('Refreshed','ok'); };
 $('oClear').onclick = async ()=>{ for(const it of INV){ if(Number(it.reqQty||0)!==0) await updateDoc(doc(db,'reagents',it.id),{reqQty:0}); } await loadAll(); renderOrder(); toast('Cleared','ok'); };
 $('oVendors').addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(!c) return; ordVendor=c.dataset.v; renderOrder(); });
+
+// Save manual Order fields directly to Firestore
 $('oTable').addEventListener('change', async e=>{
-  if(e.target.classList.contains('reqInp')){
-    const id=e.target.dataset.id, v=Number(e.target.value)||0;
-    await updateDoc(doc(db,'reagents',id),{reqQty:v}); e.target.classList.add('saved');
-    const it=INV.find(x=>x.id===id); if(it) it.reqQty=v; renderOrder();
+  const inp = e.target.closest('input[data-id]');
+  if(!inp) return;
+  const id = inp.dataset.id, field = inp.dataset.f;
+  const it = INV.find(x=>x.id===id); if(!it) return;
+
+  if(field==='opening'){
+    const v = Number(inp.value)||0;
+    const oby = structuredClone(it.openingByYear||{});
+    oby[String(CUR_YEAR)] = v;
+    await updateDoc(doc(db,'reagents',id),{ openingByYear: oby });
+    it.openingByYear = oby;
+  } else if(field==='lastYear' || field==='projYear' || field==='reqQty'){
+    const v = Number(inp.value)||0;
+    await updateDoc(doc(db,'reagents',id),{ [field]: v });
+    it[field] = v;
+  } else if(field==='gmmi' || field==='vendor' || field==='reqLastPurchase'){
+    const v = inp.value.trim();
+    await updateDoc(doc(db,'reagents',id),{ [field]: v });
+    it[field] = v;
+  } else {
+    // reqPurchased, reqConsumed as numeric overrides
+    const v = Number(inp.value)||0;
+    await updateDoc(doc(db,'reagents',id),{ [field]: v });
+    it[field] = v;
   }
+  inp.classList.add('saved');
+  toast('Saved','ok');
+  renderOrder();
 });
+
+// DOWNLOAD REQUISITION IN EXCEL FORMAT (1st Screenshot style)
 $('oPdf').onclick = ()=>{
-  const rows=INV.filter(it=>Number(it.reqQty||0)>0).map(it=>'<tr><td>'+esc(it.name)+'</td><td>'+esc(it.vendor)+'</td><td>'+fmt(it.reqQty)+'</td></tr>').join('');
-  const w=window.open('','_blank'); w.document.write('<h2>Requisition</h2><table border="1" cellpadding="5" style="border-collapse:collapse;width:100%"><tr><th>Reagent</th><th>Vendor</th><th>Required qty</th></tr>'+rows+'</table>'); w.document.close(); w.print();
+  const dept = me.department==='super-admin' ? 'All Departments' : (curDept==='ALL' ? (me.department||'All') : curDept);
+  const period = $('oPeriod').value.trim() || ('Dec'+String(CUR_YEAR).slice(2)+'-Jan'+String(CUR_YEAR+1).slice(2));
+  const rows = INV.filter(it=>{
+    if(ordVendor!=='ALL' && (it.vendor||'(no vendor)')!==ordVendor) return false;
+    if(ordOnly && !(Number(it.reqQty||0)>0)) return false;
+    const words=$('oSearch').value.trim().toLowerCase();
+    if(words && !(it.name+' '+(it.vendor||'')).toLowerCase().includes(words)) return false;
+    return it.addOrder!==false;
+  });
+
+  const y = CUR_YEAR;
+  let tableRows = rows.map((it,i)=>{
+    const inS = it.reqPurchased !== undefined ? Number(it.reqPurchased) : sumObj(inArr(it)[String(y)]||{});
+    const outS = it.reqConsumed !== undefined ? Number(it.reqConsumed) : sumObj(outArr(it)[String(y)]||{});
+    const op = it.reqStockJan !== undefined ? Number(it.reqStockJan) : openingOf(it,y);
+    const consLast = it.reqConsLast !== undefined ? Number(it.reqConsLast) : Number(it.lastYear||0);
+    const proj = it.reqProj !== undefined ? Number(it.reqProj) : Number(it.projYear||0);
+    const lastPur = it.reqLastPurchase || lastOf(inArr(it)[String(y)]||{}) || '-';
+    const pres = balOf(it,y);
+    const req = Number(it.reqQty||0);
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${esc(it.name)}</td>
+      <td>${esc(it.gmmi||'')}</td>
+      <td>${esc(it.vendor||'')}</td>
+      <td>${fmt(consLast)}</td>
+      <td>${fmt(proj)}</td>
+      <td>${fmt(op)}</td>
+      <td>${fmt(inS)}</td>
+      <td>${fmt(outS)}</td>
+      <td>${esc(lastPur)}</td>
+      <td>${fmt(pres)}</td>
+      <td>${req||''}</td>
+    </tr>`;
+  }).join('');
+
+  const html = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+    <head><meta charset="utf-8">
+    <style>
+      table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:11px}
+      th,td{border:1px solid #000;padding:4px 6px;text-align:center;vertical-align:middle}
+      th{background:#f2f2f2;font-weight:bold}
+      .title{font-size:16px;font-weight:bold;border:none}
+      .sub{font-size:13px;font-weight:bold;border:none}
+      .meta{border:none;text-align:left;font-size:12px}
+      td.left{text-align:left}
+    </style>
+    </head>
+    <body>
+      <table>
+        <tr><td colspan="12" class="title">DELTA HOSPITAL LTD</td></tr>
+        <tr><td colspan="12" class="sub">26/2 Principal Abul Kashem road, Mirpur -1, Dhaka-1216</td></tr>
+        <tr><td colspan="12" class="sub">${esc(dept)} Department</td></tr>
+        <tr>
+          <td colspan="4" class="meta">Date: ${expFmt(todayIso())}</td>
+          <td colspan="4" class="meta" style="text-align:center">Bio No.: 1</td>
+          <td colspan="4" class="meta" style="text-align:right">Req.No: </td>
+        </tr>
+        <tr>
+          <th>SL#</th>
+          <th>Item, Pack size</th>
+          <th>GMMI</th>
+          <th>Source/Local Vendor</th>
+          <th>Consumption in ${CUR_YEAR-1}</th>
+          <th>Projected consumption ${CUR_YEAR}</th>
+          <th>Stock as on 1st January ${CUR_YEAR}</th>
+          <th>Purchase during this period</th>
+          <th>Consumption during this period</th>
+          <th>Last Purchase Date & Quantity</th>
+          <th>Present stock</th>
+          <th>Required quantity<br>${esc(period)}</th>
+        </tr>
+        ${tableRows}
+      </table>
+    </body></html>`;
+
+  const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Requisition_' + (me.department||'Dept') + '_' + todayIso() + '.xls';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Requisition Excel downloaded','ok');
 };
 
 // EXPIRY
@@ -941,7 +1080,6 @@ function buildAIContext(){
     lines.push('- '+it.name+' | Dept: '+it.department+' | Tab: '+(it.category||'')+' | Balance: '+fmt(b)+' '+(it.unit||'')+' | Status: '+st.txt+' | Expiry: '+expTxt);
   });
   if(INV.length > limit) lines.push('... and '+(INV.length-limit)+' more items.');
-
   if(sel >= 0 && INV[sel]){
     const it = INV[sel], y = yearOf(), b = balOf(it, y);
     lines.push('\nSELECTED REAGENT DETAIL:');
