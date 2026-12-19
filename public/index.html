@@ -83,6 +83,11 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
 .expHint{font-size:.8rem;min-height:1.1rem;margin:-.1rem 0 .4rem}
 .expHint.ok{color:var(--ok)}.expHint.warn{color:var(--warn)}.expHint.bad{color:var(--bad)}
 
+/* MULTI-SELECT CHECKBOX LIST */
+.deptChecks{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;border:2px solid #cfd7e3;border-radius:.45rem;padding:.45rem;max-height:150px;overflow:auto;background:#fbfcfe}
+.deptChecks label{flex-direction:row;align-items:center;gap:.4rem;font-size:.82rem;color:var(--ink);font-weight:600;cursor:pointer;margin:0}
+.deptChecks input[type="checkbox"]{width:16px;height:16px;margin:0;cursor:pointer}
+
 /* FULL VIEWS */
 .rep,.ord,.expv{grid-column:1/-1;grid-row:2;display:none;flex-direction:column;min-height:0;padding:.75rem .9rem;gap:.55rem;overflow:auto}
 .repHead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.55rem;background:#fff;border:1px solid var(--line);border-radius:.75rem;padding:.65rem .85rem}
@@ -257,7 +262,7 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
     </div>
   </div>
 
-  <!-- ORDER / REQUISITION (1st Screenshot & Excel style) -->
+  <!-- ORDER -->
   <div class="ord" id="ord">
     <div class="repHead">
       <h3>Order / Requisition</h3>
@@ -349,14 +354,23 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
     </div>
   </div>
 
-  <!-- USER MODAL -->
+  <!-- USER MODAL (Multi-Department Selection) -->
   <div class="modalWrap" id="userModal">
-    <div class="modalCard" style="width:min(420px,100%)">
+    <div class="modalCard" style="width:min(460px,100%)">
       <div class="modalHead"><h3>Create new User</h3><button class="rb" id="userClose">x</button></div>
       <div class="row2"><label>Username *<input id="nuName" type="text"></label><label>Password *<input id="nuPass" type="password"></label></div>
-      <div class="row2">
-        <label>Department *<select id="nuDept"></select></label>
-        <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
+      <div class="row1">
+        <label>Role
+          <select id="nuRole">
+            <option value="User">User</option>
+            <option value="admin">admin</option>
+            <option value="super-admin">super-admin (All Depts)</option>
+          </select>
+        </label>
+      </div>
+      <div class="row1">
+        <label>Accessible Departments * (Tick one or more)</label>
+        <div class="deptChecks" id="nuDeptChecks"></div>
       </div>
       <div class="expHint" id="nuHint"></div>
       <button class="rb ok" id="nuAdd" style="width:100%">Create User</button>
@@ -537,12 +551,17 @@ onAuthStateChanged(auth, async user=>{
     const snap=await getDoc(doc(db,'Users',user.uid));
     if(!snap.exists()){ $('loginErr').textContent='Profile not found.'; await signOut(auth); return; }
     const d=snap.data();
-    me={ uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
+    // Determine accessible departments list
+    let userDepts = [];
+    if(Array.isArray(d.departments) && d.departments.length) userDepts = d.departments.slice();
+    else if(d.department) userDepts = [d.department];
+    if(!userDepts.length) userDepts = [DEPARTMENT_LIST[0]];
+    me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||userDepts[0], departments:userDepts };
     $('loginScreen').style.display='none'; $('appShell').style.display='grid';
-    $('deptName').textContent=me.department||'--';
-    $('whoami').textContent=me.username+' ('+me.role+')';
-    if($('userBtn')) $('userBtn').style.display=me.role==='admin'?'':'none';
-    if($('deptBtn')) $('deptBtn').style.display=me.role==='admin'?'':'none';
+    $('deptName').textContent = me.role==='super-admin' ? 'All Departments' : me.departments.join(', ');
+    $('whoami').textContent = me.username+' ('+me.role+')';
+    if($('userBtn')) $('userBtn').style.display=(me.role==='admin'||me.role==='super-admin')?'':'none';
+    if($('deptBtn')) $('deptBtn').style.display=(me.role==='admin'||me.role==='super-admin')?'':'none';
     await loadDepts(); await loadAll(); init();
   }catch(e2){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; $('loginErr').textContent='Error: '+(e2.message||e2); }
 });
@@ -553,15 +572,30 @@ async function loadDepts(){
     const s=await getDocs(collection(db,'departments'));
     DEPTS=[...new Set([...DEPARTMENT_LIST, ...s.docs.map(d=>d.data().name).filter(Boolean)])].sort();
   }catch(e){ DEPTS=[...DEPARTMENT_LIST]; }
-  populateDeptSelect('rDept'); populateDeptSelect('nuDept');
+  populateDeptSelect('rDept');
+  populateUserDeptChecks();
 }
 function populateDeptSelect(id){
   const el=$(id); if(!el) return; el.innerHTML='';
-  DEPTS.forEach(dpt=>{
+  // For non-superadmin, only show their accessible departments
+  const allowed = (me.role==='admin'||me.role==='super-admin') ? DEPTS : me.departments;
+  const list = allowed.filter(Boolean);
+  (list.length ? list : DEPTS).forEach(dpt=>{
     const o=document.createElement('option'); o.value=dpt; o.textContent=dpt;
-    if(me&&me.role!=='admin'){ if(dpt===me.department) o.selected=true; else o.disabled=true; }
-    else if(me&&dpt===me.department) o.selected=true;
+    if(me && dpt===me.department) o.selected=true;
     el.appendChild(o);
+  });
+}
+function populateUserDeptChecks(){
+  const box = $('nuDeptChecks'); if(!box) return;
+  box.innerHTML = '';
+  DEPTS.forEach(dpt=>{
+    const lbl = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = dpt;
+    lbl.appendChild(cb);
+    lbl.appendChild(document.createTextNode(dpt));
+    box.appendChild(lbl);
   });
 }
 $('deptBtn').onclick = ()=>{ $('newDeptName').value=''; $('deptHint').textContent=''; $('deptList').innerHTML='<b>Current:</b><br>'+DEPTS.map(esc).join(', '); $('deptModal').style.display='flex'; };
@@ -574,24 +608,51 @@ $('deptAddBtn').onclick = async ()=>{
   $('newDeptName').value=''; hint.textContent='Added: '+name; hint.className='expHint ok'; toast('Dept added','ok');
 };
 
-// LOAD
+// LOAD (Multi-department support)
 async function loadAll(){
   $('sync').textContent='Loading...';
-  let q=(me.role==='admin'&&me.department==='super-admin')?collection(db,'reagents'):query(collection(db,'reagents'),where('department','==',me.department));
-  const [rs,ls]=await Promise.all([getDocs(q),loadLots()]);
-  INV=rs.docs.map(d=>{ const x=d.data(); return {
+  const isSuper = me.role==='super-admin';
+  let docs = [];
+  if(isSuper){
+    const rs = await getDocs(collection(db,'reagents'));
+    docs = rs.docs;
+  } else {
+    const depts = me.departments && me.departments.length ? me.departments : [me.department];
+    // Firestore 'in' supports max 30 values
+    const chunks = [];
+    for(let i=0;i<depts.length;i+=30) chunks.push(depts.slice(i,i+30));
+    for(const ch of chunks){
+      const q = query(collection(db,'reagents'), where('department','in', ch));
+      const rs = await getDocs(q);
+      docs = docs.concat(rs.docs);
+    }
+  }
+  const ls = await loadLots();
+  INV = docs.map(d=>{ const x=d.data(); return {
     id:d.id, department:x.department||'', category:x.category||'General', name:x.name||'', pack:x.pack||'',
     unit:x.unit||'', vendor:x.vendor||'', catLog:x.catLog||'', price:x.price||'',
     gmmi:x.gmmi||'', lastYear:x.lastYear||0, projYear:x.projYear||0, addOrder:x.addOrder!==false,
     openingByYear:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{},
-    // extra requisition manual fields
     reqConsLast:x.reqConsLast, reqProj:x.reqProj, reqStockJan:x.reqStockJan, reqPurchased:x.reqPurchased, reqConsumed:x.reqConsumed, reqLastPurchase:x.reqLastPurchase
   };});
-  LOTS=ls; $('sync').textContent='';
+  LOTS = ls;
+  $('sync').textContent='';
 }
 async function loadLots(){
-  let q=(me.role==='admin'&&me.department==='super-admin')?collection(db,'expiryLots'):query(collection(db,'expiryLots'),where('department','==',me.department));
-  const s=await getDocs(q); return s.docs.map(d=>({id:d.id,...d.data()}));
+  const isSuper = me.role==='super-admin';
+  if(isSuper){
+    const s=await getDocs(collection(db,'expiryLots'));
+    return s.docs.map(d=>({id:d.id,...d.data()}));
+  }
+  const depts = me.departments && me.departments.length ? me.departments : [me.department];
+  const chunks=[]; for(let i=0;i<depts.length;i+=30) chunks.push(depts.slice(i,i+30));
+  let out=[];
+  for(const ch of chunks){
+    const q=query(collection(db,'expiryLots'), where('department','in', ch));
+    const s=await getDocs(q);
+    out = out.concat(s.docs.map(d=>({id:d.id,...d.data()})));
+  }
+  return out;
 }
 
 // LIST/DETAIL - CHIPS BY DEPARTMENT
@@ -637,7 +698,7 @@ function renderDetail(){
   const it=INV[sel]; if(!it) return; const st=statusOf(it), y=yearOf();
   $('dTab').textContent=it.department||'General';
   $('dName').textContent=it.name;
-  $('heroBtns').style.display=me.role==='admin'?'flex':'none';
+  $('heroBtns').style.display=(me.role==='admin'||me.role==='super-admin')?'flex':'none';
   let meta='';
   if(it.category) meta+='<span>Tab: '+esc(it.category)+'</span>';
   if(it.pack) meta+='<span>Pack: '+esc(it.pack)+'</span>'; if(it.unit) meta+='<span>Unit: '+esc(it.unit)+'</span>';
@@ -736,16 +797,31 @@ $('rSaveBtn').onclick = async ()=>{
   }catch(e2){ hint.textContent='Error: '+e2.message; hint.className='expHint bad'; }
 };
 
-// USER MODAL
-$('userBtn').onclick = ()=>{ $('userModal').style.display='flex'; $('nuName').focus(); };
+// USER MODAL (Multi-department)
+$('userBtn').onclick = ()=>{
+  populateUserDeptChecks();
+  $('userModal').style.display='flex';
+  $('nuName').focus();
+};
 $('userClose').onclick = ()=> $('userModal').style.display='none';
 $('nuAdd').onclick = async ()=>{
-  const name=$('nuName').value.trim().toLowerCase().replace(/\s+/g,''), pass=$('nuPass').value, dept=$('nuDept').value, role=$('nuRole').value, hint=$('nuHint');
-  if(!name||!pass||!dept||pass.length<6){ hint.textContent='All fields & pass >=6 chars required'; hint.className='expHint bad'; return; }
+  const name=$('nuName').value.trim().toLowerCase().replace(/\s+/g,''), pass=$('nuPass').value, role=$('nuRole').value, hint=$('nuHint');
+  const depts = [...document.querySelectorAll('#nuDeptChecks input[type="checkbox"]:checked')].map(cb=>cb.value);
+  if(!name||!pass||pass.length<6){ hint.textContent='Username & password (min 6) required'; hint.className='expHint bad'; return; }
+  if(role!=='super-admin' && !depts.length){ hint.textContent='Select at least one department'; hint.className='expHint bad'; return; }
+  const primaryDept = depts[0] || 'General';
   try{
     const sec=initializeApp(firebaseConfig,'secondary'), secAuth=getAuth(sec), cred=await createUserWithEmailAndPassword(secAuth,emailOf(name),pass);
-    await setDoc(doc(db,'Users',cred.user.uid),{username:name,role,department:dept}); await signOut(secAuth);
-    hint.textContent='Created: '+name; hint.className='expHint ok'; toast('User created','ok'); $('nuName').value=''; $('nuPass').value='';
+    await setDoc(doc(db,'Users',cred.user.uid),{
+      username:name, role:role,
+      department:primaryDept,
+      departments: role==='super-admin' ? DEPTS.slice() : depts
+    });
+    await signOut(secAuth);
+    hint.textContent='Created: '+name; hint.className='expHint ok';
+    toast('User created: '+name,'ok');
+    $('nuName').value=''; $('nuPass').value='';
+    document.querySelectorAll('#nuDeptChecks input[type="checkbox"]').forEach(cb=>cb.checked=false);
   }catch(e2){ hint.textContent='Failed: '+e2.message; hint.className='expHint bad'; }
 };
 
@@ -772,9 +848,7 @@ $('stockBtn').onclick = ()=>{
   const w=window.open('','_blank'); w.document.write('<h2>Stock PDF</h2><table border="1" cellpadding="5" style="border-collapse:collapse;width:100%"><tr><th>Name</th><th>Dept</th><th>Tab</th><th>Balance</th></tr>'+rows+'</table>'); w.document.close(); w.print();
 };
 
-// ============================================================
-// ORDER / REQUISITION (With Excel Format + Editable Manual Fields)
-// ============================================================
+// ORDER
 function renderOrder(){
   const words=$('oSearch').value.trim().toLowerCase();
   const vendors=[...new Set(INV.map(it=>it.vendor||'(no vendor)'))].sort();
@@ -782,7 +856,6 @@ function renderOrder(){
     const cnt=INV.filter(it=>(it.vendor||'(no vendor)')===v).length;
     return '<span class="chip'+(ordVendor===v?' on':'')+'" data-v="'+esc(v)+'">'+esc(v)+' - '+cnt+'</span>';
   }).join('');
-
   const rows=INV.filter(it=>{
     const v=it.vendor||'(no vendor)';
     if(ordVendor!=='ALL'&&v!==ordVendor) return false;
@@ -790,7 +863,6 @@ function renderOrder(){
     if(words&&!(it.name+' '+v).toLowerCase().includes(words)) return false;
     return it.addOrder!==false;
   });
-
   let sumReq=0, reqCount=0;
   const y = CUR_YEAR;
   const html=rows.map((it,i)=>{
@@ -824,14 +896,11 @@ $('oOnly').onclick = ()=>{ ordOnly=!ordOnly; $('oOnly').classList.toggle('pri',o
 $('oRefresh').onclick = async ()=>{ await loadAll(); renderOrder(); toast('Refreshed','ok'); };
 $('oClear').onclick = async ()=>{ for(const it of INV){ if(Number(it.reqQty||0)!==0) await updateDoc(doc(db,'reagents',it.id),{reqQty:0}); } await loadAll(); renderOrder(); toast('Cleared','ok'); };
 $('oVendors').addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(!c) return; ordVendor=c.dataset.v; renderOrder(); });
-
-// Save manual Order fields directly to Firestore
 $('oTable').addEventListener('change', async e=>{
   const inp = e.target.closest('input[data-id]');
   if(!inp) return;
   const id = inp.dataset.id, field = inp.dataset.f;
   const it = INV.find(x=>x.id===id); if(!it) return;
-
   if(field==='opening'){
     const v = Number(inp.value)||0;
     const oby = structuredClone(it.openingByYear||{});
@@ -847,7 +916,6 @@ $('oTable').addEventListener('change', async e=>{
     await updateDoc(doc(db,'reagents',id),{ [field]: v });
     it[field] = v;
   } else {
-    // reqPurchased, reqConsumed as numeric overrides
     const v = Number(inp.value)||0;
     await updateDoc(doc(db,'reagents',id),{ [field]: v });
     it[field] = v;
@@ -856,10 +924,8 @@ $('oTable').addEventListener('change', async e=>{
   toast('Saved','ok');
   renderOrder();
 });
-
-// DOWNLOAD REQUISITION IN EXCEL FORMAT (1st Screenshot style)
 $('oPdf').onclick = ()=>{
-  const dept = me.department==='super-admin' ? 'All Departments' : (curDept==='ALL' ? (me.department||'All') : curDept);
+  const dept = me.role==='super-admin' ? 'All Departments' : (curDept==='ALL' ? me.departments.join(', ') : curDept);
   const period = $('oPeriod').value.trim() || ('Dec'+String(CUR_YEAR).slice(2)+'-Jan'+String(CUR_YEAR+1).slice(2));
   const rows = INV.filter(it=>{
     if(ordVendor!=='ALL' && (it.vendor||'(no vendor)')!==ordVendor) return false;
@@ -868,7 +934,6 @@ $('oPdf').onclick = ()=>{
     if(words && !(it.name+' '+(it.vendor||'')).toLowerCase().includes(words)) return false;
     return it.addOrder!==false;
   });
-
   const y = CUR_YEAR;
   let tableRows = rows.map((it,i)=>{
     const inS = it.reqPurchased !== undefined ? Number(it.reqPurchased) : sumObj(inArr(it)[String(y)]||{});
@@ -894,7 +959,6 @@ $('oPdf').onclick = ()=>{
       <td>${req||''}</td>
     </tr>`;
   }).join('');
-
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head><meta charset="utf-8">
@@ -935,12 +999,11 @@ $('oPdf').onclick = ()=>{
         ${tableRows}
       </table>
     </body></html>`;
-
   const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'Requisition_' + (me.department||'Dept') + '_' + todayIso() + '.xls';
+  a.download = 'Requisition_' + (me.role==='super-admin'?'AllDept':me.department) + '_' + todayIso() + '.xls';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -996,13 +1059,24 @@ $('xTable').addEventListener('click', async e=>{
   }
 });
 
-// REPORT
+// REPORT (Multi-department)
 async function loadReport(){
   $('rSum').textContent='Loading...';
   try{
-    let q=(me.role==='admin'&&me.department==='super-admin')?collection(db,'entries'):query(collection(db,'entries'),where('department','==',me.department));
-    const s=await getDocs(q);
-    REP_ENTRIES=s.docs.map(d=>({id:d.id,...d.data()}));
+    let docs=[];
+    if(me.role==='super-admin'){
+      const s=await getDocs(collection(db,'entries'));
+      docs=s.docs;
+    } else {
+      const depts=me.departments&&me.departments.length?me.departments:[me.department];
+      const chunks=[]; for(let i=0;i<depts.length;i+=30) chunks.push(depts.slice(i,i+30));
+      for(const ch of chunks){
+        const q=query(collection(db,'entries'),where('department','in',ch));
+        const s=await getDocs(q);
+        docs=docs.concat(s.docs);
+      }
+    }
+    REP_ENTRIES=docs.map(d=>({id:d.id,...d.data()}));
     renderReport();
   }catch(e2){ $('rSum').textContent='Error: '+e2.message; $('rTable').innerHTML=''; }
 }
