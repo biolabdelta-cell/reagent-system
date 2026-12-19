@@ -338,19 +338,19 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b> Back</span>
   </div>
 
-       <div class="row2">
-        <label>Department *
-          <select id="nuDept">
-            <option value="">-- Select Department --</option>
-          </select>
-        </label>
-        <label>Role
-          <select id="nuRole">
-            <option value="User">User</option>
-            <option value="admin">admin</option>
-          </select>
-        </label>
+  <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
+    <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem"><h3 style="margin:0">Create new User</h3><button class="rb" id="userClose">x</button></div>
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">Enter username and password.</div>
+      <div class="row2"><label>Username *<input id="nuName" type="text" autocomplete="off"></label><label>Password *<input id="nuPass" type="password"></label></div>
+      <div class="row2">
+        <label>Department *<input id="nuDept" type="text" placeholder="e.g. Hematology" autocomplete="off"></label>
+        <label>Role<select id="nuRole"><option value="User">User</option><option value="admin">admin</option></select></label>
       </div>
+      <div class="expHint" id="nuHint"></div>
+      <button class="rb ok" id="nuAdd" style="width:100%">Create User</button>
+    </div>
+  </div>
 
   <div id="toast" class="toast"></div>
 </div>
@@ -403,13 +403,7 @@ const db = getFirestore(app);
 const DEPARTMENT_LIST = ['Hematology', 'Biochemistry', 'Microbiology', 'Serology', 'Histopathology', 'Blood Bank', 'General'];
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;'
-}[c]));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({&:'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -570,22 +564,7 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
-$('userBtn').onclick = () => {
-  const sel = $('nuDept');
-  if (sel.options.length <= 1) {
-    DEPARTMENT_LIST.forEach(dpt => {
-      const opt = document.createElement('option');
-      opt.value = dpt;
-      opt.textContent = dpt;
-      sel.appendChild(opt);
-    });
-  }
-  if (me && me.department && DEPARTMENT_LIST.includes(me.department)) {
-    sel.value = me.department;
-  }
-  $('userModal').style.display = 'flex';
-  $('nuName').focus();
-};
+$('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
 $('userClose').onclick = () => $('userModal').style.display='none';
 $('nuAdd').onclick = async () => {
   const name = $('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
@@ -941,7 +920,7 @@ async function askGroq(userText){
   const context = buildAIContext();
   const systemPrompt = "You are SK, a helpful lab reagent inventory assistant. Answer briefly and clearly based on the provided inventory data. If data is missing, say so. Use plain text without emojis.\n\n" + context;
   const payload = {
-    model: "openai/gpt-oss-20b",
+    model: "llama-3.3-70b-versatile",
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: userText }
