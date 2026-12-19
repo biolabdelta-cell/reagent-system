@@ -591,7 +591,7 @@ $('nuAdd').onclick = async () => {
   const name = $('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
   const pass = $('nuPass').value, dept = $('nuDept').value.trim(), role = $('nuRole').value;
   const hint = $('nuHint');
-  const dept = ($('nuDept')?.value || '').trim();
+  const dept = $('nuDept').value.trim();
   if(!name || !pass || !dept){ hint.textContent='Username, Password and Department are all required.'; hint.className='expHint bad'; return; }
   if(pass.length < 6){ hint.textContent='Password must be at least 6 characters.'; hint.className='expHint bad'; return; }
   hint.textContent='Creating...'; hint.className='expHint';
