@@ -433,7 +433,7 @@ const CUR_YEAR = Number(todayIso().slice(0,4));
 
 let me = null;
 let INV = [], LOTS = [], DEPTS = [...DEPARTMENT_LIST];
-let sel = -1, curTab = 'ALL', kind = 'OUT', busy = false, armed = false;
+let sel = -1, curDept = 'ALL', kind = 'OUT', busy = false, armed = false;
 let VIEW = 'entry', repKind = 'OUT', REP_ENTRIES = [], ordVendor = 'ALL', ordOnly = false, XF = 'STOCK';
 let editId = null;
 
@@ -590,25 +590,31 @@ async function loadLots(){
   const s=await getDocs(q); return s.docs.map(d=>({id:d.id,...d.data()}));
 }
 
-// LIST/DETAIL
-function categories(){ const s=new Set(); INV.forEach(it=>s.add(it.category||'General')); return [...s].sort(); }
+// LIST/DETAIL - CHIPS BY DEPARTMENT
+function availableDepts(){
+  const s=new Set();
+  INV.forEach(it=>{ if(it.department) s.add(it.department); });
+  return [...s].sort();
+}
 function buildChips(){
-  let h='<span class="chip'+(curTab==='ALL'?' on':'')+'" data-t="ALL">All ('+INV.length+')</span>';
-  categories().forEach(t=>{ const c=INV.filter(it=>(it.category||'General')===t).length; h+='<span class="chip'+(curTab===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+' ('+c+')</span>'; });
-  $('tabs').innerHTML=h;
+  const depts = availableDepts();
+  let h = '<span class="chip'+(curDept==='ALL'?' on':'')+'" data-d="ALL">All ('+INV.length+')</span>';
+  depts.forEach(d=>{
+    const c = INV.filter(it=>it.department===d).length;
+    h += '<span class="chip'+(curDept===d?' on':'')+'" data-d="'+esc(d)+'">'+esc(d)+' ('+c+')</span>';
+  });
+  $('tabs').innerHTML = h;
 }
 function visibleIdx(){
   const words=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), out=[];
   INV.forEach((it,i)=>{
-    if(curTab!=='ALL' && (it.category||'General')!==curTab) return;
-    const hay=(it.name+' '+(it.category||'')+' '+it.department+' '+it.pack+' '+it.vendor+' '+it.catLog).toLowerCase();
+    if(curDept!=='ALL' && it.department!==curDept) return;
+    const hay=(it.name+' '+(it.department||'')+' '+(it.category||'')+' '+it.pack+' '+it.vendor+' '+it.catLog).toLowerCase();
     if(words.every(w=>hay.includes(w))) out.push(i);
   });
   return out;
 }
 function expBadge(it){ const n=expFor(it).nearest; if(n&&n.days<=0) return ' <span class="pill bad">EXPIRED</span>'; if(n&&n.days<=30) return ' <span class="pill warn">SOON</span>'; return ''; }
-
-// UPDATED: 2nd picture style -> Name bold, Department below (no analyzer in sub)
 function renderList(){
   const vis=visibleIdx(); let h='';
   vis.forEach(j=>{
@@ -625,7 +631,7 @@ function renderList(){
 function tile(label,val){ return '<div class="tile"><div class="tl">'+esc(label)+'</div><div class="tv">'+esc(val)+'</div></div>'; }
 function renderDetail(){
   const it=INV[sel]; if(!it) return; const st=statusOf(it), y=yearOf();
-  $('dTab').textContent=it.department||'General'; // show department in tag
+  $('dTab').textContent=it.department||'General';
   $('dName').textContent=it.name;
   $('heroBtns').style.display=me.role==='admin'?'flex':'none';
   let meta='';
@@ -781,7 +787,7 @@ function renderOrder(){
   const html=rows.map((it,i)=>{
     const y=yearOf(), op=openingOf(it,y), inS=sumObj(inArr(it)[String(y)]||{}), outS=sumObj(outArr(it)[String(y)]||{}), pres=balOf(it,y);
     const req=Number(it.reqQty||0); sumReq+=req; if(req>0) reqCount++;
-    return '<tr class="'+(req>0?'rowHi':'')+'"><td>'+(i+1)+'</td><td class="l"><b>'+esc(it.name)+'</b><span class="sub">'+esc(it.category||'')+'</span></td><td>'+esc(it.vendor||'-')+'</td><td>'+fmt(it.lastYear||0)+'</td><td>'+fmt(it.projYear||0)+'</td><td>'+fmt(op)+'</td><td>'+fmt(inS)+'</td><td>'+fmt(outS)+'</td><td>'+esc(lastOf(inArr(it)[String(y)]||{})||'-')+'</td><td'+(pres<=0?' style="color:var(--bad);font-weight:700"':'')+'>'+fmt(pres)+'</td><td><input class="reqInp" type="number" step="any" min="0" value="'+(req||'')+'" data-id="'+it.id+'"></td></tr>';
+    return '<tr class="'+(req>0?'rowHi':'')+'"><td>'+(i+1)+'</td><td class="l"><b>'+esc(it.name)+'</b><span class="sub">'+esc(it.department||'')+' - '+esc(it.category||'')+'</span></td><td>'+esc(it.vendor||'-')+'</td><td>'+fmt(it.lastYear||0)+'</td><td>'+fmt(it.projYear||0)+'</td><td>'+fmt(op)+'</td><td>'+fmt(inS)+'</td><td>'+fmt(outS)+'</td><td>'+esc(lastOf(inArr(it)[String(y)]||{})||'-')+'</td><td'+(pres<=0?' style="color:var(--bad);font-weight:700"':'')+'>'+fmt(pres)+'</td><td><input class="reqInp" type="number" step="any" min="0" value="'+(req||'')+'" data-id="'+it.id+'"></td></tr>';
   }).join('');
   $('oTable').innerHTML='<tr><th>SL</th><th>Reagent</th><th>Vendor</th><th>Cons. '+(CUR_YEAR-1)+'</th><th>Proj. '+CUR_YEAR+'</th><th>Stock 1 Jan</th><th>Purchased</th><th>Consumed</th><th>Last purchase</th><th>Present stock</th><th>Required qty</th></tr>'+html;
   $('oSum').textContent=rows.length+' reagents - '+reqCount+' with required qty (Total req: '+fmt(sumReq)+')';
@@ -832,7 +838,7 @@ function renderExpiry(){
     let expCell=r.unknown?'<span class="ex none">Expiry unknown</span>':'<span class="ex '+expCls(r.days)+'">'+expFmt(r.expiry)+' x '+fmt(r.qty)+'</span>';
     let nearCell=r.unknown?'':'<span class="ex '+expCls(r.days)+'">'+expWord(r.days)+'</span>';
     let addCell=r.unknown?'<input class="expInp" type="text" placeholder="15/08/2027" data-it="'+r.it.id+'"> <input class="expQty" type="number" step="any" min="1" value="'+fmt(r.qty)+'" data-it="'+r.it.id+'"> <button class="btnAddExp" data-add="'+r.it.id+'">Add</button>':'';
-    return '<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(r.it.name)+'</b><span class="sub">'+esc(r.it.department||'')+'</span></td><td>'+fmt(balOf(r.it,yearOf()))+'</td><td>'+expCell+'</td><td>'+nearCell+'</td><td>'+addCell+'</td></tr>';
+    return '<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(r.it.name)+'</b><span class="sub">'+esc(r.it.department||'')+' - '+esc(r.it.category||'')+'</span></td><td>'+fmt(balOf(r.it,yearOf()))+'</td><td>'+expCell+'</td><td>'+nearCell+'</td><td>'+addCell+'</td></tr>';
   }).join('');
   $('xTable').innerHTML='<tr><th>SL</th><th>Reagent</th><th>Balance</th><th>Expiry</th><th>Nearest</th><th>Add expiry (stock on hand)</th></tr>'+html;
   $('xSum').textContent=rows.length+' reagents';
@@ -869,15 +875,15 @@ function renderReport(){
     if(e.deleted) return false;
     const eDate=toIsoDate(e.date);
     if(eDate&&(eDate<from||eDate>to)) return false;
-    const hay=((e.reagentName||'')+' '+(e.remark||'')).toLowerCase();
+    const hay=((e.reagentName||'')+' '+(e.remark||'')+' '+(e.department||'')).toLowerCase();
     return words.every(w=>hay.includes(w));
   }).sort((a,b)=>String(toIsoDate(b.date)).localeCompare(String(toIsoDate(a.date))));
   let sum=0;
   const html=rows.map((e,i)=>{
     sum+=Number(e.qty||0);
     const dt=toIsoDate(e.date)?expFmt(toIsoDate(e.date)):'';
-    const tab=INV.find(x=>x.id===e.reagentId)?.department||e.category||'';
-    return '<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l"><b>'+esc(e.reagentName||'')+'</b><span class="sub">'+esc(tab)+'</span></td><td class="q">'+fmt(e.qty)+'</td><td class="l">'+esc(e.remark||'')+'<span class="sub">by '+esc(e.createdByEmail||e.createdBy||'')+'</span></td><td><button class="delBtn" data-del="'+e.id+'">Delete</button></td></tr>';
+    const dept=e.department||INV.find(x=>x.id===e.reagentId)?.department||'';
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l"><b>'+esc(e.reagentName||'')+'</b><span class="sub">'+esc(dept)+'</span></td><td class="q">'+fmt(e.qty)+'</td><td class="l">'+esc(e.remark||'')+'<span class="sub">by '+esc(e.createdByEmail||e.createdBy||'')+'</span></td><td><button class="delBtn" data-del="'+e.id+'">Delete</button></td></tr>';
   }).join('');
   $('rTable').innerHTML='<tr><th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark</th><th></th></tr>'+html;
   $('rSum').textContent=todayIso()+' - '+rows.length+' entries - '+new Set(rows.map(x=>x.reagentId)).size+' reagents (Total: '+fmt(sum)+')';
@@ -908,13 +914,12 @@ document.addEventListener('keydown', e=>{
   if(e.altKey&&e.key.toLowerCase()==='p'){ e.preventDefault(); $('repBtn').click(); }
 });
 
-// AI (FIXED CONTEXT WITH EXPIRY LOTS & FULL DETAILS)
+// AI
 const aiWin=$('aiWin'), aiBody=$('aiBody'), aiInput=$('aiInput'), aiSend=$('aiSend');
 let aiOpen=false, aiBusy=false;
 function toggleAI(f){ aiOpen=(f!==undefined)?f:!aiOpen; aiWin.classList.toggle('open',aiOpen); if(aiOpen) setTimeout(()=>aiInput.focus(),250); }
 $('aiFab').onclick=()=>toggleAI(); $('aiClose').onclick=()=>toggleAI(false); $('askSkBtn').onclick=()=>toggleAI(true);
 function aiAddMsg(text,who,cls){ const d=document.createElement('div'); d.className='aiMsg '+who+(cls?' '+cls:''); d.textContent=text; aiBody.appendChild(d); aiBody.scrollTop=aiBody.scrollHeight; return d; }
-
 function buildAIContext(){
   if(!INV.length) return 'No reagent data loaded.';
   const y = yearOf();
@@ -953,7 +958,6 @@ function buildAIContext(){
   }
   return lines.join('\n');
 }
-
 async function askGroq(text){
   if(!GROQ_API_KEY||!GROQ_API_KEY.trim()) return 'Groq API Key missing. Set GROQ_API_KEY in code.';
   const ctx = buildAIContext();
@@ -989,7 +993,11 @@ function init(){
   $('rFrom').value=CUR_YEAR+'-01-01'; $('rTo').value=todayIso();
   buildChips(); renderList(); setKind('OUT');
   $('q').addEventListener('input', renderList);
-  $('tabs').addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(!c) return; curTab=c.dataset.t; buildChips(); renderList(); });
+  $('tabs').addEventListener('click', e=>{
+    const c=e.target.closest('.chip'); if(!c) return;
+    curDept=c.dataset.d;
+    buildChips(); renderList();
+  });
   $('list').addEventListener('click', e=>{ const li=e.target.closest('.li'); if(!li) return; select(Number(li.dataset.i)); });
   $('kOUT').onclick=()=>setKind('OUT'); $('kIN').onclick=()=>setKind('IN'); $('save').onclick=saveEntry;
   $('fQty').addEventListener('input', updatePreview);
