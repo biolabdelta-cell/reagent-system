@@ -3,109 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reagent System - Firebase</title>
+<title>Reagent Entry - Firebase</title>
 <style>
-:root{--ink:#1b2735;--mut:#5f6f82;--line:#dfe5ee;--pri:#2c5fd1;--ok:#17894f;--warn:#d9731a;--bad:#d03a3a;--bg:#f3f5f9}
+:root{--ink:#1b2735;--mut:#5f6f82;--line:#dfe5ee;--pri:#2c5fd1;--ok:#17894f;--warn:#d9731a;--bad:#d03a3a;--bg:#f3f5f9;--dark:#1f2d3d}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font:1rem/1.3 "Segoe UI","Nirmala UI","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+body{font:.95rem/1.35 "Segoe UI","Nirmala UI","Segoe UI Emoji",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
 .app{display:grid;grid-template-columns:minmax(13rem,19rem) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh}
-.bar{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;background:#1f2d3d;color:#fff;padding:.4rem 1rem}
-.bar h2{margin:0;font-size:1.05rem;flex:1}
-.bar button{border:1px solid #4b5d73;background:#2b3c50;color:#fff;border-radius:.4rem;padding:.2rem .65rem;font:inherit;font-size:.78rem;cursor:pointer}
+.bar{grid-column:1/-1;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;background:var(--dark);color:#fff;padding:.45rem 1rem}
+.bar h2{margin:0;font-size:1.08rem;flex:1;display:flex;align-items:center;gap:.5rem}
+.bar button{border:1px solid #4b5d73;background:#2b3c50;color:#fff;border-radius:.45rem;padding:.3rem .7rem;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:.3rem}
 .bar button:hover{background:#3a4f68}
 .bar button.ask-btn{background:linear-gradient(135deg,#2c5fd1,#17894f);border-color:transparent;font-weight:700}
+.bar button.darkBack{background:#16202b;border-color:#3a4f68}
 #sync{font-size:.75rem;color:#b9c6d6}#whoami{font-size:.8rem;color:#b9c6d6}
 .left{grid-row:2;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.lhead{padding:.5rem;border-bottom:1px solid var(--line)}
-#q{width:100%;padding:.4rem .6rem;border:2px solid #cfd7e3;border-radius:.5rem;font:inherit}
+.lhead{padding:.55rem;border-bottom:1px solid var(--line)}
+#q{width:100%;padding:.45rem .65rem;border:2px solid #cfd7e3;border-radius:.5rem;font:inherit}
 #q:focus{outline:none;border-color:var(--pri)}
-.chips{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.4rem}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.05rem .5rem;font-size:.7rem;color:var(--mut);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.15rem .6rem;font-size:.75rem;color:var(--mut);cursor:pointer;font-weight:600}
 .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .list{flex:1;overflow:auto}
-.li{display:flex;align-items:center;gap:.5rem;padding:.45rem .6rem;border-bottom:1px solid #f0f2f6;cursor:pointer}
+.li{display:flex;align-items:center;gap:.5rem;padding:.5rem .65rem;border-bottom:1px solid #f0f2f6;cursor:pointer}
 .li:hover{background:#f6f8fc}.li.sel{background:#e8f0fe}
-.liMain{flex:1;min-width:0}.liName{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.liSub{font-size:.7rem;color:var(--mut);overflow-wrap:anywhere}
+.liMain{flex:1;min-width:0}.liName{font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.liSub{font-size:.72rem;color:var(--mut);overflow-wrap:anywhere}
 .pill{min-width:2.2rem;text-align:center;font-weight:700;border-radius:999px;padding:.05rem .45rem;font-size:.8rem}
-.pill.ok{background:#e3f6ec;color:var(--ok)}.pill.warn{background:#fdf0dc;color:var(--warn)}.pill.bad{background:#fde6e6;color:var(--bad)}
+.pill.ok{background:#e3f6ec;color:var(--ok)}.pill.warn{background:#fdf0dc;color:var(--warn)}.pill.bad{background:#fde6e6;color:var(--bad)}.pill.mut{background:#eef1f6;color:var(--mut)}
 .none{padding:1rem;text-align:center;color:var(--mut)}
-.lfoot{padding:.25rem .6rem;border-top:1px solid var(--line);font-size:.7rem;color:var(--mut)}
-.right{grid-row:2;overflow:auto;padding:.7rem .8rem;min-height:0}
-.empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:1.1rem;text-align:center}
-.hero{display:flex;justify-content:space-between;gap:1rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.6rem 1rem;margin-bottom:.6rem}
-.tag{display:inline-block;background:#e8f0fe;color:var(--pri);border-radius:.4rem;padding:.1rem .65rem;font-size:.95rem;font-weight:700}
+.lfoot{padding:.3rem .65rem;border-top:1px solid var(--line);font-size:.72rem;color:var(--mut)}
+.right{grid-row:2;overflow:auto;padding:.75rem .85rem;min-height:0}
+.empty{height:100%;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:1.05rem;text-align:center}
+.hero{display:flex;justify-content:space-between;gap:1rem;align-items:center;background:#fff;border:1px solid var(--line);border-radius:.75rem;padding:.7rem 1rem;margin-bottom:.65rem}
+.tag{display:inline-block;background:#e8f0fe;color:var(--pri);border-radius:.4rem;padding:.1rem .65rem;font-size:.9rem;font-weight:700}
 h1{font-size:1.7rem;margin:.35rem 0;line-height:1.2;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:.4rem}.meta span{background:#f1f4f9;border-radius:.4rem;padding:.1rem .6rem;font-size:.9rem;color:#40506a}
-.heroBtns{display:flex;gap:.4rem;margin:.4rem 0}
+.meta{display:flex;flex-wrap:wrap;gap:.4rem}.meta span{background:#f1f4f9;border-radius:.4rem;padding:.1rem .6rem;font-size:.88rem;color:#40506a}
+.heroBtns{display:flex;gap:.45rem;margin:.45rem 0}
 .btnEdit{border:1px solid #cfd7e3;background:#f7f9fc;color:var(--ink);border-radius:.45rem;padding:.25rem .7rem;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .btnEdit:hover{background:#e8f0fe;border-color:var(--pri);color:var(--pri)}
 .btnDel{border:1px solid #e3b5b5;background:#fff;color:var(--bad);border-radius:.45rem;padding:.25rem .7rem;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
 .btnDel:hover{background:#fde6e6}
-.bal{text-align:center;min-width:12rem}.balLabel{font-size:.9rem;letter-spacing:.16em;color:var(--mut);font-weight:700}
+.bal{text-align:center;min-width:12rem}.balLabel{font-size:.88rem;letter-spacing:.16em;color:var(--mut);font-weight:700}
 .balNum{font-size:4.2rem;font-weight:800;line-height:1}.balNum.ok{color:var(--ok)}.balNum.warn{color:var(--warn)}.balNum.bad{color:var(--bad)}
 .balUnit{color:var(--mut);font-size:1.05rem;min-height:1.2rem}
-.status{display:inline-block;margin-top:.15rem;padding:.05rem .85rem;border-radius:99rem;font-size:1.05rem;font-weight:700}
+.status{display:inline-block;margin-top:.15rem;padding:.05rem .85rem;border-radius:99rem;font-size:1rem;font-weight:700}
 .status.ok{background:#e3f6ec;color:var(--ok)}.status.warn{background:#fdf0dc;color:var(--warn)}.status.bad{background:#fde6e6;color:var(--bad)}
-.lasts{margin-top:.25rem;font-weight:700;font-size:1.1rem}.lasts.ok{color:var(--ok)}.lasts.warn{color:var(--warn)}.lasts.bad{color:var(--bad)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.45fr);gap:.6rem}
-.card{background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.6rem .8rem}
+.lasts{margin-top:.25rem;font-weight:700;font-size:1.08rem}.lasts.ok{color:var(--ok)}.lasts.warn{color:var(--warn)}.lasts.bad{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.45fr);gap:.65rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:.75rem;padding:.65rem .85rem}
 .form{border-top:.35rem solid var(--warn)}.form.in{border-top-color:var(--ok)}
 .formTitle{font-weight:700;font-size:.95rem;margin:.05rem 0 .45rem;color:var(--warn)}.form.in .formTitle{color:var(--ok)}
-.seg{display:flex;gap:.4rem;margin-bottom:.4rem}
-.seg button{flex:1;padding:.3rem;border:2px solid var(--line);background:#fff;border-radius:.5rem;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg{display:flex;gap:.45rem;margin-bottom:.45rem}
+.seg button{flex:1;padding:.35rem;border:2px solid var(--line);background:#fff;border-radius:.55rem;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;color:var(--mut)}
 .seg button.on.out{border-color:var(--warn);background:#fdf0dc;color:var(--warn)}
 .seg button.on.in{border-color:var(--ok);background:#e3f6ec;color:var(--ok)}
 .row3{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:.45rem;margin-bottom:.45rem}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.45rem}
 .row1{margin-bottom:.45rem}
-label{display:flex;flex-direction:column;gap:.1rem;font-size:.7rem;color:var(--mut);font-weight:600;min-width:0}
-input,select{padding:.25rem .45rem;border:2px solid #cfd7e3;border-radius:.45rem;font:inherit;font-size:.9rem;color:var(--ink);background:#fff;width:100%;min-width:0}
+label{display:flex;flex-direction:column;gap:.15rem;font-size:.72rem;color:var(--mut);font-weight:600;min-width:0}
+input,select{padding:.3rem .5rem;border:2px solid #cfd7e3;border-radius:.45rem;font:inherit;font-size:.9rem;color:var(--ink);background:#fff;width:100%;min-width:0}
 input:focus,select:focus{outline:none;border-color:var(--pri)}
 input.err{border-color:var(--bad);background:#fff0f0}
 #fQty{font-size:1.3rem;font-weight:800}
-.preview{background:#f6f8fc;border-radius:.45rem;padding:.3rem .6rem;margin-bottom:.45rem;min-height:1.9rem;font-size:.85rem}
-.preview .ok{color:var(--ok);font-weight:700}.preview .bad{color:var(--bad);font-weight:700}.mut{color:var(--mut)}
-.save{width:100%;padding:.45rem;border:0;border-radius:.55rem;background:var(--warn);color:#fff;font:inherit;font-size:1.02rem;font-weight:800;cursor:pointer}
-.form.in .save{background:var(--ok)}.save.warnbtn{background:var(--bad)!important}.save:disabled{opacity:.6;cursor:wait}
+.preview{background:#f6f8fc;border-radius:.45rem;padding:.35rem .6rem;margin-bottom:.45rem;min-height:1.9rem;font-size:.85rem}
+.save{width:100%;padding:.5rem;border:0;border-radius:.55rem;background:var(--warn);color:#fff;font:inherit;font-size:1.02rem;font-weight:800;cursor:pointer}
+.form.in .save{background:var(--ok)}.save.warnbtn{background:var(--bad)!important}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-bottom:.5rem}
-.tile{background:#f7f9fc;border:1px solid var(--line);border-radius:.5rem;padding:.3rem .55rem}
-.tl{font-size:.65rem;color:var(--mut)}.tv{font-size:1rem;font-weight:700}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.75rem}
-th{color:var(--mut);font-weight:600;padding:.15rem .05rem}th.cm{color:var(--pri)}
-td{text-align:center;padding:.3rem .05rem;border-top:1px solid #f0f2f6}
+.tile{background:#f7f9fc;border:1px solid var(--line);border-radius:.5rem;padding:.35rem .55rem}
+.tl{font-size:.68rem;color:var(--mut)}.tv{font-size:1rem;font-weight:700}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.78rem}
+th{color:var(--mut);font-weight:600;padding:.2rem .05rem}th.cm{color:var(--pri)}
+td{text-align:center;padding:.32rem .05rem;border-top:1px solid #f0f2f6}
 td.rl{text-align:left;white-space:nowrap;color:var(--mut);font-weight:600;padding-right:.4rem}
 td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td.mc.act{background:var(--pri);color:#fff;border-radius:.3rem}
 .expLine{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem;align-items:center}
-.ex{border-radius:.4rem;padding:.1rem .55rem;font-size:.82rem;font-weight:700;background:#f1f4f9;color:#40506a}
+.ex{border-radius:.4rem;padding:.12rem .55rem;font-size:.82rem;font-weight:700;background:#f1f4f9;color:#40506a}
 .ex.ok{background:#e3f6ec;color:var(--ok)}.ex.warn{background:#fdf0dc;color:var(--warn)}.ex.bad{background:#fde6e6;color:var(--bad)}.ex.none{background:#eef1f6;color:var(--mut);font-weight:600}
 .expHint{font-size:.8rem;min-height:1.1rem;margin:-.1rem 0 .4rem}
 .expHint.ok{color:var(--ok)}.expHint.warn{color:var(--warn)}.expHint.bad{color:var(--bad)}
-.rep,.ord{grid-column:1/-1;grid-row:2;flex-direction:column;min-height:0;padding:.7rem .9rem;gap:.5rem}
-.repHead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem;background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.55rem .8rem}
+
+/* ---------- FULL-PAGE VIEWS (Order, Report, Expiry) ---------- */
+.rep,.ord,.expv{grid-column:1/-1;grid-row:2;display:none;flex-direction:column;min-height:0;padding:.75rem .9rem;gap:.55rem;overflow:auto}
+.repHead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.55rem;background:#fff;border:1px solid var(--line);border-radius:.75rem;padding:.65rem .85rem}
 .repHead h3{margin:0 .6rem 0 0;font-size:1.05rem;align-self:center}
 .repHead label{flex:0 0 auto;width:9.5rem}.repHead label.srch{flex:1 1 13rem;width:auto}
-.rseg{margin:0;width:15rem;align-self:center}
-.rb{border:2px solid var(--line);background:#fff;border-radius:.5rem;padding:.3rem .7rem;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;color:var(--ink)}
-.rb.pri{background:var(--pri);border-color:var(--pri);color:#fff}.rb.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.rb:disabled{opacity:.6;cursor:wait}.rb.armed{background:var(--bad);border-color:var(--bad);color:#fff}
-.rsum{font-size:.85rem;color:var(--mut)}
-.rtw{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:.7rem}
-.rtw table{font-size:.88rem}.rtw th{position:sticky;top:0;background:#2c3e50;color:#fff;padding:.35rem .5rem}
-.rtw td{padding:.35rem .5rem;border-top:1px solid #eef1f6}.rtw td.l{text-align:left}.rtw td.q{font-weight:700}
-.rtw .sub{font-size:.7rem;color:var(--mut)}
-.vch{display:flex;flex-wrap:wrap;gap:.3rem}.vch .chip{font-size:.8rem;padding:.15rem .75rem}
-#oTable{font-size:.8rem}#oTable td.bad{color:var(--bad);font-weight:700}
-#oTable tr.hasq{background:#f2faf5}
-input.oq{width:5.5rem;text-align:center;font-weight:800;font-size:.95rem;padding:.2rem .3rem}
-input.oq.saved{border-color:var(--ok);background:#e3f6ec}
-.hints{grid-column:1/-1;grid-row:3;background:#1f2d3d;color:#b9c6d6;padding:.25rem 1rem;font-size:.7rem;display:flex;flex-wrap:wrap;gap:.2rem 1rem}
+.rseg{margin:0;width:14rem;align-self:center}
+.rb{border:2px solid var(--line);background:#fff;border-radius:.5rem;padding:.35rem .75rem;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer;color:var(--ink)}
+.rb.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.rb.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.rb.dark{background:#2c3e50;border-color:#2c3e50;color:#fff}
+.rsum{font-size:.85rem;color:var(--mut);font-weight:600;padding-left:.2rem}
+.rtw{background:#fff;border:1px solid var(--line);border-radius:.75rem;overflow:auto}
+.rtw table{font-size:.86rem;border-collapse:collapse;width:100%}
+.rtw th{position:sticky;top:0;background:#243447;color:#fff;padding:.45rem .5rem;font-weight:700;text-align:center;z-index:2}
+.rtw td{padding:.4rem .5rem;border-top:1px solid #eef1f6;text-align:center;vertical-align:middle}
+.rtw td.l{text-align:left}.rtw td.q{font-weight:700}
+.rtw tr.rowHi{background:#fff7e6}
+.rtw .sub{font-size:.72rem;color:var(--mut);display:block;margin-top:2px}
+.reqInp{width:5.2rem;text-align:center;font-weight:800;font-size:.92rem;padding:.22rem .3rem;border:2px solid #cfd7e3;border-radius:.35rem}
+.reqInp.saved{border-color:var(--ok);background:#e3f6ec}
+.delBtn{border:1px solid #f0c2c2;background:#fff;color:var(--bad);border-radius:.4rem;padding:.15rem .45rem;cursor:pointer;font-size:.85rem;font-weight:700}
+.delBtn:hover{background:#fde6e6}
+.vch{display:flex;flex-wrap:wrap;gap:.35rem}
+.vch .chip{font-size:.78rem;padding:.18rem .7rem}
+.expInp{width:6.5rem;padding:.2rem .35rem;font-size:.8rem}
+.expQty{width:3.4rem;padding:.2rem .3rem;font-size:.8rem;text-align:center}
+.btnAddExp{background:var(--ok);color:#fff;border:0;border-radius:.35rem;padding:.25rem .65rem;font-weight:700;font-size:.78rem;cursor:pointer}
+.hints{grid-column:1/-1;grid-row:3;background:var(--dark);color:#b9c6d6;padding:.28rem 1rem;font-size:.72rem;display:flex;flex-wrap:wrap;gap:.2rem 1rem}
 .hints b{color:#fff;background:#3a4f68;border-radius:.2rem;padding:0 .3rem;margin-right:.2rem;font-weight:600}
-.toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:#1f2d3d;color:#fff;padding:.45rem 1rem;border-radius:.5rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:85%;z-index:60;font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:var(--dark);color:#fff;padding:.45rem 1rem;border-radius:.5rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:85%;z-index:60;font-size:.9rem}
 .toast.show{opacity:1}.toast.bad{background:var(--bad)}.toast.ok{background:var(--ok)}
 
-/* ---------- LOGIN ---------- */
+/* LOGIN */
 #loginScreen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1b2735,#2c5fd1);padding:1rem}
 .loginCard{background:#fff;border-radius:1.2rem;padding:2rem;width:min(26rem,100%);box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .loginCard h2{margin:0 0 .3rem;font-size:1.7rem}
@@ -114,7 +124,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .loginBtn{width:100%;padding:.65rem;border:0;border-radius:.6rem;background:linear-gradient(90deg,#2c5fd1,#138a7a);color:#fff;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;margin-top:.3rem}
 .errTxt{color:var(--bad);font-size:.8rem;margin-top:.5rem;min-height:1rem}
 
-/* ---------- MODAL ---------- */
+/* MODAL */
 .modalWrap{display:none;position:fixed;inset:0;z-index:70;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:1rem}
 .modalCard{background:#fff;border-radius:.8rem;width:min(680px,100%);max-height:92vh;overflow-y:auto;padding:1.2rem 1.4rem;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .modalCard h3{margin:0;font-size:1.15rem;color:#0f172a}
@@ -123,29 +133,23 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 .chkRow{display:flex;align-items:center;gap:.5rem;margin:.6rem 0 .8rem;font-size:.85rem;color:var(--ink);font-weight:600;cursor:pointer}
 .chkRow input[type="checkbox"]{width:18px;height:18px;margin:0;cursor:pointer}
 
-/* ---------- AI MESSENGER WIDGET ---------- */
-#aiFab{position:fixed;right:22px;bottom:22px;z-index:90;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,#2c5fd1,#138a7a);color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 8px 24px rgba(44,95,209,.45);display:flex;align-items:center;justify-content:center;transition:transform .2s}
-#aiFab:hover{transform:scale(1.06)}
+/* AI WIDGET */
+#aiFab{position:fixed;right:22px;bottom:22px;z-index:90;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,#2c5fd1,#138a7a);color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 8px 24px rgba(44,95,209,.45);display:flex;align-items:center;justify-content:center}
 #aiFab .dot{position:absolute;top:2px;right:2px;width:12px;height:12px;background:#20c997;border:2px solid #fff;border-radius:50%}
 #aiWin{position:fixed;right:22px;bottom:92px;z-index:95;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(15,25,40,.35);display:flex;flex-direction:column;overflow:hidden;transform:translateY(30px) scale(.96);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .22s}
 #aiWin.open{transform:translateY(0) scale(1);opacity:1;pointer-events:auto}
 .aiHead{background:linear-gradient(135deg,#2c5fd1,#138a7a);color:#fff;padding:.75rem 1rem;display:flex;align-items:center;gap:.6rem}
-.aiAvatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem}
-.aiHeadTxt{flex:1;min-width:0}
-.aiHeadTxt h4{margin:0;font-size:1rem;line-height:1.1}
-.aiHeadTxt small{font-size:.7rem;opacity:.9;display:flex;align-items:center;gap:.3rem}
-.aiHeadTxt small::before{content:"";width:7px;height:7px;border-radius:50%;background:#5cf29e;display:inline-block}
-.aiClose{background:rgba(255,255,255,.15);border:0;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1.1rem;line-height:1}
+.aiAvatar{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:800}
+.aiHeadTxt{flex:1}.aiHeadTxt h4{margin:0;font-size:1rem}.aiHeadTxt small{font-size:.7rem;opacity:.9}
+.aiClose{background:rgba(255,255,255,.15);border:0;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer}
 .aiBody{flex:1;overflow-y:auto;padding:.85rem;background:#f5f7fb;display:flex;flex-direction:column;gap:.55rem}
-.aiMsg{max-width:82%;padding:.55rem .8rem;border-radius:16px;font-size:.86rem;line-height:1.38;white-space:pre-wrap;word-wrap:break-word;animation:pop .18s ease}
-@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.aiMsg{max-width:82%;padding:.55rem .8rem;border-radius:16px;font-size:.86rem;line-height:1.38;white-space:pre-wrap}
 .aiMsg.bot{background:#fff;color:var(--ink);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
 .aiMsg.user{background:linear-gradient(135deg,#2c5fd1,#138a7a);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .aiMsg.typing{color:var(--mut);font-style:italic}
 .aiInputRow{display:flex;gap:.4rem;padding:.6rem;background:#fff;border-top:1px solid var(--line)}
 #aiInput{flex:1;border:1.5px solid #cfd7e3;border-radius:999px;padding:.5rem .9rem;font:inherit;font-size:.86rem}
 #aiSend{border:0;border-radius:999px;background:linear-gradient(135deg,#2c5fd1,#138a7a);color:#fff;padding:.5rem 1rem;font-weight:700;cursor:pointer;font:inherit;font-size:.85rem}
-@media(max-width:800px){.app{grid-template-columns:1fr}.left,.right{grid-column:1/-1}#aiWin{right:12px;bottom:84px}#aiFab{right:14px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -165,19 +169,20 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
   </div>
 </div>
 
-<!-- APP SHELL -->
+<!-- APP -->
 <div class="app" id="appShell" style="display:none">
   <div class="bar">
+    <button id="topBack" class="darkBack" style="display:none"><- Back <small>Esc</small></button>
     <h2>Reagent Entry - <span id="deptName">--</span></h2>
     <span id="whoami"></span>
     <span id="sync"></span>
-    <button id="addReagentBtn">+ Reagent</button>
+    <button id="addReagentBtn">+ New reagent</button>
     <button id="userBtn">+ User</button>
     <button id="deptBtn">+ Dept</button>
     <button class="ask-btn" id="askSkBtn">ASK SK</button>
-    <button id="stockBtn">Stock PDF</button>
-    <button id="ordBtn">Order</button>
-    <button id="repBtn">Report</button>
+    <button id="stockBtn">Stock PDF <small>Alt+K</small></button>
+    <button id="ordBtn">Order <small>Alt+O</small></button>
+    <button id="repBtn">Report <small>Alt+P</small></button>
     <button id="expBtn">Expiry</button>
     <button id="refresh">Refresh</button>
     <button id="logoutBtn">Logout</button>
@@ -196,7 +201,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
   <!-- RIGHT / DETAIL -->
   <div class="right" id="right">
     <div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
-      <div id="emptyMsg">Search for a reagent or click + Reagent to add new</div>
+      <div id="emptyMsg">Search for a reagent or click + New reagent to add</div>
     </div>
     <div id="detail" style="display:none">
       <div class="hero">
@@ -222,8 +227,8 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
       <div class="grid2">
         <div class="card form" id="formCard">
           <div class="seg">
-            <button id="kOUT" tabindex="-1" class="on out">USED<small>Alt+U</small></button>
-            <button id="kIN" tabindex="-1">RECEIVED<small>Alt+R</small></button>
+            <button id="kOUT" class="on out">USED<small>Alt+U</small></button>
+            <button id="kIN">RECEIVED<small>Alt+R</small></button>
           </div>
           <div id="formTitle" class="formTitle">Enter usage (USED)</div>
           <div class="row3">
@@ -253,73 +258,72 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     </div>
   </div>
 
-  <!-- REPORT -->
-  <div class="rep" id="rep" style="display:none">
-    <div class="repHead">
-      <h3 id="rTitle">Stock Report</h3>
-      <div class="seg rseg">
-        <button id="rkOUT" tabindex="-1" class="on out">USED<small>Alt+U</small></button>
-        <button id="rkIN" tabindex="-1">RECEIVED<small>Alt+R</small></button>
-      </div>
-      <label class="srch">Search reagent / name<input id="rSearch" type="text" placeholder="e.g. glucose"></label>
-      <label>From<input id="rFrom" type="date"></label>
-      <label>To<input id="rTo" type="date"></label>
-      <button class="rb" id="rToday">Today</button>
-      <button class="rb" id="rMonth">This month</button>
-      <button class="rb pri" id="rShow">Show</button>
-      <button class="rb ok" id="rPdf">Print / PDF</button>
-      <button class="rb" id="rBack">Back</button>
-    </div>
-    <div class="rsum" id="rSum"></div>
-    <div class="rtw"><table id="rTable"></table></div>
-  </div>
-
-  <!-- ORDER -->
-  <div class="ord" id="ord" style="display:none">
+  <!-- ORDER / REQUISITION (1st Screenshot style) -->
+  <div class="ord" id="ord">
     <div class="repHead">
       <h3>Order / Requisition</h3>
       <label class="srch">Search reagent<input id="oSearch" type="text" placeholder="e.g. glucose"></label>
+      <label>Order period (months)<input id="oPeriod" type="text" value="Dec26-Jan27"></label>
       <button class="rb" id="oOnly">Only with qty</button>
+      <button class="rb" id="oRefresh">Refresh</button>
       <button class="rb" id="oClear">Clear qty</button>
-      <button class="rb ok" id="oPdf">Print / PDF</button>
-      <button class="rb" id="oBack">Back</button>
+      <button class="rb ok" id="oPdf">Download Requisition Excel</button>
+      <button class="rb dark" id="oBack">Back <small>Esc</small></button>
     </div>
     <div class="vch" id="oVendors"></div>
     <div class="rsum" id="oSum"></div>
     <div class="rtw"><table id="oTable"></table></div>
   </div>
 
-  <!-- EXPIRY -->
-  <div class="rep" id="expv" style="display:none">
+  <!-- EXPIRY OVERVIEW (2nd Screenshot style) -->
+  <div class="expv" id="expv">
     <div class="repHead">
       <h3>Expiry overview</h3>
       <label class="srch">Search reagent<input id="xSearch" type="text" placeholder="e.g. glucose"></label>
-      <button class="rb" id="xBack">Back</button>
+      <button class="rb dark" id="xBack">Back <small>Esc</small></button>
     </div>
     <div class="vch" id="xFilters"></div>
     <div class="rsum" id="xSum"></div>
     <div class="rtw"><table id="xTable"></table></div>
   </div>
 
+  <!-- REPORT (3rd Screenshot style) -->
+  <div class="rep" id="rep">
+    <div class="repHead">
+      <h3 id="rTitle">Used Stock Report</h3>
+      <div class="seg rseg">
+        <button id="rkOUT" class="on out">USED<small>Alt+U</small></button>
+        <button id="rkIN">RECEIVED<small>Alt+R</small></button>
+      </div>
+      <label class="srch">Search reagent / name<input id="rSearch" type="text" placeholder="e.g. glucose"></label>
+      <label>From<input id="rFrom" type="date"></label>
+      <label>To<input id="rTo" type="date"></label>
+      <button class="rb" id="rToday">Today</button>
+      <button class="rb" id="rYest">Yesterday</button>
+      <button class="rb" id="rMonth">This month</button>
+      <button class="rb" id="rYear">This year</button>
+      <button class="rb pri" id="rShow">Show <small>Enter</small></button>
+      <button class="rb ok" id="rPdf">Download Report <small>Alt+G</small></button>
+      <button class="rb dark" id="rBack">Back <small>Esc</small></button>
+    </div>
+    <div class="rsum" id="rSum"></div>
+    <div class="rtw"><table id="rTable"></table></div>
+  </div>
+
   <div class="hints">
     <span><b>Alt+U</b>Used</span><span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b>Back</span>
   </div>
 
-  <!-- REAGENT MODAL (Add / Edit) -->
+  <!-- REAGENT MODAL -->
   <div class="modalWrap" id="reagentModal">
     <div class="modalCard">
-      <div class="modalHead">
-        <h3 id="reagentModalTitle">New reagent</h3>
-        <button class="rb" id="reagentClose">x</button>
-      </div>
+      <div class="modalHead"><h3 id="reagentModalTitle">New reagent</h3><button class="rb" id="reagentClose">x</button></div>
       <div class="secTitle">Inventory</div>
       <div class="row2">
         <label>Tab (instrument / group) *<select id="rTabSelect"></select></label>
         <label>Department *<select id="rDept"></select></label>
       </div>
-      <div class="row1">
-        <label>Reagent name (Description) *<input id="rName" type="text" placeholder="e.g. GLUC (GLUCOSE HK), 800T"></label>
-      </div>
+      <div class="row1"><label>Reagent name (Description) *<input id="rName" type="text" placeholder="e.g. GLUC (GLUCOSE HK), 800T"></label></div>
       <div class="row2">
         <label>Pack<input id="rPack" type="text"></label>
         <label>Unit<input id="rUnit" type="text" placeholder="e.g. Cassette"></label>
@@ -331,7 +335,6 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
       <div class="row2">
         <label>Opening stock (1st Jan)<input id="rOpening" type="number" step="any" min="0" value="0"></label>
       </div>
-
       <div class="secTitle">Order list</div>
       <div class="row2">
         <label>Vendor<input id="rVendor" type="text"></label>
@@ -361,12 +364,11 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     </div>
   </div>
 
-  <!-- DEPARTMENT MODAL -->
+  <!-- DEPT MODAL -->
   <div class="modalWrap" id="deptModal">
     <div class="modalCard" style="width:min(420px,100%)">
       <div class="modalHead"><h3>Manage Departments</h3><button class="rb" id="deptClose">x</button></div>
-      <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">Add a new department name:</div>
-      <div class="row1"><label>Department name *<input id="newDeptName" type="text" placeholder="e.g. Immunology"></label></div>
+      <div class="row1"><label>New Department name *<input id="newDeptName" type="text" placeholder="e.g. Immunology"></label></div>
       <div class="expHint" id="deptHint"></div>
       <button class="rb ok" id="deptAddBtn" style="width:100%;margin-bottom:.7rem">Add Department</button>
       <div id="deptList" style="font-size:.82rem;color:var(--mut);line-height:1.6"></div>
@@ -395,9 +397,9 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 
 <script type="module">
 // ============================================================
-// 1. GROQ API KEY (????? ????? Groq API Key ????)
+// GROQ API KEY
 // ============================================================
-const GROQ_API_KEY = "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"; // <-- ????? Groq API Key ????? ???
+const GROQ_API_KEY = ""; // <-- ????? Groq API Key ????? ???
 
 const firebaseConfig = {
     apiKey: "AIzaSyAW77KD4Ci3f37US31hGM852csgMeafTw0",
@@ -406,7 +408,7 @@ const firebaseConfig = {
     storageBucket: "reagent-system.firebasestorage.app",
     messagingSenderId: "24047325686",
     appId: "1:24047325686:web:6a3040ebd40f1bf7bbb7d7",
-    measurementId: "G-S92QVEDEBC"
+    measurementSementId: "G-S92QVEDEBC"
 };
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
@@ -418,7 +420,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const DEPARTMENT_LIST = ['Hematology', 'Biochemistry', 'Microbiology', 'Serology', 'Histopathology', 'Blood Bank', 'General'];
-const DEFAULT_TABS = ['Cobas C311', 'Cobas C501', 'Hematology Analyzer', 'Microbiology', 'General'];
+const DEFAULT_TABS = ['Cobas C311', 'Cobas C411', 'Cobas C501', 'Hematology Analyzer', 'Mindray', 'Microbiology', 'General'];
 
 const $ = id => document.getElementById(id);
 function esc(s) {
@@ -432,20 +434,14 @@ function esc(s) {
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
-function isMobile(){ try{return window.matchMedia('(max-width:800px)').matches;}catch(e){return false;} }
 function todayIso(){ return new Date().toISOString().slice(0,10); }
-function dayOfYear(iso){ const [y,m,d]=iso.split('-').map(Number); return Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/86400000); }
 const CUR_YEAR = Number(todayIso().slice(0,4));
 
 let me = null;
-let INV = [];
-let LOTS = [];
-let DEPTS = [...DEPARTMENT_LIST];
-let sel = -1, curTab = 'ALL';
-let kind = 'OUT', busy = false, armed = false;
-let VIEW = 'entry';
-let repKind = 'OUT', REP_ENTRIES = [], ordVendor = 'ALL', ordOnly = false;
-let editId = null; // null = add, else edit
+let INV = [], LOTS = [], DEPTS = [...DEPARTMENT_LIST];
+let sel = -1, curTab = 'ALL', kind = 'OUT', busy = false, armed = false;
+let VIEW = 'entry', repKind = 'OUT', REP_ENTRIES = [], ordVendor = 'ALL', ordOnly = false, XF = 'STOCK';
+let editId = null;
 
 const EXP_MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const expDim = (y,m)=> new Date(Date.UTC(y,m,0)).getUTCDate();
@@ -465,169 +461,121 @@ function parseExp(v){
 }
 function expDays(iso){ const a=todayIso().split('-'),b=String(iso).split('-'); return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000); }
 const expFmt = iso => { const p=String(iso).split('-'); return p[2]+' '+MONTHS[Number(p[1])-1]+' '+p[0]; };
-const expCls = d => d<=30?'bad':(d<=90?'warn':'ok');
-const expWord = d => d<0?'Expired ('+(-d)+' days ago)':(d===0?'Expires today':d+' days left');
-function expHintFor(inp,hint){ const v=inp.value.trim(); if(!v){hint.textContent='';hint.className='expHint';return;} const iso=parseExp(v);
-  if(!iso){hint.textContent='Could not understand date - e.g. 15/08/2027 or 08/2027';hint.className='expHint bad';return;}
-  const d=expDays(iso); hint.textContent='= '+expFmt(iso)+' - '+expWord(d); hint.className='expHint '+expCls(d); }
+const expCls = d => d<0?'bad':(d<=30?'bad':(d<=90?'warn':'ok'));
+const expWord = d => d<0?'????? ??? ('+(-d)+' ???)':(d===0?'?? ????? ???':d+' ??? ????');
 
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
 
 function inArr(it){ return (it.inM || {}); }
 function outArr(it){ return (it.outM || {}); }
-function sumObj(obj){ let s = 0; for(const k in obj){ s += Number(obj[k]||0); } return s; }
-function lotsOf(it){ return (LOTS || []).filter(l => l.reagentId === it.id && l.department === it.department); }
-function yearOf(){ const v = $('fYear') && $('fYear').value ? Number($('fYear').value) : CUR_YEAR; return v || CUR_YEAR; }
-function openingOf(it,y){ const oby = it.openingByYear || {}; return oby[String(y)] !== undefined ? Number(oby[String(y)]) : (oby[y] !== undefined ? Number(oby[y]) : 0); }
+function sumObj(obj){ let s=0; for(const k in obj) s+=Number(obj[k]||0); return s; }
+function lotsOf(it){ return (LOTS||[]).filter(l=>l.reagentId===it.id && l.department===it.department); }
+function yearOf(){ const v=$('fYear')&&$('fYear').value?Number($('fYear').value):CUR_YEAR; return v||CUR_YEAR; }
+function openingOf(it,y){ const oby=it.openingByYear||{}; return oby[String(y)]!==undefined?Number(oby[String(y)]):0; }
 function balOf(it,y){
-  const open = openingOf(it,y);
-  const inM = inArr(it)[String(y)] || {}, outM = outArr(it)[String(y)] || {};
-  let inSum = 0, outSum = 0;
-  for(const m in inM) inSum += Number(inM[m]||0);
-  for(const m in outM) outSum += Number(outM[m]||0);
-  return open + inSum - outSum;
+  const open=openingOf(it,y);
+  const inM=inArr(it)[String(y)]||{}, outM=outArr(it)[String(y)]||{};
+  return open + sumObj(inM) - sumObj(outM);
 }
 function expFor(it){
-  const lots = lotsOf(it);
-  const nearest = lots.reduce((best,l)=>{ if(!best || expDays(l.expiry) < expDays(best.expiry)) return l; return best; }, null);
-  const totalLotQty = lots.reduce((s,l)=>s+Number(l.remaining||0),0);
-  const bal = balOf(it, yearOf());
-  return {lots: lots.map(l=>({...l, days: expDays(l.expiry)})), nearest: nearest ? {...nearest, days: expDays(nearest.expiry)} : null, unassigned: Math.max(0, bal - totalLotQty)};
+  const lots=lotsOf(it);
+  const nearest=lots.reduce((best,l)=>{ if(!best||expDays(l.expiry)<expDays(best.expiry)) return l; return best; },null);
+  const totalLotQty=lots.reduce((s,l)=>s+Number(l.remaining||0),0);
+  const bal=balOf(it,yearOf());
+  return {lots:lots.map(l=>({...l,days:expDays(l.expiry)})), nearest:nearest?{...nearest,days:expDays(nearest.expiry)}:null, unassigned:Math.max(0,bal-totalLotQty)};
 }
 function statusOf(it){
-  const b = balOf(it, yearOf());
-  const n = expFor(it).nearest;
-  if(n && n.days <= 0) return {cls:'bad',txt:'EXPIRED'};
-  if(n && n.days <= 30) return {cls:'warn',txt:'EXPIRY SOON'};
-  if(b < 0) return {cls:'bad',txt:'NEGATIVE'};
-  if(b === 0) return {cls:'mut',txt:'EMPTY'};
+  const b=balOf(it,yearOf()), n=expFor(it).nearest;
+  if(n&&n.days<=0) return {cls:'bad',txt:'EXPIRED'};
+  if(n&&n.days<=30) return {cls:'warn',txt:'EXPIRY SOON'};
+  if(b<0) return {cls:'bad',txt:'NEGATIVE'};
+  if(b===0) return {cls:'mut',txt:'EMPTY'};
   return {cls:'ok',txt:'OK'};
 }
-function lastOf(obj){
-  if(!obj || !Object.keys(obj).length) return '';
-  const keys = Object.keys(obj).map(Number).sort((a,b)=>a-b);
-  const last = keys[keys.length-1];
-  return MONTHS[last-1] + ': ' + fmt(obj[String(last)]);
-}
-function lastsText(it){
-  const li = lastOf(inArr(it)[String(yearOf())]), lo = lastOf(outArr(it)[String(yearOf())]);
-  return [li?'Last IN: '+li:'', lo?'Last OUT: '+lo:''].filter(Boolean).join('  ') || '-';
-}
+function lastOf(obj){ if(!obj||!Object.keys(obj).length) return ''; const ks=Object.keys(obj).map(Number).sort((a,b)=>a-b); const l=ks[ks.length-1]; return MONTHS[l-1]+': '+fmt(obj[String(l)]); }
+function lastsText(it){ const li=lastOf(inArr(it)[String(yearOf())]), lo=lastOf(outArr(it)[String(yearOf())]); return [li?'Last IN: '+li:'',lo?'Last OUT: '+lo:''].filter(Boolean).join('  ')||'-'; }
 
-// ---------- AUTH ----------
-$('loginForm').addEventListener('submit', async e => {
+// AUTH
+$('loginForm').addEventListener('submit', async e=>{
   e.preventDefault();
-  const u = $('loginUser').value.trim(), p = $('loginPass').value;
-  const err = $('loginErr'); err.textContent = '';
-  if(!u || !p){ err.textContent = 'Enter Username and Password.'; return; }
-  $('loginBtn').disabled = true; $('loginBtn').textContent = 'Logging in...';
-  try{ await signInWithEmailAndPassword(auth, emailOf(u), p); }
-  catch(e2){ err.textContent = 'Login failed. Check Username/Password.'; $('loginBtn').disabled=false; $('loginBtn').textContent='Login'; }
+  const u=$('loginUser').value.trim(), p=$('loginPass').value, err=$('loginErr'); err.textContent='';
+  if(!u||!p){ err.textContent='Enter Username and Password.'; return; }
+  $('loginBtn').disabled=true; $('loginBtn').textContent='Logging in...';
+  try{ await signInWithEmailAndPassword(auth,emailOf(u),p); }
+  catch(e2){ err.textContent='Login failed. Check Username/Password.'; $('loginBtn').disabled=false; $('loginBtn').textContent='Login'; }
 });
-$('logoutBtn').onclick = async () => { await signOut(auth); location.reload(); };
+$('logoutBtn').onclick = async ()=>{ await signOut(auth); location.reload(); };
 
-onAuthStateChanged(auth, async user => {
+onAuthStateChanged(auth, async user=>{
   if(!user){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; return; }
   try{
-    const snap = await getDoc(doc(db,'Users',user.uid));
+    const snap=await getDoc(doc(db,'Users',user.uid));
     if(!snap.exists()){ $('loginErr').textContent='Profile not found.'; await signOut(auth); return; }
-    const d = snap.data();
-    me = { uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
-    $('loginScreen').style.display='none';
-    $('appShell').style.display='grid';
-    $('deptName').textContent = me.department || '--';
-    $('whoami').textContent = me.username + ' (' + me.role + ')';
-
-    if($('userBtn')) $('userBtn').style.display = me.role === 'admin' ? '' : 'none';
-    if($('deptBtn')) $('deptBtn').style.display = me.role === 'admin' ? '' : 'none';
-
-    await loadDepts();
-    await loadAll();
-    init();
-  }catch(e2){
-    $('loginScreen').style.display='flex'; $('appShell').style.display='none';
-    $('loginErr').textContent = 'Error: ' + (e2.message||e2);
-  }
+    const d=snap.data();
+    me={ uid:user.uid, username:d.username||'', role:d.role||'User', department:d.department||'' };
+    $('loginScreen').style.display='none'; $('appShell').style.display='grid';
+    $('deptName').textContent=me.department||'--';
+    $('whoami').textContent=me.username+' ('+me.role+')';
+    if($('userBtn')) $('userBtn').style.display=me.role==='admin'?'':'none';
+    if($('deptBtn')) $('deptBtn').style.display=me.role==='admin'?'':'none';
+    await loadDepts(); await loadAll(); init();
+  }catch(e2){ $('loginScreen').style.display='flex'; $('appShell').style.display='none'; $('loginErr').textContent='Error: '+(e2.message||e2); }
 });
 
-// ---------- DEPARTMENTS ----------
+// DEPARTMENTS
 async function loadDepts(){
   try{
-    const s = await getDocs(collection(db,'departments'));
-    const list = s.docs.map(d=>d.data().name).filter(Boolean);
-    DEPTS = [...new Set([...DEPARTMENT_LIST, ...list])].sort();
-  }catch(e){ DEPTS = [...DEPARTMENT_LIST]; }
-  populateDeptSelect('rDept');
-  populateDeptSelect('nuDept');
+    const s=await getDocs(collection(db,'departments'));
+    DEPTS=[...new Set([...DEPARTMENT_LIST, ...s.docs.map(d=>d.data().name).filter(Boolean)])].sort();
+  }catch(e){ DEPTS=[...DEPARTMENT_LIST]; }
+  populateDeptSelect('rDept'); populateDeptSelect('nuDept');
 }
-function populateDeptSelect(selectId){
-  const select = $(selectId); if(!select) return;
-  select.innerHTML = '';
-  DEPTS.forEach(dpt => {
-    const opt = document.createElement('option');
-    opt.value = dpt; opt.textContent = dpt;
-    if(me && me.role !== 'admin') {
-      if(dpt === me.department) opt.selected = true; else opt.disabled = true;
-    } else if(me && dpt === me.department) opt.selected = true;
-    select.appendChild(opt);
+function populateDeptSelect(id){
+  const el=$(id); if(!el) return; el.innerHTML='';
+  DEPTS.forEach(dpt=>{
+    const o=document.createElement('option'); o.value=dpt; o.textContent=dpt;
+    if(me&&me.role!=='admin'){ if(dpt===me.department) o.selected=true; else o.disabled=true; }
+    else if(me&&dpt===me.department) o.selected=true;
+    el.appendChild(o);
   });
 }
-$('deptBtn').onclick = () => {
-  $('newDeptName').value=''; $('deptHint').textContent='';
-  $('deptList').innerHTML = '<b>Current departments:</b><br>' + DEPTS.map(esc).join(', ');
-  $('deptModal').style.display = 'flex';
-  $('newDeptName').focus();
-};
+$('deptBtn').onclick = ()=>{ $('newDeptName').value=''; $('deptHint').textContent=''; $('deptList').innerHTML='<b>Current:</b><br>'+DEPTS.map(esc).join(', '); $('deptModal').style.display='flex'; };
 $('deptClose').onclick = ()=> $('deptModal').style.display='none';
-$('deptAddBtn').onclick = async () => {
-  const name = $('newDeptName').value.trim();
-  const hint = $('deptHint');
-  if(!name){ hint.textContent='Enter department name.'; hint.className='expHint bad'; return; }
-  if(DEPTS.includes(name)){ hint.textContent='Already exists.'; hint.className='expHint bad'; return; }
-  try{
-    await addDoc(collection(db,'departments'), { name, createdBy: me.username, createdAt: Timestamp.now() });
-    await loadDepts();
-    $('deptList').innerHTML = '<b>Current departments:</b><br>' + DEPTS.map(esc).join(', ');
-    $('newDeptName').value=''; hint.textContent='Added: '+name; hint.className='expHint ok';
-    toast('Department added: '+name,'ok');
-  }catch(e2){ hint.textContent='Error: '+e2.message; hint.className='expHint bad'; }
+$('deptAddBtn').onclick = async ()=>{
+  const name=$('newDeptName').value.trim(), hint=$('deptHint');
+  if(!name||DEPTS.includes(name)){ hint.textContent=name?'Already exists':'Enter name'; hint.className='expHint bad'; return; }
+  await addDoc(collection(db,'departments'),{ name, createdBy:me.username, createdAt:Timestamp.now() });
+  await loadDepts(); $('deptList').innerHTML='<b>Current:</b><br>'+DEPTS.map(esc).join(', ');
+  $('newDeptName').value=''; hint.textContent='Added: '+name; hint.className='expHint ok'; toast('Dept added','ok');
 };
 
-// ---------- LOAD DATA ----------
+// LOAD
 async function loadAll(){
-  $('sync').textContent = 'Loading...';
-  let q;
-  if(me.role==='admin' && me.department==='super-admin') q = collection(db,'reagents');
-  else q = query(collection(db,'reagents'), where('department','==', me.department));
-  const [rs, ls] = await Promise.all([ getDocs(q), loadLots() ]);
-  INV = rs.docs.map(d => { const x=d.data(); return {
+  $('sync').textContent='Loading...';
+  let q = (me.role==='admin'&&me.department==='super-admin') ? collection(db,'reagents') : query(collection(db,'reagents'), where('department','==',me.department));
+  const [rs,ls] = await Promise.all([ getDocs(q), loadLots() ]);
+  INV = rs.docs.map(d=>{ const x=d.data(); return {
     id:d.id, department:x.department||'', category:x.category||'General', name:x.name||'', pack:x.pack||'',
     unit:x.unit||'', vendor:x.vendor||'', catLog:x.catLog||'', price:x.price||'',
-    gmmi:x.gmmi||'', lastYear:x.lastYear||0, projYear:x.projYear||0, addOrder:x.addOrder !== false,
-    openingByYear:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{}, months:x.months||{}
+    gmmi:x.gmmi||'', lastYear:x.lastYear||0, projYear:x.projYear||0, addOrder:x.addOrder!==false,
+    openingByYear:x.openingByYear||{}, reqQty:x.reqQty||{}, inM:x.inM||{}, outM:x.outM||{}
   };});
-  LOTS = ls;
-  $('sync').textContent = '';
+  LOTS=ls; $('sync').textContent='';
 }
 async function loadLots(){
-  let q;
-  if(me.role==='admin' && me.department==='super-admin') q = collection(db,'expiryLots');
-  else q = query(collection(db,'expiryLots'), where('department','==', me.department));
-  const s = await getDocs(q);
-  return s.docs.map(d => ({ id:d.id, ...d.data() }));
+  let q=(me.role==='admin'&&me.department==='super-admin')?collection(db,'expiryLots'):query(collection(db,'expiryLots'),where('department','==',me.department));
+  const s=await getDocs(q); return s.docs.map(d=>({id:d.id,...d.data()}));
 }
 
-// ---------- LIST & DETAIL ----------
+// LIST / DETAIL
 function categories(){ const s=new Set(); INV.forEach(it=>s.add(it.category||'General')); return [...s].sort(); }
 function buildChips(){
   let h='<span class="chip'+(curTab==='ALL'?' on':'')+'" data-t="ALL">All ('+INV.length+')</span>';
-  categories().forEach(t=>{ const c=INV.filter(it=>(it.category||'General')===t).length;
-    h+='<span class="chip'+(curTab===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+' ('+c+')</span>'; });
+  categories().forEach(t=>{ const c=INV.filter(it=>(it.category||'General')===t).length; h+='<span class="chip'+(curTab===t?' on':'')+'" data-t="'+esc(t)+'">'+esc(t)+' ('+c+')</span>'; });
   $('tabs').innerHTML=h;
 }
 function visibleIdx(){
-  const words=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const out=[];
+  const words=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), out=[];
   INV.forEach((it,i)=>{
     if(curTab!=='ALL' && (it.category||'General')!==curTab) return;
     const hay=(it.name+' '+(it.category||'')+' '+it.pack+' '+it.vendor+' '+it.catLog).toLowerCase();
@@ -635,452 +583,357 @@ function visibleIdx(){
   });
   return out;
 }
-function expBadge(it){
-  const n = expFor(it).nearest;
-  if(n && n.days <= 0) return ' <span class="pill bad">EXPIRED</span>';
-  if(n && n.days <= 30) return ' <span class="pill warn">EXPIRY SOON</span>';
-  return '';
-}
+function expBadge(it){ const n=expFor(it).nearest; if(n&&n.days<=0) return ' <span class="pill bad">EXPIRED</span>'; if(n&&n.days<=30) return ' <span class="pill warn">SOON</span>'; return ''; }
 function renderList(){
-  const vis=visibleIdx();
-  let h='';
-  vis.forEach(j=>{
-    const x=INV[j], st=statusOf(x);
+  const vis=visibleIdx(); let h='';
+  vis.forEach(j=>{ const x=INV[j], st=statusOf(x);
     h+='<div class="li'+(sel===j?' sel':'')+'" data-i="'+j+'"><div class="liMain"><div class="liName">'+esc(x.name)+'</div><div class="liSub">'+esc(x.category||'')+(x.pack?' - '+esc(x.pack):'')+(me.role==='admin'?' - '+esc(x.department):'')+expBadge(x)+'</div></div><div class="pill '+st.cls+'">'+fmt(balOf(x,yearOf()))+'</div></div>';
   });
-  $('list').innerHTML = h || '<div class="none">No matching reagent</div>';
-  $('count').textContent = vis.length+' item'+(vis.length===1?'':'s');
+  $('list').innerHTML=h||'<div class="none">No matching reagent</div>';
+  $('count').textContent=vis.length+' items';
 }
 function tile(label,val){ return '<div class="tile"><div class="tl">'+esc(label)+'</div><div class="tv">'+esc(val)+'</div></div>'; }
 function renderDetail(){
-  const it=INV[sel]; if(!it) return;
-  const st=statusOf(it), y=yearOf();
-  $('dTab').textContent = it.category||'General';
-  $('dName').textContent = it.name;
-  $('heroBtns').style.display = me.role==='admin' ? 'flex' : 'none';
-
+  const it=INV[sel]; if(!it) return; const st=statusOf(it), y=yearOf();
+  $('dTab').textContent=it.category||'General'; $('dName').textContent=it.name;
+  $('heroBtns').style.display=me.role==='admin'?'flex':'none';
   let meta='';
-  if(it.pack) meta+='<span>Pack: '+esc(it.pack)+'</span>';
-  if(it.unit) meta+='<span>Unit: '+esc(it.unit)+'</span>';
-  if(it.catLog) meta+='<span>Cat Log: '+esc(it.catLog)+'</span>';
-  if(it.vendor) meta+='<span>Vendor: '+esc(it.vendor)+'</span>';
-  if(it.gmmi) meta+='<span>GMMI: '+esc(it.gmmi)+'</span>';
-  meta+='<span style="color:var(--pri);font-weight:700">Dept: '+esc(it.department)+'</span>';
-  if(it.price!=='') meta+='<span>Unit Price: '+esc(it.price)+'</span>';
-  $('dMeta').innerHTML=meta;
-
-  const b=balOf(it,y);
-  $('dBal').textContent=fmt(b); $('dBal').className='balNum '+st.cls;
-  $('dUnit').textContent=it.unit||'';
-  $('dStatus').textContent=st.txt; $('dStatus').className='status '+st.cls;
+  if(it.pack) meta+='<span>Pack: '+esc(it.pack)+'</span>'; if(it.unit) meta+='<span>Unit: '+esc(it.unit)+'</span>';
+  if(it.catLog) meta+='<span>Cat Log: '+esc(it.catLog)+'</span>'; if(it.vendor) meta+='<span>Vendor: '+esc(it.vendor)+'</span>';
+  if(it.gmmi) meta+='<span>GMMI: '+esc(it.gmmi)+'</span>'; meta+='<span style="color:var(--pri);font-weight:700">Dept: '+esc(it.department)+'</span>';
+  if(it.price!=='') meta+='<span>Unit Price: '+esc(it.price)+'</span>'; $('dMeta').innerHTML=meta;
+  const b=balOf(it,y); $('dBal').textContent=fmt(b); $('dBal').className='balNum '+st.cls;
+  $('dUnit').textContent=it.unit||''; $('dStatus').textContent=st.txt; $('dStatus').className='status '+st.cls;
   $('dLasts').textContent=lastsText(it); $('dLasts').className='lasts '+st.cls;
-
-  const e=expFor(it);
-  let eh='';
-  e.lots.forEach(l=>{ eh+='<span class="ex '+expCls(l.days)+'">[Exp] '+expFmt(l.expiry)+' x '+fmt(l.remaining)+' - '+expWord(l.days)+'</span>'; });
-  if(!e.lots.length && b>0) eh+='<span class="ex none">[Exp] No expiry data</span>';
-  $('dExp').innerHTML=eh;
-  $('dNear').textContent = e.nearest ? 'Expiry: '+expWord(e.nearest.days) : '';
-  $('dNear').className = 'lasts ' + (e.nearest ? expCls(e.nearest.days) : '');
-
-  $('dStats').innerHTML = tile('Opening (1st Jan)',fmt(openingOf(it,y)))
-    + tile('Total Entry',fmt(sumObj(inArr(it)[String(y)]||{})))
-    + tile('Total Used',fmt(sumObj(outArr(it)[String(y)]||{})))
-    + tile('Last received',lastOf(inArr(it)[String(y)]||{}))
-    + tile('Last used',lastOf(outArr(it)[String(y)]||{}))
-    + tile('Projected / yr',fmt(it.projYear||0));
+  const e=expFor(it); let eh=''; e.lots.forEach(l=>{ eh+='<span class="ex '+expCls(l.days)+'">'+expFmt(l.expiry)+' x '+fmt(l.remaining)+' - '+expWord(l.days)+'</span>'; });
+  if(!e.lots.length&&b>0) eh+='<span class="ex none">No expiry data</span>'; $('dExp').innerHTML=eh;
+  $('dNear').textContent=e.nearest?'Expiry: '+expWord(e.nearest.days):''; $('dNear').className='lasts '+(e.nearest?expCls(e.nearest.days):'');
+  $('dStats').innerHTML=tile('Opening',fmt(openingOf(it,y)))+tile('Total Entry',fmt(sumObj(inArr(it)[String(y)]||{})))+tile('Total Used',fmt(sumObj(outArr(it)[String(y)]||{})))
+    +tile('Last received',lastOf(inArr(it)[String(y)]||{}))+tile('Last used',lastOf(outArr(it)[String(y)]||{}))+tile('Projected / yr',fmt(it.projYear||0));
   renderMonths();
 }
 function renderMonths(){
-  if(sel<0) return;
-  const it=INV[sel], m=Number($('fMonth').value)||1;
+  if(sel<0) return; const it=INV[sel], m=Number($('fMonth').value)||1;
   let h='<tr><th></th>'; for(let i=0;i<12;i++) h+='<th'+(i+1===m?' class="cm"':'')+'>'+MONTHS[i]+'</th>'; h+='</tr>';
   [['IN','Received',inArr(it)[String(yearOf())]||{}],['OUT','Used',outArr(it)[String(yearOf())]||{}]].forEach(r=>{
     h+='<tr><td class="rl">'+r[1]+'</td>';
-    for(let i=0;i<12;i++){ const v=r[2][String(i+1)]||0;
-      h+='<td class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'-')+'</td>'; }
+    for(let i=0;i<12;i++){ const v=Number(r[2][String(i+1)]||0); h+='<td class="mc'+(v>0?' has':'')+(kind===r[0]&&i+1===m?' act':'')+'">'+(v>0?fmt(v):'-')+'</td>'; }
     h+='</tr>'; });
   $('mTable').innerHTML=h;
 }
-function select(i){
-  sel=i;
-  $('empty').style.display='none'; $('detail').style.display='block';
-  $('fQty').value=''; armReset();
-  renderList(); renderDetail(); updatePreview();
-  $('fQty').focus();
-}
-function setKind(k){
-  kind=k;
-  $('kOUT').className = k==='OUT'?'on out':''; $('kIN').className = k==='IN'?'on in':'';
-  $('formCard').className='card form'+(k==='IN'?' in':'');
-  $('formTitle').textContent = k==='IN'?'Enter received stock':'Enter usage (USED)';
-  $('expWrap').style.display = k==='IN'?'block':'none';
-  armReset(); renderMonths(); updatePreview();
-}
-function calcPreview(it,qty,m){
-  const y=yearOf();
-  const arr = kind==='IN'? (inArr(it)[String(y)]||{}) : (outArr(it)[String(y)]||{});
-  const cur = Number(arr[String(m)]||0), next = Math.round((cur+qty)*10000)/10000;
-  const bal = balOf(it,y) + (kind==='IN'? qty : -qty);
-  return {cur,next,bal};
-}
-function updatePreview(){
-  if(sel<0) return;
-  const it=INV[sel], qs=$('fQty').value, q=Number(qs);
-  if(qs===''||isNaN(q)){$('preview').innerHTML='<span class="mut">Enter a quantity...</span>';return;}
-  const m=Number($('fMonth').value), c=calcPreview(it,q,m);
-  $('preview').innerHTML = MONTHS[m-1]+': <b>'+fmt(c.cur)+' -> '+fmt(c.next)+'</b> | Balance: <b>'+fmt(balOf(it,yearOf()))+' -> <span class="'+(c.bal<0?'bad':'ok')+'">'+fmt(c.bal)+'</span></b>';
-}
+function select(i){ sel=i; $('empty').style.display='none'; $('detail').style.display='block'; $('fQty').value=''; armReset(); renderList(); renderDetail(); updatePreview(); $('fQty').focus(); }
+function setKind(k){ kind=k; $('kOUT').className=k==='OUT'?'on out':''; $('kIN').className=k==='IN'?'on in':''; $('formCard').className='card form'+(k==='IN'?' in':''); $('formTitle').textContent=k==='IN'?'Enter received stock':'Enter usage (USED)'; $('expWrap').style.display=k==='IN'?'block':'none'; armReset(); renderMonths(); updatePreview(); }
+function calcPreview(it,qty,m){ const y=yearOf(), arr=kind==='IN'?(inArr(it)[String(y)]||{}):(outArr(it)[String(y)]||{}); const cur=Number(arr[String(m)]||0); return {cur,next:cur+qty,bal:balOf(it,y)+(kind==='IN'?qty:-qty)}; }
+function updatePreview(){ if(sel<0) return; const it=INV[sel], qs=$('fQty').value, q=Number(qs); if(qs===''||isNaN(q)){$('preview').textContent='Enter quantity...';return;} const m=Number($('fMonth').value), c=calcPreview(it,q,m); $('preview').innerHTML=MONTHS[m-1]+': <b>'+fmt(c.cur)+' -> '+fmt(c.next)+'</b> | Balance: <b>'+fmt(balOf(it,yearOf()))+' -> '+fmt(c.bal)+'</b>'; }
 function armReset(){ armed=false; if(!busy){ $('save').innerHTML='Save <small>Enter</small>'; $('save').className='save'; } }
-function setSaving(b){ $('save').disabled=b; if(b){$('save').textContent='Saving...';} else armReset(); }
+function setSaving(b){ $('save').disabled=b; if(b)$('save').textContent='Saving...'; else armReset(); }
 
 async function saveEntry(){
-  if(busy||sel<0) return;
-  const it=INV[sel], q=Number($('fQty').value), m=Number($('fMonth').value), y=yearOf();
+  if(busy||sel<0) return; const it=INV[sel], q=Number($('fQty').value), m=Number($('fMonth').value), y=yearOf();
   const dateVal=$('fDate').value||todayIso(), remark=$('fRemark').value.trim();
-  if(!q||q<=0){ toast('Enter valid quantity','bad'); return; }
-  if(kind==='OUT' && remark.length<2){ toast('Remark name is required','bad'); return; }
-  let expIso='', lotNo='';
-  if(kind==='IN'){
-    expIso=parseExp($('fExp').value);
-    if(!expIso){ toast('Valid expiry date required','bad'); return; }
-    lotNo=$('fLot').value.trim();
-  }
-  const c=calcPreview(it,q,m);
-  if(c.bal<0 && !armed){ armed=true; $('save').textContent='Negative balance - click again'; $('save').className='save warnbtn'; return; }
-
+  if(!q||q<=0){ toast('Enter valid qty','bad'); return; }
+  if(kind==='OUT'&&remark.length<2){ toast('Remark required','bad'); return; }
+  let expIso='', lotNo=''; if(kind==='IN'){ expIso=parseExp($('fExp').value); if(!expIso){ toast('Expiry required','bad'); return; } lotNo=$('fLot').value.trim(); }
+  const c=calcPreview(it,q,m); if(c.bal<0&&!armed){ armed=true; $('save').textContent='Click again to confirm'; $('save').className='save warnbtn'; return; }
   busy=true; setSaving(true);
   try{
-    const key=String(y), field=kind==='IN'?'inM':'outM';
-    const updated = structuredClone(it[field]||{});
-    updated[key] = updated[key] || {};
-    const mk=String(m);
-    updated[key][mk] = Math.round(((Number(updated[key][mk])||0)+q)*10000)/10000;
+    const field=kind==='IN'?'inM':'outM', key=String(y), mk=String(m), updated=structuredClone(it[field]||{});
+    updated[key]=updated[key]||{}; updated[key][mk]=Math.round(((Number(updated[key][mk])||0)+q)*10000)/10000;
     await updateDoc(doc(db,'reagents',it.id), { [field]: updated });
-
-    await addDoc(collection(db,'entries'),{
-      department:it.department, reagentId:it.id, reagentName:it.name, category:it.category||'',
-      kind, qty:q, month:m, year:y, date:dateVal, remark, createdBy:me.username, createdAt:Timestamp.now(), deleted:false
-    });
-
-    if(kind==='IN' && expIso){
-      await addDoc(collection(db,'expiryLots'),{
-        department:it.department, reagentId:it.id, reagentName:it.name,
-        expiry:expIso, qty:q, remaining:q, lotNo, source:'RECEIVED', createdBy:me.username, createdAt:Timestamp.now()
-      });
-    }
+    await addDoc(collection(db,'entries'),{ department:it.department, reagentId:it.id, reagentName:it.name, category:it.category||'', kind, qty:q, month:m, year:y, date:dateVal, remark, createdBy:me.username, createdByEmail:me.username+'@reagent.local', createdAt:Timestamp.now(), deleted:false });
+    if(kind==='IN'&&expIso) await addDoc(collection(db,'expiryLots'),{ department:it.department, reagentId:it.id, reagentName:it.name, expiry:expIso, qty:q, remaining:q, lotNo, source:'RECEIVED', createdBy:me.username, createdAt:Timestamp.now() });
     if(kind==='OUT'){
-      let left=q;
-      const batch=writeBatch(db);
-      for(const l of lotsOf(it)){
-        if(left<=0) break;
-        const rem=Math.max(0,Number(l.remaining||0)-left);
-        const used=Number(l.remaining||0)-rem;
-        batch.update(doc(db,'expiryLots',l.id),{ remaining:rem });
-        left-=used;
-      }
+      let left=q; const batch=writeBatch(db);
+      for(const l of lotsOf(it)){ if(left<=0) break; const rem=Math.max(0,Number(l.remaining||0)-left); const used=Number(l.remaining||0)-rem; batch.update(doc(db,'expiryLots',l.id),{remaining:rem}); left-=used; }
       await batch.commit();
     }
-    await loadAll();
-    renderList(); renderDetail();
-    toast('Saved '+fmt(q),'ok');
-  }catch(e2){ toast('Error: '+e2.message,'bad'); }
-  finally{ busy=false; setSaving(false); }
+    await loadAll(); renderList(); renderDetail(); toast('Saved '+fmt(q),'ok');
+  }catch(e2){ toast('Error: '+e2.message,'bad'); } finally{ busy=false; setSaving(false); }
 }
 
-// ---------- ADD / EDIT / DELETE REAGENT ----------
-function populateTabSelect(selectedVal){
-  const selEl=$('rTabSelect'); if(!selEl) return;
-  const cats=[...new Set(INV.map(x=>x.category).filter(Boolean))];
-  const tabs=[...new Set([...DEFAULT_TABS, ...cats])].sort();
-  selEl.innerHTML='';
-  tabs.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; selEl.appendChild(o); });
-  const c=document.createElement('option'); c.value='__custom__'; c.textContent='+ Custom Tab...'; selEl.appendChild(c);
-  if(selectedVal && !tabs.includes(selectedVal)){
-    const o=document.createElement('option'); o.value=selectedVal; o.textContent=selectedVal;
-    selEl.insertBefore(o, c);
-  }
-  selEl.value = selectedVal || tabs[0] || '__custom__';
+// ADD/EDIT/DELETE REAGENT
+function populateTabSelect(selVal){
+  const el=$('rTabSelect'); const tabs=[...new Set([...DEFAULT_TABS, ...INV.map(x=>x.category).filter(Boolean)])].sort();
+  el.innerHTML=''; tabs.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; el.appendChild(o); });
+  const c=document.createElement('option'); c.value='__custom__'; c.textContent='+ Custom Tab...'; el.appendChild(c);
+  if(selVal&&!tabs.includes(selVal)){ const o=document.createElement('option'); o.value=selVal; o.textContent=selVal; el.insertBefore(o,c); }
+  el.value=selVal||tabs[0]||'__custom__';
 }
-$('rTabSelect').addEventListener('change', ()=>{
-  if($('rTabSelect').value==='__custom__'){
-    const v=prompt('Enter new Tab / Instrument name:');
-    if(v && v.trim()){
-      const o=document.createElement('option'); o.value=v.trim(); o.textContent=v.trim();
-      $('rTabSelect').insertBefore(o,$('rTabSelect').lastChild);
-      $('rTabSelect').value=v.trim();
-    } else $('rTabSelect').selectedIndex=0;
-  }
-});
-$('addReagentBtn').onclick = () => {
-  editId=null;
-  $('reagentModalTitle').textContent='New reagent';
-  populateTabSelect();
-  $('rName').value=''; $('rPack').value=''; $('rUnit').value=''; $('rCatLog').value='';
-  $('rPrice').value=''; $('rOpening').value='0'; $('rVendor').value=''; $('rGmmi').value='';
-  $('rLastYear').value='0'; $('rProjYear').value='0'; $('rAddOrder').checked=true;
-  $('rHint').textContent='';
-  $('reagentModal').style.display='flex';
-  $('rName').focus();
-};
+$('rTabSelect').addEventListener('change', ()=>{ if($('rTabSelect').value==='__custom__'){ const v=prompt('New Tab name:'); if(v&&v.trim()){ const o=document.createElement('option'); o.value=v.trim(); o.textContent=v.trim(); $('rTabSelect').insertBefore(o,$('rTabSelect').lastChild); $('rTabSelect').value=v.trim(); } } });
+$('addReagentBtn').onclick = ()=>{ editId=null; $('reagentModalTitle').textContent='New reagent'; populateTabSelect(); $('rName').value='';$('rPack').value='';$('rUnit').value='';$('rCatLog').value='';$('rPrice').value='';$('rOpening').value='0';$('rVendor').value='';$('rGmmi').value='';$('rLastYear').value='0';$('rProjYear').value='0';$('rAddOrder').checked=true;$('rHint').textContent=''; $('reagentModal').style.display='flex'; $('rName').focus(); };
 $('reagentClose').onclick = ()=> $('reagentModal').style.display='none';
-
-$('editReagentBtn').onclick = () => {
-  if(sel<0) return;
-  const it=INV[sel]; editId=it.id;
-  $('reagentModalTitle').textContent='Edit reagent';
-  populateTabSelect(it.category||'General');
-  $('rName').value=it.name||''; $('rPack').value=it.pack||''; $('rUnit').value=it.unit||'';
-  $('rCatLog').value=it.catLog||''; $('rPrice').value=it.price||'';
-  $('rOpening').value=openingOf(it,CUR_YEAR);
-  $('rVendor').value=it.vendor||''; $('rGmmi').value=it.gmmi||'';
-  $('rLastYear').value=it.lastYear||0; $('rProjYear').value=it.projYear||0;
-  $('rAddOrder').checked = it.addOrder !== false;
-  $('rDept').value = it.department||me.department;
-  $('rHint').textContent='';
-  $('reagentModal').style.display='flex';
-  $('rName').focus();
-};
-$('delReagentBtn').onclick = async () => {
-  if(sel<0) return;
-  const it=INV[sel];
-  if(!confirm('Delete reagent: '+it.name+' ? This cannot be undone.')) return;
+$('editReagentBtn').onclick = ()=>{ if(sel<0) return; const it=INV[sel]; editId=it.id; $('reagentModalTitle').textContent='Edit reagent'; populateTabSelect(it.category); $('rName').value=it.name||'';$('rPack').value=it.pack||'';$('rUnit').value=it.unit||'';$('rCatLog').value=it.catLog||'';$('rPrice').value=it.price||'';$('rOpening').value=openingOf(it,CUR_YEAR);$('rVendor').value=it.vendor||'';$('rGmmi').value=it.gmmi||'';$('rLastYear').value=it.lastYear||0;$('rProjYear').value=it.projYear||0;$('rAddOrder').checked=it.addOrder!==false;$('rDept').value=it.department; $('reagentModal').style.display='flex'; };
+$('delReagentBtn').onclick = async ()=>{ if(sel<0) return; const it=INV[sel]; if(!confirm('Delete '+it.name+'?')) return; await deleteDoc(doc(db,'reagents',it.id)); toast('Deleted','ok'); sel=-1; $('detail').style.display='none'; $('empty').style.display='flex'; await loadAll(); buildChips(); renderList(); };
+$('rSaveBtn').onclick = async ()=>{
+  const name=$('rName').value.trim(), tab=$('rTabSelect').value, dept=$('rDept').value, hint=$('rHint');
+  if(!name||!tab||tab==='__custom__'){ hint.textContent='Name & Tab required'; hint.className='expHint bad'; return; }
+  const y=CUR_YEAR, openingVal=Number($('rOpening').value)||0;
+  const payload={ department:dept, category:tab, name, pack:$('rPack').value.trim(), unit:$('rUnit').value.trim(), catLog:$('rCatLog').value.trim(), price:$('rPrice').value.trim(), vendor:$('rVendor').value.trim(), gmmi:$('rGmmi').value.trim(), lastYear:Number($('rLastYear').value)||0, projYear:Number($('rProjYear').value)||0, addOrder:$('rAddOrder').checked };
   try{
-    await deleteDoc(doc(db,'reagents',it.id));
-    toast('Deleted: '+it.name,'ok');
-    sel=-1; $('detail').style.display='none'; $('empty').style.display='flex';
-    await loadAll(); buildChips(); renderList();
-  }catch(e2){ toast('Delete failed: '+e2.message,'bad'); }
-};
-
-$('rSaveBtn').onclick = async () => {
-  const name=$('rName').value.trim(), tab=$('rTabSelect').value, dept=$('rDept').value;
-  const hint=$('rHint');
-  if(!name){ hint.textContent='Name required'; hint.className='expHint bad'; return; }
-  if(!tab||tab==='__custom__'){ hint.textContent='Tab required'; hint.className='expHint bad'; return; }
-  const y=CUR_YEAR;
-  const openingVal=Number($('rOpening').value)||0;
-  const payload={
-    department:dept, category:tab, name,
-    pack:$('rPack').value.trim(), unit:$('rUnit').value.trim(),
-    catLog:$('rCatLog').value.trim(), price:$('rPrice').value.trim(),
-    vendor:$('rVendor').value.trim(), gmmi:$('rGmmi').value.trim(),
-    lastYear:Number($('rLastYear').value)||0, projYear:Number($('rProjYear').value)||0,
-    addOrder:$('rAddOrder').checked
-  };
-  hint.textContent='Saving...'; hint.className='expHint';
-  try{
-    if(editId){
-      const it=INV.find(x=>x.id===editId);
-      const oby=structuredClone(it?.openingByYear||{});
-      oby[String(y)]=openingVal;
-      payload.openingByYear=oby;
-      await updateDoc(doc(db,'reagents',editId), payload);
-      toast('Updated: '+name,'ok');
-    } else {
-      payload.openingByYear={ [String(y)]: openingVal };
-      payload.inM={}; payload.outM={}; payload.reqQty='';
-      payload.createdBy=me.username; payload.createdAt=Timestamp.now();
-      await addDoc(collection(db,'reagents'), payload);
-      toast('Added: '+name,'ok');
-    }
-    await loadAll(); buildChips(); renderList();
-    if(editId){ const idx=INV.findIndex(x=>x.id===editId); if(idx>=0){ sel=idx; renderDetail(); } }
-    $('reagentModal').style.display='none';
+    if(editId){ const it=INV.find(x=>x.id===editId); const oby=structuredClone(it?.openingByYear||{}); oby[String(y)]=openingVal; payload.openingByYear=oby; await updateDoc(doc(db,'reagents',editId),payload); toast('Updated','ok'); }
+    else { payload.openingByYear={[String(y)]:openingVal}; payload.inM={}; payload.outM={}; payload.reqQty=0; payload.createdBy=me.username; payload.createdAt=Timestamp.now(); await addDoc(collection(db,'reagents'),payload); toast('Added','ok'); }
+    await loadAll(); buildChips(); renderList(); $('reagentModal').style.display='none';
   }catch(e2){ hint.textContent='Error: '+e2.message; hint.className='expHint bad'; }
 };
 
-// ---------- USER MODAL ----------
-$('userBtn').onclick = () => { $('userModal').style.display='flex'; $('nuName').focus(); };
+// USER MODAL
+$('userBtn').onclick = ()=>{ $('userModal').style.display='flex'; $('nuName').focus(); };
 $('userClose').onclick = ()=> $('userModal').style.display='none';
-$('nuAdd').onclick = async () => {
-  const name=$('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
-  const pass=$('nuPass').value, dept=$('nuDept').value, role=$('nuRole').value;
-  const hint=$('nuHint');
-  if(!name||!pass||!dept){ hint.textContent='All fields required'; hint.className='expHint bad'; return; }
-  if(pass.length<6){ hint.textContent='Password min 6 chars'; hint.className='expHint bad'; return; }
-  hint.textContent='Creating...'; hint.className='expHint';
+$('nuAdd').onclick = async ()=>{
+  const name=$('nuName').value.trim().toLowerCase().replace(/\s+/g,''), pass=$('nuPass').value, dept=$('nuDept').value, role=$('nuRole').value, hint=$('nuHint');
+  if(!name||!pass||!dept||pass.length<6){ hint.textContent='All fields & pass >=6 chars required'; hint.className='expHint bad'; return; }
   try{
-    const sec=initializeApp(firebaseConfig,'secondary');
-    const secAuth=getAuth(sec);
-    const cred=await createUserWithEmailAndPassword(secAuth, emailOf(name), pass);
-    await setDoc(doc(db,'Users',cred.user.uid), { username:name, role, department:dept });
-    await signOut(secAuth);
-    hint.textContent='Created: '+name; hint.className='expHint ok';
-    toast('User created: '+name,'ok');
-    $('nuName').value=''; $('nuPass').value='';
-  }catch(e2){
-    hint.textContent='Failed: '+(e2.code==='auth/email-already-in-use'?'Username exists':e2.message);
-    hint.className='expHint bad';
-  }
+    const sec=initializeApp(firebaseConfig,'secondary'), secAuth=getAuth(sec), cred=await createUserWithEmailAndPassword(secAuth,emailOf(name),pass);
+    await setDoc(doc(db,'Users',cred.user.uid),{username:name,role,department:dept}); await signOut(secAuth);
+    hint.textContent='Created: '+name; hint.className='expHint ok'; toast('User created','ok'); $('nuName').value=''; $('nuPass').value='';
+  }catch(e2){ hint.textContent='Failed: '+e2.message; hint.className='expHint bad'; }
 };
 
-// ---------- TOP BUTTONS: STOCK PDF / REPORT / ORDER / EXPIRY ----------
-$('stockBtn').onclick = () => {
-  const rows = INV.map(it=>{
-    const b=balOf(it,yearOf()), st=statusOf(it);
-    return '<tr><td class="l">'+esc(it.name)+'</td><td>'+esc(it.department)+'</td><td>'+esc(it.category)+'</td><td class="q">'+fmt(b)+'</td><td>'+st.txt+'</td><td>'+esc(it.vendor)+'</td></tr>';
-  }).join('');
-  const w=window.open('','_blank');
-  w.document.write('<h2>Stock Report - '+esc(me.department)+'</h2><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Arial"><tr><th>Name</th><th>Dept</th><th>Tab</th><th>Balance</th><th>Status</th><th>Vendor</th></tr>'+rows+'</table>');
-  w.document.close(); w.print();
-};
-
+// VIEW SWITCH
 function setView(v){
   VIEW=v;
   $('rep').style.display = v==='rep'?'flex':'none';
   $('ord').style.display = v==='ord'?'flex':'none';
   $('expv').style.display = v==='exp'?'flex':'none';
-  if(v==='entry'){ $('leftPane').style.display='flex'; $('right').style.display='block'; }
-  else { $('leftPane').style.display='none'; $('right').style.display='none'; }
+  $('leftPane').style.display = v==='entry'?'flex':'none';
+  $('right').style.display = v==='entry'?'block':'none';
+  $('topBack').style.display = v==='entry'?'none':'inline-flex';
 }
-$('repBtn').onclick = () => { setView('rep'); loadReport(); };
-$('rBack').onclick = () => setView('entry');
-$('ordBtn').onclick = () => { setView('ord'); renderOrder(); };
-$('oBack').onclick = () => setView('entry');
-$('expBtn').onclick = () => { setView('exp'); renderExpiry(); };
-$('xBack').onclick = () => setView('entry');
+$('topBack').onclick = ()=> setView('entry');
+$('repBtn').onclick = ()=>{ setView('rep'); loadReport(); };
+$('rBack').onclick = ()=> setView('entry');
+$('ordBtn').onclick = ()=>{ setView('ord'); renderOrder(); };
+$('oBack').onclick = ()=> setView('entry');
+$('expBtn').onclick = ()=>{ setView('exp'); renderExpiry(); };
+$('xBack').onclick = ()=> setView('entry');
 
+// STOCK PDF
+$('stockBtn').onclick = ()=>{
+  const rows=INV.map(it=>'<tr><td>'+esc(it.name)+'</td><td>'+esc(it.department)+'</td><td>'+esc(it.category)+'</td><td>'+fmt(balOf(it,yearOf()))+'</td></tr>').join('');
+  const w=window.open('','_blank'); w.document.write('<h2>Stock PDF</h2><table border="1" cellpadding="5" style="border-collapse:collapse;width:100%"><tr><th>Name</th><th>Dept</th><th>Tab</th><th>Balance</th></tr>'+rows+'</table>'); w.document.close(); w.print();
+};
+
+// ============================================================
+// 1. ORDER / REQUISITION (1st Screenshot Style)
+// ============================================================
+function renderOrder(){
+  const words=$('oSearch').value.trim().toLowerCase();
+  const vendors=[...new Set(INV.map(it=>it.vendor||'(no vendor)'))].sort();
+  $('oVendors').innerHTML='<span class="chip'+(ordVendor==='ALL'?' on':'')+'" data-v="ALL">All ('+INV.length+')</span>'+vendors.map(v=>{
+    const cnt=INV.filter(it=>(it.vendor||'(no vendor)')===v).length;
+    return '<span class="chip'+(ordVendor===v?' on':'')+'" data-v="'+esc(v)+'">'+esc(v)+' - '+cnt+'</span>';
+  }).join('');
+
+  const rows=INV.filter(it=>{
+    const v=it.vendor||'(no vendor)';
+    if(ordVendor!=='ALL'&&v!==ordVendor) return false;
+    if(ordOnly&&!(Number(it.reqQty||0)>0)) return false;
+    if(words&&!(it.name+' '+v).toLowerCase().includes(words)) return false;
+    return it.addOrder!==false;
+  });
+  let sumReq=0, reqCount=0;
+  const html=rows.map((it,i)=>{
+    const y=yearOf(), op=openingOf(it,y), inS=sumObj(inArr(it)[String(y)]||{}), outS=sumObj(outArr(it)[String(y)]||{}), pres=balOf(it,y);
+    const req=Number(it.reqQty||0); sumReq+=req; if(req>0) reqCount++;
+    return '<tr class="'+(req>0?'rowHi':'')+'"><td>'+(i+1)+'</td><td class="l"><b>'+esc(it.name)+'</b><span class="sub">'+esc(it.category||'')+'</span></td><td>'+esc(it.vendor||'-')+'</td><td>'+fmt(it.lastYear||0)+'</td><td>'+fmt(it.projYear||0)+'</td><td>'+fmt(op)+'</td><td>'+fmt(inS)+'</td><td>'+fmt(outS)+'</td><td>'+esc(lastOf(inArr(it)[String(y)]||{})||'-')+'</td><td'+(pres<=0?' style="color:var(--bad);font-weight:700"':'')+'>'+fmt(pres)+'</td><td><input class="reqInp" type="number" step="any" min="0" value="'+(req||'')+'" data-id="'+it.id+'"></td></tr>';
+  }).join('');
+  $('oTable').innerHTML='<tr><th>SL</th><th>Reagent</th><th>Vendor</th><th>Cons. '+ (CUR_YEAR-1) +'</th><th>Proj. '+CUR_YEAR+'</th><th>Stock 1 Jan</th><th>Purchased</th><th>Consumed</th><th>Last purchase</th><th>Present stock</th><th>Required qty</th></tr>'+html;
+  $('oSum').textContent=rows.length+' reagents - '+reqCount+' with required qty (Total req: '+fmt(sumReq)+')';
+}
+$('oSearch').addEventListener('input', renderOrder);
+$('oOnly').onclick = ()=>{ ordOnly=!ordOnly; $('oOnly').classList.toggle('pri',ordOnly); renderOrder(); };
+$('oRefresh').onclick = async ()=>{ await loadAll(); renderOrder(); toast('Refreshed','ok'); };
+$('oClear').onclick = async ()=>{ for(const it of INV){ if(Number(it.reqQty||0)!==0) await updateDoc(doc(db,'reagents',it.id),{reqQty:0}); } await loadAll(); renderOrder(); toast('Cleared','ok'); };
+$('oVendors').addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(!c) return; ordVendor=c.dataset.v; renderOrder(); });
+$('oTable').addEventListener('change', async e=>{
+  if(e.target.classList.contains('reqInp')){
+    const id=e.target.dataset.id, v=Number(e.target.value)||0;
+    await updateDoc(doc(db,'reagents',id),{reqQty:v}); e.target.classList.add('saved');
+    const it=INV.find(x=>x.id===id); if(it) it.reqQty=v;
+    renderOrder();
+  }
+});
+$('oPdf').onclick = ()=>{
+  const rows=INV.filter(it=>Number(it.reqQty||0)>0).map(it=>'<tr><td>'+esc(it.name)+'</td><td>'+esc(it.vendor)+'</td><td>'+fmt(it.reqQty)+'</td></tr>').join('');
+  const w=window.open('','_blank'); w.document.write('<h2>Requisition</h2><table border="1" cellpadding="5" style="border-collapse:collapse;width:100%"><tr><th>Reagent</th><th>Vendor</th><th>Required qty</th></tr>'+rows+'</table>'); w.document.close(); w.print();
+};
+
+// ============================================================
+// 2. EXPIRY OVERVIEW (2nd Screenshot Style)
+// ============================================================
+function renderExpiry(){
+  const words=$('xSearch').value.trim().toLowerCase();
+  let allLots=[];
+  INV.forEach(it=>{
+    const bal=balOf(it,yearOf()), lots=lotsOf(it);
+    const totalLot=lots.reduce((s,l)=>s+Number(l.remaining||0),0);
+    const unassigned=Math.max(0,bal-totalLot);
+    if(lots.length){
+      lots.forEach(l=>{
+        const d=expDays(l.expiry);
+        allLots.push({it, expiry:l.expiry, qty:Number(l.remaining||0), days:d, unknown:false, lotId:l.id});
+      });
+    }
+    if(bal>0 && unassigned>0){
+      allLots.push({it, expiry:'', qty:unassigned, days:9999, unknown:true, lotId:null});
+    }
+  });
+
+  // Counts for filter chips
+  const cntStock = INV.filter(it=>balOf(it,yearOf())>0).length;
+  const cntExpired = allLots.filter(x=>!x.unknown&&x.days<=0).length;
+  const cnt30 = allLots.filter(x=>!x.unknown&&x.days>0&&x.days<=30).length;
+  const cnt90 = allLots.filter(x=>!x.unknown&&x.days>30&&x.days<=90).length;
+  const cntUn = allLots.filter(x=>x.unknown).length;
+
+  const chips = [
+    ['STOCK','????? ??? - '+cntStock],
+    ['EXPIRED','????? ??? - '+cntExpired],
+    ['D30','?? ????? ????? - '+cnt30],
+    ['D90','?? ????? ????? - '+cnt90],
+    ['UNKNOWN','?????????? ????? ???? - '+cntUn]
+  ];
+  $('xFilters').innerHTML = chips.map(c=>'<span class="chip'+(XF===c[0]?' on':'')+'" data-x="'+c[0]+'">'+c[1]+'</span>').join('');
+
+  let rows = allLots.filter(x=>{
+    if(words && !x.it.name.toLowerCase().includes(words)) return false;
+    if(XF==='EXPIRED') return !x.unknown && x.days<=0;
+    if(XF==='D30') return !x.unknown && x.days>0 && x.days<=30;
+    if(XF==='D90') return !x.unknown && x.days>30 && x.days<=90;
+    if(XF==='UNKNOWN') return x.unknown;
+    return true; // STOCK
+  });
+  rows.sort((a,b)=>a.days-b.days);
+
+  const html = rows.map((r,i)=>{
+    let expCell = r.unknown ? '<span class="ex none">1??? ????? ?????</span>' : '<span class="ex '+expCls(r.days)+'">'+expFmt(r.expiry)+' x '+fmt(r.qty)+'</span>';
+    let nearCell = r.unknown ? '' : '<span class="ex '+expCls(r.days)+'">'+expWord(r.days)+'</span>';
+    let addCell = r.unknown ? '<input class="expInp" type="text" placeholder="15/08/2027" data-it="'+r.it.id+'"> <input class="expQty" type="number" step="any" min="1" value="'+fmt(r.qty)+'" data-it="'+r.it.id+'"> <button class="btnAddExp" data-add="'+r.it.id+'">Add</button>' : '';
+    return '<tr><td>'+(i+1)+'</td><td class="l"><b>'+esc(r.it.name)+'</b><span class="sub">'+esc(r.it.category||'')+'</span></td><td>'+fmt(balOf(r.it,yearOf()))+'</td><td>'+expCell+'</td><td>'+nearCell+'</td><td>'+addCell+'</td></tr>';
+  }).join('');
+
+  $('xTable').innerHTML='<tr><th>SL</th><th>Reagent</th><th>Balance</th><th>Expiry</th><th>??????</th><th>?????????? ??? ???? (??? ????? ?? ???)</th></tr>'+html;
+  $('xSum').textContent=rows.length+' reagents';
+}
+$('xSearch').addEventListener('input', renderExpiry);
+$('xFilters').addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(!c) return; XF=c.dataset.x; renderExpiry(); });
+$('xTable').addEventListener('click', async e=>{
+  if(e.target.classList.contains('btnAddExp')){
+    const id=e.target.dataset.add, it=INV.find(x=>x.id===id); if(!it) return;
+    const inp=e.target.parentElement.querySelector('.expInp'), qInp=e.target.parentElement.querySelector('.expQty');
+    const iso=parseExp(inp.value), qty=Number(qInp.value)||0;
+    if(!iso){ toast('Enter valid expiry date (e.g. 15/08/2027)','bad'); inp.focus(); return; }
+    if(qty<=0){ toast('Enter valid qty','bad'); return; }
+    await addDoc(collection(db,'expiryLots'),{
+      department:it.department, reagentId:it.id, reagentName:it.name,
+      expiry:iso, qty:qty, remaining:qty, lotNo:'', source:'MANUAL',
+      createdBy:me.username, createdAt:Timestamp.now()
+    });
+    await loadAll(); renderExpiry(); toast('Expiry added','ok');
+  }
+});
+
+// ============================================================
+// 3. USED STOCK REPORT (3rd Screenshot Style)
+// ============================================================
 async function loadReport(){
-  $('rSum').textContent = 'Loading...';
-  const q = query(collection(db,'entries'), where('department','==',me.department));
-  const s = await getDocs(q);
-  REP_ENTRIES = s.docs.map(d=>({id:d.id,...d.data()}));
+  $('rSum').textContent='Loading...';
+  const q=query(collection(db,'entries'), where('department','==',me.department));
+  const s=await getDocs(q);
+  REP_ENTRIES=s.docs.map(d=>({id:d.id,...d.data()}));
   renderReport();
 }
 function renderReport(){
   const from=$('rFrom').value||'2000-01-01', to=$('rTo').value||'2100-12-31';
   const words=$('rSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const rows = REP_ENTRIES.filter(e=>{
+  const rows=REP_ENTRIES.filter(e=>{
     if((e.kind||'OUT')!==repKind) return false;
-    if(e.date && (e.date<from || e.date>to)) return false;
+    if(e.deleted) return false;
+    if(e.date && (e.date<from||e.date>to)) return false;
     const hay=((e.reagentName||'')+' '+(e.remark||'')).toLowerCase();
     return words.every(w=>hay.includes(w));
-  });
+  }).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+
   let sum=0;
-  const html = rows.map(e=>{ sum+=Number(e.qty||0);
-    return '<tr><td>'+esc(e.date||'')+'</td><td class="l">'+esc(e.reagentName||'')+'</td><td class="q">'+fmt(e.qty)+'</td><td class="l">'+esc(e.remark||'')+'</td></tr>';
+  const html=rows.map((e,i)=>{
+    sum+=Number(e.qty||0);
+    const dt=e.date?expFmt(e.date):'';
+    const tab=INV.find(x=>x.id===e.reagentId)?.category||e.category||'';
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l"><b>'+esc(e.reagentName||'')+'</b><span class="sub">'+esc(tab)+'</span></td><td class="q">'+fmt(e.qty)+'</td><td class="l">'+esc(e.remark||'')+'<span class="sub">by '+esc(e.createdByEmail||e.createdBy||'')+'</span></td><td><button class="delBtn" data-del="'+e.id+'">Delete</button></td></tr>';
   }).join('');
-  $('rTable').innerHTML = '<tr><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark</th></tr>'+html;
-  $('rSum').textContent = rows.length+' records | Total: '+fmt(sum);
+
+  $('rTable').innerHTML='<tr><th>SL</th><th>Date</th><th>Reagent</th><th>Qty</th><th>Remark</th><th></th></tr>'+html;
+  $('rSum').textContent=todayIso()+' - '+rows.length+' entries - '+new Set(rows.map(x=>x.reagentId)).size+' reagents (Total: '+fmt(sum)+')';
 }
 $('rShow').onclick = renderReport;
+$('rSearch').addEventListener('input', renderReport);
 $('rToday').onclick = ()=>{ const d=todayIso(); $('rFrom').value=d; $('rTo').value=d; renderReport(); };
-$('rMonth').onclick = ()=>{ const d=new Date(); const f=d.toISOString().slice(0,8)+'01'; $('rFrom').value=f; $('rTo').value=todayIso(); renderReport(); };
-$('rkOUT').onclick = ()=>{ repKind='OUT'; $('rkOUT').className='on out'; $('rkIN').className=''; renderReport(); };
-$('rkIN').onclick = ()=>{ repKind='IN'; $('rkIN').className='on in'; $('rkOUT').className=''; renderReport(); };
+$('rYest').onclick = ()=>{ const dt=new Date(Date.now()-86400000).toISOString().slice(0,10); $('rFrom').value=dt; $('rTo').value=dt; renderReport(); };
+$('rMonth').onclick = ()=>{ const d=todayIso(); $('rFrom').value=d.slice(0,8)+'01'; $('rTo').value=d; renderReport(); };
+$('rYear').onclick = ()=>{ $('rFrom').value=CUR_YEAR+'-01-01'; $('rTo').value=todayIso(); renderReport(); };
+$('rkOUT').onclick = ()=>{ repKind='OUT'; $('rkOUT').className='on out'; $('rkIN').className=''; $('rTitle').textContent='Used Stock Report'; renderReport(); };
+$('rkIN').onclick = ()=>{ repKind='IN'; $('rkIN').className='on in'; $('rkOUT').className=''; $('rTitle').textContent='Received Stock Report'; renderReport(); };
 $('rPdf').onclick = ()=> window.print();
-
-function renderOrder(){
-  const words=$('oSearch').value.trim().toLowerCase();
-  const rows = INV.filter(it=>{
-    if(ordVendor!=='ALL' && (it.vendor||'-')!==ordVendor) return false;
-    if(ordOnly && !Number(it.reqQty||0)) return false;
-    if(words && !(it.name+' '+it.vendor).toLowerCase().includes(words)) return false;
-    return it.addOrder !== false;
-  });
-  const vendors=[...new Set(INV.map(it=>it.vendor||'-'))];
-  $('oVendors').innerHTML = '<span class="chip'+(ordVendor==='ALL'?' on':'')+'" data-v="ALL">All Vendors</span>' + vendors.map(v=>'<span class="chip'+(ordVendor===v?' on':'')+'" data-v="'+esc(v)+'">'+esc(v)+'</span>').join('');
-  let sum=0;
-  const html = rows.map(it=>{
-    const req=Number(it.reqQty||0); sum+=req;
-    return '<tr class="'+(req?'hasq':'')+'"><td class="l">'+esc(it.name)+'</td><td>'+esc(it.category)+'</td><td>'+esc(it.vendor||'-')+'</td><td>'+esc(it.gmmi||'-')+'</td><td>'+fmt(it.lastYear||0)+'</td><td>'+fmt(it.projYear||0)+'</td><td>'+fmt(balOf(it,yearOf()))+'</td><td><input class="oq" type="number" step="any" min="0" value="'+(req||'')+'" data-id="'+it.id+'"></td></tr>';
-  }).join('');
-  $('oTable').innerHTML='<tr><th>Reagent</th><th>Tab</th><th>Vendor</th><th>GMMI</th><th>Last Yr</th><th>Proj Yr</th><th>Balance</th><th>Order Qty</th></tr>'+html;
-  $('oSum').textContent = rows.length+' items | Total order qty: '+fmt(sum);
-}
-$('oSearch').addEventListener('input', renderOrder);
-$('oOnly').onclick = ()=>{ ordOnly=!ordOnly; $('oOnly').classList.toggle('pri',ordOnly); renderOrder(); };
-$('oClear').onclick = async ()=>{ for(const it of INV) if(it.reqQty) await updateDoc(doc(db,'reagents',it.id),{reqQty:0}); await loadAll(); renderOrder(); };
-$('oVendors').addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(!c) return; ordVendor=c.dataset.v; renderOrder(); });
-$('oTable').addEventListener('change', async e=>{
-  if(e.target.classList.contains('oq')){
-    const id=e.target.dataset.id, v=Number(e.target.value)||0;
-    await updateDoc(doc(db,'reagents',id),{reqQty:v});
-    e.target.classList.add('saved'); toast('Order qty saved','ok');
-  }
+$('rTable').addEventListener('click', async e=>{
+  const btn=e.target.closest('.delBtn'); if(!btn) return;
+  const id=btn.dataset.del; if(!confirm('Delete this entry?')) return;
+  await updateDoc(doc(db,'entries',id),{deleted:true});
+  const idx=REP_ENTRIES.findIndex(x=>x.id===id);
+  if(idx>=0) REP_ENTRIES[idx].deleted=true;
+  renderReport(); toast('Entry deleted','ok');
 });
-$('oPdf').onclick = ()=> window.print();
 
-function renderExpiry(){
-  const words=$('xSearch').value.trim().toLowerCase();
-  let rows=[];
-  INV.forEach(it=>{
-    lotsOf(it).forEach(l=>{
-      const d=expDays(l.expiry);
-      if(words && !it.name.toLowerCase().includes(words)) return;
-      rows.push({it,l,d});
-    });
-  });
-  rows.sort((a,b)=>a.d-b.d);
-  const html=rows.map(r=>'<tr><td>'+expFmt(r.l.expiry)+'</td><td class="l">'+esc(r.it.name)+'</td><td>'+esc(r.it.department)+'</td><td class="q">'+fmt(r.l.remaining)+'</td><td class="'+(r.d<=30?'bad':'')+'">'+expWord(r.d)+'</td></tr>').join('');
-  $('xTable').innerHTML='<tr><th>Expiry</th><th>Reagent</th><th>Dept</th><th>Remaining</th><th>Status</th></tr>'+html;
-  $('xSum').textContent=rows.length+' lots found';
-}
-$('xSearch').addEventListener('input', renderExpiry);
+// REFRESH & KEYBOARD
+$('refresh').onclick = async ()=>{ await loadAll(); buildChips(); renderList(); if(sel>=0) renderDetail(); if(VIEW!=='entry') setView('entry'); toast('Refreshed','ok'); };
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ if(VIEW!=='entry') setView('entry'); }
+  if(e.altKey && e.key.toLowerCase()==='u'){ e.preventDefault(); if(VIEW==='entry') setKind('OUT'); else if(VIEW==='rep'){ $('rkOUT').click(); } }
+  if(e.altKey && e.key.toLowerCase()==='r'){ e.preventDefault(); if(VIEW==='entry') setKind('IN'); else if(VIEW==='rep'){ $('rkIN').click(); } }
+  if(e.altKey && e.key.toLowerCase()==='o'){ e.preventDefault(); $('ordBtn').click(); }
+  if(e.altKey && e.key.toLowerCase()==='p'){ e.preventDefault(); $('repBtn').click(); }
+});
 
-$('refresh').onclick = async ()=>{ await loadAll(); buildChips(); renderList(); if(sel>=0) renderDetail(); toast('Refreshed','ok'); };
-
-// ---------- AI ASK SK ----------
+// AI ASK SK
 const aiWin=$('aiWin'), aiBody=$('aiBody'), aiInput=$('aiInput'), aiSend=$('aiSend');
 let aiOpen=false, aiBusy=false;
 function toggleAI(f){ aiOpen=(f!==undefined)?f:!aiOpen; aiWin.classList.toggle('open',aiOpen); if(aiOpen) setTimeout(()=>aiInput.focus(),250); }
 $('aiFab').onclick=()=>toggleAI(); $('aiClose').onclick=()=>toggleAI(false); $('askSkBtn').onclick=()=>toggleAI(true);
 function aiAddMsg(text,who,cls){ const d=document.createElement('div'); d.className='aiMsg '+who+(cls?' '+cls:''); d.textContent=text; aiBody.appendChild(d); aiBody.scrollTop=aiBody.scrollHeight; return d; }
 function buildAIContext(){
-  if(!INV.length) return 'No reagent data loaded.';
+  if(!INV.length) return 'No reagent data.';
   return INV.slice(0,40).map(it=>'- '+it.name+' ['+it.department+'/'+it.category+'] Bal:'+fmt(balOf(it,yearOf()))+' '+(it.unit||'')+' Status:'+statusOf(it).txt).join('\n');
 }
 async function askGroq(text){
-  if(!GROQ_API_KEY || !GROQ_API_KEY.trim()) return 'Groq API Key missing. Set GROQ_API_KEY in code.';
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_API_KEY},
-    body:JSON.stringify({
-      model:'openai/gpt-oss-20b',
-      messages:[
-        {role:'system',content:'You are SK, a lab reagent assistant. Answer briefly in plain text.\n\n'+buildAIContext()},
-        {role:'user',content:text}
-      ],
-      temperature:0.4, max_tokens:700
-    })
+  if(!GROQ_API_KEY||!GROQ_API_KEY.trim()) return 'Groq API Key missing. Set GROQ_API_KEY in code.';
+  const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_API_KEY},
+    body:JSON.stringify({ model:'openai/gpt-oss-20b', messages:[{role:'system',content:'You are SK, a lab reagent assistant. Answer briefly.\n\n'+buildAIContext()},{role:'user',content:text}], temperature:0.4, max_tokens:700 })
   });
   if(!res.ok) throw new Error('Groq '+res.status+': '+(await res.text()).slice(0,150));
-  const d=await res.json();
-  return d.choices?.[0]?.message?.content?.trim()||'No response';
+  const d=await res.json(); return d.choices?.[0]?.message?.content?.trim()||'No response';
 }
 async function sendAI(){
   const t=aiInput.value.trim(); if(!t||aiBusy) return;
-  aiBusy=true; aiSend.disabled=true; aiInput.value='';
-  aiAddMsg(t,'user');
+  aiBusy=true; aiSend.disabled=true; aiInput.value=''; aiAddMsg(t,'user');
   const ty=aiAddMsg('SK is typing...','bot','typing');
-  try{ const r=await askGroq(t); ty.remove(); aiAddMsg(r,'bot'); }
-  catch(e){ ty.remove(); aiAddMsg('Error: '+e.message,'bot'); }
-  finally{ aiBusy=false; aiSend.disabled=false; aiInput.focus(); }
+  try{ const r=await askGroq(t); ty.remove(); aiAddMsg(r,'bot'); } catch(e){ ty.remove(); aiAddMsg('Error: '+e.message,'bot'); } finally{ aiBusy=false; aiSend.disabled=false; aiInput.focus(); }
 }
 aiSend.onclick=sendAI;
 aiInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); sendAI(); } });
 
-// ---------- INIT ----------
+// INIT
 function init(){
-  const mSel=$('fMonth'); mSel.innerHTML='';
-  MONTHS.forEach((m,i)=>{ const o=document.createElement('option'); o.value=i+1; o.textContent=m; mSel.appendChild(o); });
-  mSel.value=new Date().getMonth()+1;
-  $('fYear').value=CUR_YEAR; $('fDate').value=todayIso();
+  const mSel=$('fMonth'); mSel.innerHTML=''; MONTHS.forEach((m,i)=>{ const o=document.createElement('option'); o.value=i+1; o.textContent=m; mSel.appendChild(o); });
+  mSel.value=new Date().getMonth()+1; $('fYear').value=CUR_YEAR; $('fDate').value=todayIso();
   $('rFrom').value=CUR_YEAR+'-01-01'; $('rTo').value=todayIso();
-
-  buildChips(); renderList();
-  setKind('OUT');
-
-  $('q').addEventListener('input', ()=>renderList());
+  buildChips(); renderList(); setKind('OUT');
+  $('q').addEventListener('input', renderList);
   $('tabs').addEventListener('click', e=>{ const c=e.target.closest('.chip'); if(!c) return; curTab=c.dataset.t; buildChips(); renderList(); });
   $('list').addEventListener('click', e=>{ const li=e.target.closest('.li'); if(!li) return; select(Number(li.dataset.i)); });
-  $('kOUT').onclick=()=>setKind('OUT'); $('kIN').onclick=()=>setKind('IN');
-  $('save').onclick=saveEntry;
+  $('kOUT').onclick=()=>setKind('OUT'); $('kIN').onclick=()=>setKind('IN'); $('save').onclick=saveEntry;
   $('fQty').addEventListener('input', updatePreview);
   $('fMonth').addEventListener('change', ()=>{ renderMonths(); updatePreview(); });
   $('fYear').addEventListener('change', ()=>{ renderDetail(); updatePreview(); });
-  $('fExp').addEventListener('input', ()=>expHintFor($('fExp'),$('fExpHint')));
 }
 </script>
 </body>
