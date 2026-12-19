@@ -440,10 +440,11 @@ let editId = null;
 const EXP_MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const expDim = (y,m)=> new Date(Date.UTC(y,m,0)).getUTCDate();
 
-// Updated parseExp to reliably handle DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, YYYY-MM-DD, MM/YYYY
+// Strong parseExp: handles DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, YYYY-MM-DD, MM/YYYY, DDMMYYYY
 function parseExp(v){
-  const s = String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
-  if (!s) return '';
+  const raw = String(v == null ? '' : v).trim();
+  if(!raw) return '';
+  const s = raw.replace(/\s+/g, ' ');
   const make = (y, m, d) => {
     y = Number(y); m = Number(m);
     d = (d === null || d === undefined || d === '') ? expDim(y, m) : Number(d);
@@ -452,23 +453,17 @@ function parseExp(v){
     return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
   };
   let r;
-  // YYYY-MM-DD or YYYY/MM/DD
   if ((r = /^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.exec(s))) return make(r[1], r[2], r[3]);
-  // DD/MM/YYYY or DD-MM-YYYY or DD.MM.YYYY
   if ((r = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s))) return make(r[3], r[2], r[1]);
-  // YYYY-MM
   if ((r = /^(\d{4})[\/\-.](\d{1,2})$/.exec(s))) return make(r[1], r[2], null);
-  // DD Month YYYY
   if ((r = /^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))) {
     const m = EXP_MON[r[2].substr(0, 3).toLowerCase()];
     return m ? make(r[3], m, r[1]) : '';
   }
-  // Month YYYY
   if ((r = /^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))) {
     const m = EXP_MON[r[1].substr(0, 3).toLowerCase()];
     return m ? make(r[2], m, null) : '';
   }
-  // DDMMYYYY (8 digits)
   if ((r = /^(\d{2})(\d{2})(\d{4})$/.exec(s))) return make(r[3], r[2], r[1]);
   return '';
 }
@@ -487,6 +482,18 @@ function expHintFor(inp,hint){
 }
 
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
+
+// Normalize any date string to YYYY-MM-DD for reliable report filtering
+function toIsoDate(v){
+  if(!v) return '';
+  const s = String(v).trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  const iso = parseExp(s);
+  if(iso) return iso;
+  const d = new Date(s);
+  if(!isNaN(d.getTime())) return d.toISOString().slice(0,10);
+  return '';
+}
 
 function inArr(it){ return (it.inM || {}); }
 function outArr(it){ return (it.outM || {}); }
@@ -837,30 +844,37 @@ $('xTable').addEventListener('click', async e=>{
   }
 });
 
-// REPORT - SUPER-ADMIN FIX
+// REPORT FIXED: Normalized date comparison + Super-admin sees all departments
 async function loadReport(){
   $('rSum').textContent='Loading...';
-  let q;
-  if(me.role==='admin' && me.department==='super-admin') q = collection(db,'entries');
-  else q = query(collection(db,'entries'), where('department','==',me.department));
-  const s=await getDocs(q);
-  REP_ENTRIES=s.docs.map(d=>({id:d.id,...d.data()}));
-  renderReport();
+  try{
+    let q;
+    if(me.role==='admin' && me.department==='super-admin') q = collection(db,'entries');
+    else q = query(collection(db,'entries'), where('department','==',me.department));
+    const s=await getDocs(q);
+    REP_ENTRIES=s.docs.map(d=>({id:d.id,...d.data()}));
+    renderReport();
+  }catch(e2){
+    $('rSum').textContent='Error loading report: '+e2.message;
+    $('rTable').innerHTML='';
+  }
 }
 function renderReport(){
   const from=$('rFrom').value||'2000-01-01', to=$('rTo').value||'2100-12-31';
   const words=$('rSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const rows=REP_ENTRIES.filter(e=>{
-    if((e.kind||'OUT')!==repKind) return false;
+    const eKind=String(e.kind||'OUT').toUpperCase();
+    if(eKind!==repKind) return false;
     if(e.deleted) return false;
-    if(e.date&&(e.date<from||e.date>to)) return false;
+    const eDate=toIsoDate(e.date);
+    if(eDate && (eDate<from || eDate>to)) return false;
     const hay=((e.reagentName||'')+' '+(e.remark||'')).toLowerCase();
     return words.every(w=>hay.includes(w));
-  }).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  }).sort((a,b)=>String(toIsoDate(b.date)).localeCompare(String(toIsoDate(a.date))));
   let sum=0;
   const html=rows.map((e,i)=>{
     sum+=Number(e.qty||0);
-    const dt=e.date?expFmt(e.date):'';
+    const dt=toIsoDate(e.date)?expFmt(toIsoDate(e.date)):'';
     const tab=INV.find(x=>x.id===e.reagentId)?.category||e.category||'';
     return '<tr><td>'+(i+1)+'</td><td>'+esc(dt)+'</td><td class="l"><b>'+esc(e.reagentName||'')+'</b><span class="sub">'+esc(tab)+'</span></td><td class="q">'+fmt(e.qty)+'</td><td class="l">'+esc(e.remark||'')+'<span class="sub">by '+esc(e.createdByEmail||e.createdBy||'')+'</span></td><td><button class="delBtn" data-del="'+e.id+'">Delete</button></td></tr>';
   }).join('');
