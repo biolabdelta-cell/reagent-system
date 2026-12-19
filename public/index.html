@@ -926,7 +926,7 @@ async function askGroq(userText){
   const context = buildAIContext();
   const systemPrompt = "You are SK, a helpful lab reagent inventory assistant. Answer briefly and clearly based on the provided inventory data. If data is missing, say so. Use plain text without emojis.\n\n" + context;
   const payload = {
-    model: "llama-3.1-8b-instant",
+    model: "openai/gpt-oss-20b",
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: userText }
