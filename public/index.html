@@ -83,7 +83,7 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
 .expHint{font-size:.8rem;min-height:1.1rem;margin:-.1rem 0 .4rem}
 .expHint.ok{color:var(--ok)}.expHint.warn{color:var(--warn)}.expHint.bad{color:var(--bad)}
 
-/* FULL-PAGE VIEWS */
+/* FULL VIEWS */
 .rep,.ord,.expv{grid-column:1/-1;grid-row:2;display:none;flex-direction:column;min-height:0;padding:.75rem .9rem;gap:.55rem;overflow:auto}
 .repHead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.55rem;background:#fff;border:1px solid var(--line);border-radius:.75rem;padding:.65rem .85rem}
 .repHead h3{margin:0 .6rem 0 0;font-size:1.05rem;align-self:center}
@@ -187,7 +187,6 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
     <button id="logoutBtn">Logout</button>
   </div>
 
-  <!-- LEFT -->
   <div class="left" id="leftPane">
     <div class="lhead">
       <input id="q" type="text" placeholder="Search reagent..." autocomplete="off">
@@ -197,7 +196,6 @@ td.mc{cursor:pointer;color:#b8c2d0}td.mc.has{color:var(--ink);font-weight:700}td
     <div class="lfoot" id="count"></div>
   </div>
 
-  <!-- RIGHT / DETAIL -->
   <div class="right" id="right">
     <div id="empty" class="empty" style="flex-direction:column;gap:1rem;padding:2rem;">
       <div id="emptyMsg">Search for a reagent or click + New reagent to add</div>
@@ -441,27 +439,52 @@ let editId = null;
 
 const EXP_MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const expDim = (y,m)=> new Date(Date.UTC(y,m,0)).getUTCDate();
+
+// Updated parseExp to reliably handle DD/MM/YYYY, DD-MM-YYYY, DD.MM.YYYY, YYYY-MM-DD, MM/YYYY
 function parseExp(v){
-  const s=String(v==null?'':v).trim().replace(/\s+/g,' '); if(!s) return '';
-  const make=(y,m,d)=>{ y=Number(y);m=Number(m); d=(d===null)?expDim(y,m):Number(d);
-    if(!(y>=2000&&y<=2100)||!(m>=1&&m<=12)) return '';
-    if(!(d>=1&&d<=expDim(y,m))) return '';
-    return y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d; };
+  const s = String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
+  if (!s) return '';
+  const make = (y, m, d) => {
+    y = Number(y); m = Number(m);
+    d = (d === null || d === undefined || d === '') ? expDim(y, m) : Number(d);
+    if (!(y >= 2000 && y <= 2100) || !(m >= 1 && m <= 12)) return '';
+    if (!(d >= 1 && d <= expDim(y, m))) return '';
+    return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
+  };
   let r;
-  if((r=/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.test(s)))return make(r[1],r[2],r[3]);
-  if((r=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.test(s)))return make(r[3],r[2],r[1]);
-  if((r=/^(\d{4})[\/\-.](\d{1,2})$/.test(s)))return make(r[1],r[2],null);
-  if((r=/^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.test(s))){const a=EXP_MON[r[2].substr(0,3).toLowerCase()];return a?make(r[3],a,r[1]):'';}
-  if((r=/^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.test(s))){const b=EXP_MON[r[1].substr(0,3).toLowerCase()];return b?make(r[2],b,null):'';}
+  // YYYY-MM-DD or YYYY/MM/DD
+  if ((r = /^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/.exec(s))) return make(r[1], r[2], r[3]);
+  // DD/MM/YYYY or DD-MM-YYYY or DD.MM.YYYY
+  if ((r = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(s))) return make(r[3], r[2], r[1]);
+  // YYYY-MM
+  if ((r = /^(\d{4})[\/\-.](\d{1,2})$/.exec(s))) return make(r[1], r[2], null);
+  // DD Month YYYY
+  if ((r = /^(\d{1,2})[ \-\/.]([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))) {
+    const m = EXP_MON[r[2].substr(0, 3).toLowerCase()];
+    return m ? make(r[3], m, r[1]) : '';
+  }
+  // Month YYYY
+  if ((r = /^([A-Za-z]{3,9})[ \-\/.,]*(\d{4})$/.exec(s))) {
+    const m = EXP_MON[r[1].substr(0, 3).toLowerCase()];
+    return m ? make(r[2], m, null) : '';
+  }
+  // DDMMYYYY (8 digits)
+  if ((r = /^(\d{2})(\d{2})(\d{4})$/.exec(s))) return make(r[3], r[2], r[1]);
   return '';
 }
 function expDays(iso){ const a=todayIso().split('-'),b=String(iso).split('-'); return Math.round((Date.UTC(+b[0],+b[1]-1,+b[2])-Date.UTC(+a[0],+a[1]-1,+a[2]))/86400000); }
 const expFmt = iso => { const p=String(iso).split('-'); return p[2]+' '+MONTHS[Number(p[1])-1]+' '+p[0]; };
 const expCls = d => d<=0?'bad':(d<=30?'bad':(d<=90?'warn':'ok'));
 const expWord = d => d<0?'Expired ('+(-d)+' days ago)':(d===0?'Expires today':d+' days left');
-function expHintFor(inp,hint){ const v=inp.value.trim(); if(!v){hint.textContent='';hint.className='expHint';return;} const iso=parseExp(v);
-  if(!iso){hint.textContent='Invalid date - use 15/08/2027 or 08/2027';hint.className='expHint bad';return;}
-  const d=expDays(iso); hint.textContent='= '+expFmt(iso)+' - '+expWord(d); hint.className='expHint '+expCls(d); }
+function expHintFor(inp,hint){
+  const v = inp.value.trim();
+  if(!v){ hint.textContent=''; hint.className='expHint'; return; }
+  const iso = parseExp(v);
+  if(!iso){ hint.textContent='Invalid date - use 15/08/2027 or 08/2027'; hint.className='expHint bad'; return; }
+  const d = expDays(iso);
+  hint.textContent = '= ' + expFmt(iso) + ' - ' + expWord(d);
+  hint.className = 'expHint ' + expCls(d);
+}
 
 const emailOf = username => String(username||'').trim().toLowerCase().replace(/\s+/g,'') + '@reagent.local';
 
@@ -628,15 +651,33 @@ async function saveEntry(){
   const dateVal=$('fDate').value||todayIso(), remark=$('fRemark').value.trim();
   if(!q||q<=0){ toast('Enter valid qty','bad'); return; }
   if(kind==='OUT'&&remark.length<2){ toast('Remark required','bad'); return; }
-  let expIso='', lotNo=''; if(kind==='IN'){ expIso=parseExp($('fExp').value); if(!expIso){ toast('Expiry required (e.g. 15/08/2027)','bad'); $('fExp').focus(); return; } lotNo=$('fLot').value.trim(); }
-  const c=calcPreview(it,q,m); if(c.bal<0&&!armed){ armed=true; $('save').textContent='Click again to confirm'; $('save').className='save warnbtn'; return; }
+  let expIso='', lotNo='';
+  if(kind==='IN'){
+    const rawExp = $('fExp').value.trim();
+    expIso = parseExp(rawExp);
+    if(!expIso){ toast('Expiry required (e.g. 15/08/2027)','bad'); $('fExp').focus(); return; }
+    lotNo = $('fLot').value.trim();
+  }
+  const c=calcPreview(it,q,m);
+  if(c.bal<0&&!armed){ armed=true; $('save').textContent='Click again to confirm'; $('save').className='save warnbtn'; return; }
   busy=true; setSaving(true);
   try{
     const field=kind==='IN'?'inM':'outM', key=String(y), mk=String(m), updated=structuredClone(it[field]||{});
     updated[key]=updated[key]||{}; updated[key][mk]=Math.round(((Number(updated[key][mk])||0)+q)*10000)/10000;
     await updateDoc(doc(db,'reagents',it.id), { [field]: updated });
-    await addDoc(collection(db,'entries'),{ department:it.department, reagentId:it.id, reagentName:it.name, category:it.category||'', kind, qty:q, month:m, year:y, date:dateVal, remark, createdBy:me.username, createdByEmail:me.username+'@reagent.local', createdAt:Timestamp.now(), deleted:false });
-    if(kind==='IN'&&expIso) await addDoc(collection(db,'expiryLots'),{ department:it.department, reagentId:it.id, reagentName:it.name, expiry:expIso, qty:q, remaining:q, lotNo, source:'RECEIVED', createdBy:me.username, createdAt:Timestamp.now() });
+    await addDoc(collection(db,'entries'),{
+      department:it.department, reagentId:it.id, reagentName:it.name, category:it.category||'',
+      kind, qty:q, month:m, year:y, date:dateVal, remark,
+      createdBy:me.username, createdByEmail:me.username+'@reagent.local',
+      createdAt:Timestamp.now(), deleted:false
+    });
+    if(kind==='IN'&&expIso){
+      await addDoc(collection(db,'expiryLots'),{
+        department:it.department, reagentId:it.id, reagentName:it.name,
+        expiry:expIso, qty:q, remaining:q, lotNo, source:'RECEIVED',
+        createdBy:me.username, createdAt:Timestamp.now()
+      });
+    }
     if(kind==='OUT'){
       let left=q; const batch=writeBatch(db);
       for(const l of lotsOf(it)){ if(left<=0) break; const rem=Math.max(0,Number(l.remaining||0)-left); const used=Number(l.remaining||0)-rem; batch.update(doc(db,'expiryLots',l.id),{remaining:rem}); left-=used; }
@@ -796,10 +837,12 @@ $('xTable').addEventListener('click', async e=>{
   }
 });
 
-// REPORT
+// REPORT - SUPER-ADMIN FIX
 async function loadReport(){
   $('rSum').textContent='Loading...';
-  const q=query(collection(db,'entries'), where('department','==',me.department));
+  let q;
+  if(me.role==='admin' && me.department==='super-admin') q = collection(db,'entries');
+  else q = query(collection(db,'entries'), where('department','==',me.department));
   const s=await getDocs(q);
   REP_ENTRIES=s.docs.map(d=>({id:d.id,...d.data()}));
   renderReport();
