@@ -1,3 +1,17 @@
+???? ???????? ??? ??? ? ????? ??? **Full Code** ????? ???? 
+
+### ?? ??????? ?? ?? ??? ??? ?????:
+1. **?? Syntax Error ??? ??? ?????:** ???? ???? `try{`, ????????? `const dept`, ??? ??????????? ?????? ???????? ???????? ??? ??????
+2. **Create new User ????? Department Dropdown:** `<input>` ??? ???? `<select id="nuDept">` ???????? ??? ??? ????? ??? `DEPARTMENT_LIST` ???? ???????? ???? ??? ???? ???? ??? ?????????? ???????????? ???-??????? ??????
+3. **AI (ASK SK) ???? ?????:** Groq-?? 404 ??? ????? ???? `openai/gpt-oss-20b` ??? ??????
+4. **`/ ?` ?????? ??????:** ?? ????? ????? ???????? ?????? ? ???? ????? ??? ??????
+5. **`GROQ_API_KEY` ???? ???? ?????:** ????? ???? ???? ????? Groq API Key ?????? ????? ??? (??? ???? ??? ??? ?? ?????? ?? ??? ?????? ??? `.env` ?? ?????? ??? ????)?
+
+---
+
+### ???????? ??? (`public/index.html`):
+
+```html
 <!doctype html>
 <html lang="en">
 <head>
@@ -338,7 +352,18 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
     <span><b>Alt+R</b>Received</span><span><b>Alt+P</b>Report</span><span><b>Alt+O</b>Order</span><span><b>Esc</b> Back</span>
   </div>
 
-       <div class="row2">
+  <div id="userModal" style="display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;background:rgba(15,25,40,.55);padding:.8rem">
+    <div style="background:#fff;border-radius:.8rem;width:min(26rem,100%);padding:1rem 1.2rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">
+        <h3 style="margin:0">Create new User</h3>
+        <button class="rb" id="userClose">x</button>
+      </div>
+      <div style="font-size:.8rem;color:var(--mut);margin-bottom:.6rem">Enter username and password.</div>
+      <div class="row2">
+        <label>Username *<input id="nuName" type="text" autocomplete="off"></label>
+        <label>Password *<input id="nuPass" type="password"></label>
+      </div>
+      <div class="row2">
         <label>Department *
           <select id="nuDept">
             <option value="">-- Select Department --</option>
@@ -351,6 +376,10 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
           </select>
         </label>
       </div>
+      <div class="expHint" id="nuHint"></div>
+      <button class="rb ok" id="nuAdd" style="width:100%">Create User</button>
+    </div>
+  </div>
 
   <div id="toast" class="toast"></div>
 </div>
@@ -380,7 +409,7 @@ input.oq.saved{border-color:var(--ok);background:#e3f6ec}
 // ============================================================
 // 1. GROQ API KEY (????? ????? Groq API Key ????)
 // ============================================================
-const GROQ_API_KEY = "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"; // <-- ????? Groq API Key ????? ???
+const GROQ_API_KEY = ""; // <-- ????? Groq API Key ????? ???
 
 const firebaseConfig = {
     apiKey: "AIzaSyAW77KD4Ci3f37US31hGM852csgMeafTw0",
@@ -403,13 +432,7 @@ const db = getFirestore(app);
 const DEPARTMENT_LIST = ['Hematology', 'Biochemistry', 'Microbiology', 'Serology', 'Histopathology', 'Blood Bank', 'General'];
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;'
-}[c]));
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({&:'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => String(Math.round(Number(n||0)*100)/100);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function toast(msg,type){ const t=$('toast'); t.textContent=msg; t.className='toast show '+(type||''); clearTimeout(toast._t); toast._t=setTimeout(()=>{t.className='toast'},3500); }
@@ -571,22 +594,23 @@ onAuthStateChanged(auth, async user => {
 });
 
 $('userBtn').onclick = () => {
-  const sel = $('nuDept');
-  if (sel.options.length <= 1) {
+  const selDept = $('nuDept');
+  if (selDept.options.length <= 1) {
     DEPARTMENT_LIST.forEach(dpt => {
       const opt = document.createElement('option');
       opt.value = dpt;
       opt.textContent = dpt;
-      sel.appendChild(opt);
+      selDept.appendChild(opt);
     });
   }
   if (me && me.department && DEPARTMENT_LIST.includes(me.department)) {
-    sel.value = me.department;
+    selDept.value = me.department;
   }
   $('userModal').style.display = 'flex';
   $('nuName').focus();
 };
 $('userClose').onclick = () => $('userModal').style.display='none';
+
 $('nuAdd').onclick = async () => {
   const name = $('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
   const pass = $('nuPass').value;
@@ -604,43 +628,9 @@ $('nuAdd').onclick = async () => {
     hint.className = 'expHint bad';
     return;
   }
-
   hint.textContent = 'Creating...';
   hint.className = 'expHint';
 
-  try {
-    const sec = initializeApp(firebaseConfig, 'secondary');
-    const secAuth = getAuth(sec);
-    const cred = await createUserWithEmailAndPassword(secAuth, emailOf(name), pass);
-    await setDoc(doc(db, 'Users', cred.user.uid), { username: name, role: role, department: dept });
-    await signOut(secAuth);
-    hint.textContent = 'Created: ' + name;
-    hint.className = 'expHint ok';
-    toast('User created: ' + name, 'ok');
-    $('nuName').value = '';
-    $('nuPass').value = '';
-    $('nuDept').value = '';
-    setTimeout(() => $('userModal').style.display = 'none', 700);
-  } catch(e2) {
-    hint.textContent = 'Failed: ' + (e2.code === 'auth/email-already-in-use' ? 'This username already exists' : (e2.message || e2));
-    hint.className = 'expHint bad';
-  }
-};
-  try{
-    const sec = initializeApp(firebaseConfig, 'secondary');
-    const secAuth = getAuth(sec);
-    const cred = await createUserWithEmailAndPassword(secAuth, emailOf(name), pass);
-    await setDoc(doc(db,'Users',cred.user.uid), { username:name, role:role, department:dept });
-    await signOut(secAuth);
-    hint.textContent='Created: '+name; hint.className='expHint ok';
-    toast('User created: '+name,'ok');
-    $('nuName').value=''; $('nuPass').value=''; $('nuDept').value='';
-    setTimeout(()=>$('userModal').style.display='none', 700);
-  }catch(e2){
-    hint.textContent='Failed: '+(e2.code==='auth/email-already-in-use'?'This username already exists':(e2.message||e2));
-    hint.className='expHint bad';
-  }
-};
   try{
     const sec = initializeApp(firebaseConfig, 'secondary');
     const secAuth = getAuth(sec);
@@ -732,6 +722,7 @@ function renderDetail(){
   $('dStats').innerHTML = tile('Opening (1st Jan)',fmt(openingOf(it,y))) + tile('Total Entry',fmt(sumObj(inA))) + tile('Total Used',fmt(sumObj(outA))) + tile('Avg use / month',fmt(perDay(it)*30.4)) + tile('Last received',lastOf(inA)) + tile('Last used',lastOf(outA));
   renderMonths(); renderExpiry(it);
 }
+function tile(label,val){ return '<div class="tile"><div class="tl">'+esc(label)+'</div><div class="tv">'+esc(val)+'</div></div>'; }
 function renderMonths(){
   if(sel<0) return;
   const it=INV[sel], m=Number($('fMonth').value)||CUR_YEAR;
@@ -1037,7 +1028,6 @@ aiInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefau
 // 3. INIT & MISC
 // ============================================================
 function init(){
-  // populate month & date/year
   const mSel = $('fMonth'); mSel.innerHTML = '';
   MONTHS.forEach((m,i)=>{ const o=document.createElement('option'); o.value=i+1; o.textContent=m; mSel.appendChild(o); });
   mSel.value = new Date().getMonth()+1;
@@ -1048,7 +1038,6 @@ function init(){
   renderList();
   applyPanes();
 
-  // basic events
   $('q').addEventListener('input', ()=>renderList());
   $('tabs').addEventListener('click', e=>{
     const c = e.target.closest('.chip'); if(!c) return;
@@ -1070,3 +1059,4 @@ function init(){
 </script>
 </body>
 </html>
+```
