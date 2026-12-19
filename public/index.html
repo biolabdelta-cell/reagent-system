@@ -591,10 +591,24 @@ $('nuAdd').onclick = async () => {
   const name = $('nuName').value.trim().toLowerCase().replace(/\s+/g,'');
   const pass = $('nuPass').value, dept = $('nuDept').value.trim(), role = $('nuRole').value;
   const hint = $('nuHint');
-  const dept = $('nuDept').value.trim();
   if(!name || !pass || !dept){ hint.textContent='Username, Password and Department are all required.'; hint.className='expHint bad'; return; }
   if(pass.length < 6){ hint.textContent='Password must be at least 6 characters.'; hint.className='expHint bad'; return; }
   hint.textContent='Creating...'; hint.className='expHint';
+  try{
+    const sec = initializeApp(firebaseConfig, 'secondary');
+    const secAuth = getAuth(sec);
+    const cred = await createUserWithEmailAndPassword(secAuth, emailOf(name), pass);
+    await setDoc(doc(db,'Users',cred.user.uid), { username:name, role:role, department:dept });
+    await signOut(secAuth);
+    hint.textContent='Created: '+name; hint.className='expHint ok';
+    toast('User created: '+name,'ok');
+    $('nuName').value=''; $('nuPass').value=''; $('nuDept').value='';
+    setTimeout(()=>$('userModal').style.display='none', 700);
+  }catch(e2){
+    hint.textContent='Failed: '+(e2.code==='auth/email-already-in-use'?'This username already exists':(e2.message||e2));
+    hint.className='expHint bad';
+  }
+};
   try{
     const sec = initializeApp(firebaseConfig, 'secondary');
     const secAuth = getAuth(sec);
